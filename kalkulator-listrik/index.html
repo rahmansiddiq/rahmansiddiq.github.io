@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04060C">
+<meta name="description" content="Kalkulator ukuran kabel, breaker, genset & rekap proyek — PUIL 2020 / SNI 0225. Berjalan offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalk. Listrik">
+<title>Kalkulator Instalasi Listrik — PUIL 2020</title>
+<style>
+  :root{
+    --bg:#04060C;
+    --panel:rgba(12,19,33,0.74);
+    --panel-2:rgba(18,28,48,0.72);
+    --panel-3:rgba(8,13,24,0.9);
+    --line:rgba(94,234,255,0.13);
+    --line-2:rgba(94,234,255,0.32);
+    --cyan:#22E5FF;
+    --cyan-2:#8BF6FF;
+    --cyan-glow:rgba(34,229,255,0.45);
+    --violet:#A78BFA;
+    --violet-glow:rgba(167,139,250,0.4);
+    --mag:#F472B6;
+    --amber:#FFC24B;
+    --ok:#34F5A4;
+    --danger:#FF5C7A;
+    --text-1:#E6F1FF;
+    --text-2:#93A4BF;
+    --text-3:#5C6D88;
+    --radius:12px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, "Roboto Mono", "Liberation Mono", monospace;
+    --sans: "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  button,[role=button]{-webkit-user-select:none; user-select:none;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 520px at 8% -8%, rgba(34,229,255,0.10), transparent 60%),
+      radial-gradient(800px 520px at 100% 0%, rgba(167,139,250,0.10), transparent 60%),
+      radial-gradient(900px 600px at 50% 120%, rgba(244,114,182,0.06), transparent 60%),
+      var(--bg);
+    color:var(--text-1); font-family:var(--sans);
+    min-height:100vh; min-height:100dvh; padding:max(26px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(70px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); position:relative;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      linear-gradient(rgba(94,234,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,234,255,0.045) 1px, transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+            mask-image:radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+  }
+  body::after{
+    content:""; position:fixed; left:0; right:0; height:180px; top:-180px; pointer-events:none; z-index:0;
+    background:linear-gradient(180deg, transparent, rgba(34,229,255,0.035), transparent);
+    animation:scan 9s linear infinite;
+  }
+  @keyframes scan{ to{ transform:translateY(calc(100vh + 360px)); } }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
+    body::after{display:none;}
+  }
+  .app{max-width:1120px; margin:0 auto; position:relative; z-index:1;}
+
+  /* ---------- header ---------- */
+  .nameplate{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    padding:18px 22px; margin-bottom:14px; border-radius:var(--radius);
+    background:linear-gradient(120deg, rgba(14,24,42,0.85), rgba(20,16,40,0.8));
+    border:1px solid var(--line-2); position:relative; overflow:hidden;
+    box-shadow:0 0 0 1px rgba(34,229,255,0.04), 0 18px 50px -20px rgba(34,229,255,0.25);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  .nameplate::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--cyan), var(--violet), var(--mag), transparent);
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .logo{width:46px; height:46px; flex-shrink:0; filter:drop-shadow(0 0 10px var(--cyan-glow));}
+  .titles{display:flex; flex-direction:column; gap:3px;}
+  .nameplate h1{margin:0; font-size:19px; font-weight:700; letter-spacing:0.03em;}
+  .nameplate h1 .grad{background:linear-gradient(90deg, var(--cyan-2), var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .sys-line{font-family:var(--mono); font-size:10.5px; color:var(--text-3); letter-spacing:0.14em; text-transform:uppercase; display:flex; align-items:center; gap:8px;}
+  .pulse{width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{50%{opacity:0.35;}}
+  .proyek-subtitle{font-family:var(--mono); font-size:11.5px; color:var(--cyan-2); letter-spacing:0.04em; display:none;}
+  .tag{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--cyan-2); border:1px solid var(--line-2); background:rgba(34,229,255,0.06);
+    padding:6px 12px; border-radius:999px; white-space:nowrap;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center;}
+  .toolbar .sep{width:1px; height:26px; background:var(--line-2); margin:0 4px;}
+  .tbtn{
+    display:flex; align-items:center; gap:8px; padding:9px 15px; border-radius:9px; cursor:pointer;
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text-1);
+    font-size:12.5px; font-weight:600; font-family:var(--sans);
+    transition:border-color .15s, box-shadow .15s, background .15s, transform .1s;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  }
+  @media (hover:hover) and (pointer:fine){ .tbtn:hover{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,229,255,0.1), 0 0 18px -4px var(--cyan-glow);} }
+  .tbtn:active{transform:scale(0.98);}
+  .tbtn svg{width:16px; height:16px; stroke:var(--cyan); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+  .tbtn.ref svg{stroke:var(--violet);}
+  @media (hover:hover) and (pointer:fine){ .tbtn.ref:hover{border-color:var(--violet); box-shadow:0 0 0 3px rgba(167,139,250,0.12), 0 0 18px -4px var(--violet-glow);} }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:rgba(12,19,33,0.95); border:1px solid var(--cyan); color:var(--text-1);
+    padding:10px 18px; border-radius:9px; font-size:13px; opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; z-index:80; max-width:90vw; text-align:center;
+    box-shadow:0 0 24px -6px var(--cyan-glow);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px 20px; position:relative;
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    box-shadow:0 20px 40px -28px rgba(0,0,0,0.8);
+  }
+  .card::before, .card::after{
+    content:""; position:absolute; width:14px; height:14px; pointer-events:none;
+    border-color:var(--cyan); border-style:solid; opacity:0.75;
+  }
+  .card::before{top:-1px; left:-1px; border-width:2px 0 0 2px; border-top-left-radius:var(--radius);}
+  .card::after{bottom:-1px; right:-1px; border-width:0 2px 2px 0; border-bottom-right-radius:var(--radius);}
+  .card + .card, .row-2 + .card, .card + .add-cta, .add-cta + .card, .card + .row-2{margin-top:16px;}
+  .row-2{margin-top:16px;}
+
+  .card-head{display:flex; align-items:center; gap:10px; margin:0 0 14px;}
+  .card-label{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--cyan-2); margin:0; display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .card-label .idx{color:var(--text-3);}
+  .card-head .line{flex:1; height:1px; background:linear-gradient(90deg, var(--line-2), transparent);}
+  .count-badge{
+    background:linear-gradient(90deg, var(--cyan), var(--violet)); color:#061018; font-family:var(--sans);
+    font-size:10.5px; font-weight:800; border-radius:999px; padding:1px 8px; letter-spacing:0;
+  }
+  .ico-btn{
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    background:rgba(167,139,250,0.08); border:1px solid rgba(167,139,250,0.35); color:var(--violet);
+    border-radius:8px; padding:10px 12px; min-height:36px; font-size:11px; font-weight:600; font-family:var(--sans);
+    transition:background .15s, box-shadow .15s; white-space:nowrap;
+  }
+  @media (hover:hover) and (pointer:fine){ .ico-btn:hover{background:rgba(167,139,250,0.16); box-shadow:0 0 14px -4px var(--violet-glow);} }
+  .ico-btn svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+
+  .row-2{display:grid; grid-template-columns:1.1fr 0.9fr; gap:16px; align-items:start;}
+  .row-2 > .card + .card{margin-top:0;}
+  @media (max-width:760px){ .row-2{grid-template-columns:1fr;} .row-2 > .card + .card{margin-top:0;} }
+  .row-2b{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;}
+  @media (max-width:640px){ .row-2b{grid-template-columns:1fr;} }
+
+  /* ---------- segmented ---------- */
+  .seg-group{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;}
+  .seg-btn{
+    display:flex; align-items:center; gap:8px; justify-content:center;
+    padding:10px 8px; border-radius:9px; cursor:pointer; user-select:none;
+    border:1px solid var(--line); background:var(--panel-3);
+    color:var(--text-2); font-weight:600; font-size:12.5px;
+    transition:background .15s, color .15s, border-color .15s, box-shadow .15s, transform .1s;
+  }
+  @media (hover:hover) and (pointer:fine){ .seg-btn:hover{border-color:var(--line-2); color:var(--text-1);} }
+  .seg-btn svg{width:24px; height:15px; display:block; flex-shrink:0;}
+  .seg-btn svg path{stroke:var(--text-2); fill:none; stroke-width:1.6;}
+  .seg-btn:active{transform:scale(0.98);}
+  .seg-btn.active{
+    background:linear-gradient(135deg, rgba(34,229,255,0.22), rgba(167,139,250,0.22));
+    border-color:var(--cyan); color:var(--text-1);
+    box-shadow:inset 0 0 18px -6px var(--cyan-glow), 0 0 16px -8px var(--cyan-glow);
+  }
+  .seg-btn.active svg path{stroke:var(--cyan-2);}
+  .seg-label{font-family:var(--mono); font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-3); margin-bottom:7px; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+
+  /* ---------- cable chips ---------- */
+  .chip-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(88px,1fr)); gap:7px; margin-bottom:10px;}
+  .chip{
+    cursor:pointer; user-select:none; text-align:left;
+    border:1px solid var(--line); background:var(--panel-3); border-radius:9px;
+    padding:8px 9px 7px; transition:border-color .15s, background .15s, box-shadow .15s; position:relative; overflow:hidden;
+  }
+  @media (hover:hover) and (pointer:fine){ .chip:hover{border-color:var(--line-2);} }
+  .chip .code{font-family:var(--mono); font-weight:700; font-size:13px; color:var(--text-1); letter-spacing:0.02em;}
+  .chip .sub{font-size:9.5px; color:var(--text-3); margin-top:2px; letter-spacing:0.02em;}
+  .chip.active{border-color:var(--cyan); background:linear-gradient(135deg, rgba(34,229,255,0.16), rgba(167,139,250,0.14)); box-shadow:0 0 18px -8px var(--cyan-glow);}
+  .chip.active .code{color:var(--cyan-2); text-shadow:0 0 10px var(--cyan-glow);}
+  .chip.active::after{content:""; position:absolute; right:7px; top:8px; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+  .cable-desc{
+    font-size:11.5px; color:var(--text-2); line-height:1.55; margin-bottom:14px;
+    border-left:2px solid var(--violet); padding:6px 10px; background:rgba(167,139,250,0.05); border-radius:0 8px 8px 0;
+  }
+  .cable-desc b{color:var(--text-1);}
+
+  /* ---------- fields ---------- */
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:flex; align-items:center; gap:6px; font-family:var(--mono);
+    font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--text-3); margin-bottom:6px;
+  }
+  .badge{font-size:9.5px; padding:1px 7px; border-radius:999px; letter-spacing:0.06em; font-weight:700; font-family:var(--sans);}
+  .badge.input{background:rgba(34,229,255,0.12); color:var(--cyan-2);}
+  .badge.auto{background:rgba(255,194,75,0.12); color:var(--amber);}
+  .unit-input{position:relative;}
+  .field input{
+    width:100%; background:var(--panel-3); border:1px solid var(--line);
+    color:var(--text-1); font-family:var(--mono); font-size:16px;
+    padding:11px 64px 11px 12px; border-radius:9px; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field input::placeholder{color:var(--text-3); opacity:0.8;}
+  .field input:focus{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,229,255,0.14), 0 0 20px -8px var(--cyan-glow);}
+  .field input[readonly]{color:var(--amber); background:rgba(255,194,75,0.04); border-style:dashed; cursor:default;}
+  .field input[readonly]:focus{border-color:var(--line); box-shadow:none;}
+  .field input[type=date]{color-scheme:dark;}
+  .field .unit{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-family:var(--mono); font-size:11.5px; color:var(--text-3); pointer-events:none;}
+  .field .icon{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text-3); pointer-events:none; display:flex;}
+  .field .icon svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.7;}
+  .field input.has-icon{padding-left:38px; padding-right:12px;}
+  .hint{font-size:11px; color:var(--text-3); margin-top:6px; line-height:1.55;}
+  .hint b{color:var(--text-2);}
+
+  /* ---------- readouts ---------- */
+  .readout-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:420px){ .readout-grid{grid-template-columns:1fr;} }
+  .readout{
+    background:linear-gradient(180deg, rgba(34,229,255,0.05), rgba(4,8,16,0.9));
+    border:1px solid var(--line); border-radius:10px; padding:16px 12px 13px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .readout::before{content:""; position:absolute; left:16%; right:16%; top:0; height:1px; background:linear-gradient(90deg, transparent, var(--cyan), transparent);}
+  .readout.v::before{background:linear-gradient(90deg, transparent, var(--violet), transparent);}
+  .readout .value{
+    font-family:var(--mono); font-size:clamp(20px,4.6vw,27px); font-weight:700; overflow-wrap:anywhere;
+    color:var(--cyan-2); text-shadow:0 0 18px var(--cyan-glow); letter-spacing:0.01em;
+  }
+  .readout.v .value{color:#CBB8FF; text-shadow:0 0 18px var(--violet-glow);}
+  .readout .value .unit{font-size:12px; opacity:0.65; margin-left:4px;}
+  .readout .caption{min-height:2.4em; font-family:var(--mono); font-size:9.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-3); margin-top:7px;}
+  .flash{animation:flash .35s ease;}
+  @keyframes flash{0%{opacity:0.2;} 100%{opacity:1;}}
+
+  /* ---------- cable options ---------- */
+  .opt-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:10px;}
+  .opt{
+    border:1px solid var(--line); background:var(--panel-3); border-radius:10px;
+    padding:12px 13px 11px; cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s; position:relative;
+  }
+  @media (hover:hover) and (pointer:fine){ .opt:hover{border-color:var(--line-2); background:rgba(34,229,255,0.04);} }
+  .opt .top{display:flex; align-items:center; gap:8px;}
+  .opt .radio{width:14px; height:14px; border-radius:50%; border:1.5px solid var(--text-3); position:relative; flex-shrink:0;}
+  .opt .radio::after{content:""; position:absolute; inset:2.5px; border-radius:50%; background:var(--cyan); opacity:0; box-shadow:0 0 8px var(--cyan);}
+  .opt .core{font-size:12px; font-weight:700; color:var(--text-1); flex:1;}
+  .ph{font-family:var(--mono); font-size:9px; font-weight:700; padding:1px 6px; border-radius:999px; letter-spacing:0.06em;}
+  .ph.p1{background:rgba(34,229,255,0.12); color:var(--cyan-2);}
+  .ph.p3{background:rgba(167,139,250,0.15); color:#CBB8FF;}
+  .opt .method{font-size:11px; color:var(--text-2); margin:4px 0 8px 22px;}
+  .opt .size{font-family:var(--mono); font-size:22px; font-weight:700; color:var(--text-1); margin-left:22px;}
+  .opt .size small{font-size:11px; color:var(--text-3); margin-left:3px; font-weight:500;}
+  .opt .kha{font-family:var(--mono); font-size:10.5px; color:var(--text-3); margin:3px 0 0 22px;}
+  .opt.selected{border-color:var(--cyan); background:linear-gradient(135deg, rgba(34,229,255,0.12), rgba(167,139,250,0.08)); box-shadow:0 0 22px -10px var(--cyan-glow);}
+  .opt.selected .radio{border-color:var(--cyan);}
+  .opt.selected .radio::after{opacity:1;}
+  .opt.selected .size{color:var(--cyan-2); text-shadow:0 0 14px var(--cyan-glow);}
+  .opt.disabled{cursor:not-allowed; opacity:0.6;}
+  .opt.disabled .size{font-family:var(--sans); font-size:11px; color:var(--danger); font-weight:600; line-height:1.4;}
+
+  .selected-banner{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:linear-gradient(90deg, rgba(34,229,255,0.1), rgba(167,139,250,0.06));
+    border:1px solid var(--line-2); border-radius:10px; padding:11px 15px; margin-bottom:14px; font-size:12.5px; min-height:50px;
+  }
+  .selected-banner .check{
+    width:22px; height:22px; border-radius:50%; background:var(--cyan); color:#061018;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0;
+    box-shadow:0 0 12px var(--cyan-glow);
+  }
+  .selected-banner.empty{background:var(--panel-3); border-color:var(--line);}
+  .selected-banner.empty .check{background:transparent; color:var(--danger); border:1.5px dashed var(--danger); box-shadow:none;}
+  .selected-banner .lbl{color:var(--text-2); font-family:var(--mono); font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;}
+  .selected-banner b{color:var(--text-1); font-family:var(--mono); font-size:13px;}
+  .selected-banner b .hl{color:var(--cyan-2);}
+
+  /* ---------- breaker ---------- */
+  .breaker-wrap{display:flex; align-items:center; gap:24px; flex-wrap:wrap;}
+  .breaker-modules{display:flex; gap:3px; padding:6px; border:1px solid var(--line); border-radius:8px; background:var(--panel-3);}
+  .module{
+    width:32px; height:62px; background:linear-gradient(180deg,#1a2438,#0c121e);
+    border:1px solid rgba(94,234,255,0.25); border-radius:4px;
+    display:flex; flex-direction:column; align-items:center; padding-top:8px; position:relative;
+  }
+  .module .lever{width:13px; height:22px; border-radius:3px; background:linear-gradient(180deg, var(--cyan-2), var(--cyan)); box-shadow:0 0 10px var(--cyan-glow);}
+  .module .term{font-family:var(--mono); font-size:7px; color:var(--text-3); position:absolute; bottom:4px;}
+  .breaker-info{display:flex; flex-direction:column; gap:4px; flex:1; min-width:220px;}
+  .breaker-info .rating{min-height:40px; font-family:var(--mono); font-size:30px; font-weight:700; color:var(--text-1); display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+  .breaker-info .rating .typ{font-size:13px; color:var(--violet); letter-spacing:0.1em;}
+  .breaker-info .rating .a{font-size:15px; color:var(--text-3);}
+  .warn-txt{font-size:14px; color:var(--danger); font-family:var(--sans); font-weight:600;}
+  .breaker-info .desc{min-height:3.2em; font-size:11.5px; color:var(--text-2);}
+
+  .coord{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; min-height:36px;}
+  .coord .cell{
+    font-family:var(--mono); font-size:11.5px; padding:6px 10px; border-radius:8px;
+    border:1px solid var(--line); background:var(--panel-3); color:var(--text-2);
+  }
+  .coord .cell b{color:var(--text-1);}
+  .coord .op{font-family:var(--mono); color:var(--text-3);}
+  .coord .verdict{font-size:11.5px; font-weight:700; padding:6px 11px; border-radius:8px;}
+  .coord .verdict.ok{color:var(--ok); background:rgba(52,245,164,0.08); border:1px solid rgba(52,245,164,0.35);}
+  .coord .verdict.bad{color:var(--danger); background:rgba(255,92,122,0.08); border:1px solid rgba(255,92,122,0.4);}
+
+  /* ---------- genset ---------- */
+  .genset-wrap{display:flex; align-items:center; gap:24px; flex-wrap:wrap;}
+  .genset-icon{width:64px; height:64px; flex-shrink:0; filter:drop-shadow(0 0 8px var(--violet-glow));}
+  .genset-icon rect{fill:#0c121e; stroke:var(--violet); stroke-width:1.5;}
+  .genset-icon circle{fill:none; stroke:var(--cyan); stroke-width:1.5;}
+  .genset-icon path{stroke:var(--cyan-2); stroke-width:1.5; fill:none; stroke-linecap:round;}
+  .genset-info .rating{min-height:36px; font-family:var(--mono); font-size:28px; font-weight:700; color:var(--text-1); display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+  .genset-info .rating .unit2{font-size:14px; color:var(--text-3); font-weight:500;}
+  .genset-info .rating .kw{font-size:15px; color:var(--cyan-2);}
+  .genset-info .desc{min-height:2.9em; font-size:11.5px; color:var(--text-2); margin-top:4px;}
+
+  /* ---------- CTA ---------- */
+  .add-cta{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    padding:16px 20px; border-radius:var(--radius);
+    background:linear-gradient(120deg, rgba(34,229,255,0.1), rgba(167,139,250,0.1));
+    border:1px solid var(--line-2);
+  }
+  .add-cta .txt{font-size:12.5px; color:var(--text-2); max-width:460px; line-height:1.55;}
+  .add-cta .txt b{color:var(--text-1);}
+  .add-btn{
+    display:flex; align-items:center; gap:9px; flex-shrink:0;
+    background:linear-gradient(135deg, var(--cyan), var(--violet)); color:#061018;
+    border:none; border-radius:10px; cursor:pointer; padding:13px 22px;
+    font-size:14px; font-weight:800; font-family:var(--sans); letter-spacing:0.02em;
+    box-shadow:0 0 24px -6px var(--cyan-glow); transition:transform .12s, box-shadow .12s;
+  }
+  @media (hover:hover) and (pointer:fine){ .add-btn:hover{transform:translateY(-1px); box-shadow:0 0 32px -4px var(--cyan-glow);} }
+  .add-btn:active{transform:scale(0.98);}
+  .add-btn svg{width:18px; height:18px; stroke:#061018; stroke-width:2.4; fill:none;}
+
+  /* ---------- recap ---------- */
+  .recap-summary{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px;}
+  .recap-summary.no-genset{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:640px){ .recap-summary, .recap-summary.no-genset{grid-template-columns:1fr 1fr;} }
+  .stat{background:var(--panel-3); border:1px solid var(--line); border-radius:10px; padding:12px 14px; text-align:center;}
+  .stat .num{font-family:var(--mono); font-size:20px; font-weight:700; color:var(--text-1);}
+  .stat .num .unit{font-size:11px; color:var(--text-3); margin-left:3px;}
+  .stat .lbl{font-family:var(--mono); font-size:9px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-3); margin-top:5px;}
+  .stat.accent{border-color:var(--line-2);}
+  .stat.accent .num{color:var(--cyan-2); text-shadow:0 0 14px var(--cyan-glow);}
+
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px;}
+  table.grid{width:100%; border-collapse:collapse; font-size:12px;}
+  table.grid thead th{
+    background:rgba(34,229,255,0.07); color:var(--cyan-2); font-weight:600; text-align:left;
+    padding:9px 10px; font-family:var(--mono); font-size:10px; letter-spacing:0.08em; text-transform:uppercase;
+    border-bottom:1px solid var(--line-2); white-space:nowrap; position:sticky; top:0; z-index:1;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  }
+  table.grid tbody td{padding:8px 10px; border-bottom:1px solid var(--line); color:var(--text-1); font-family:var(--mono); white-space:nowrap;}
+  table.grid tbody tr:nth-child(even){background:rgba(255,255,255,0.015);}
+  @media (hover:hover) and (pointer:fine){ table.grid tbody tr:hover{background:rgba(34,229,255,0.05);} }
+  table.recap{min-width:820px;}
+  table.recap td.rc-panel{font-family:var(--sans); font-weight:600; white-space:normal; min-width:120px;}
+  table.recap td.rc-cable{white-space:normal; min-width:220px; color:var(--cyan-2);}
+  table.recap tr.recap-row-enter{animation:rowIn .35s ease;}
+  @keyframes rowIn{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+  .rc-del{
+    background:transparent; border:1px solid var(--line); color:var(--text-3);
+    width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:12px;
+    display:flex; align-items:center; justify-content:center; transition:all .15s;
+  }
+  @media (hover:hover) and (pointer:fine){ .rc-del:hover{border-color:var(--danger); color:var(--danger); background:rgba(255,92,122,0.08);} }
+  .recap-empty{text-align:center; padding:34px 20px; color:var(--text-3);}
+  .recap-empty svg{width:40px; height:40px; stroke:var(--text-3); fill:none; stroke-width:1.3; margin-bottom:10px;}
+  .recap-empty p{margin:0; font-size:12.5px; line-height:1.6;}
+  .recap-footer-actions{display:flex; justify-content:flex-end; margin-top:10px;}
+  .clear-link{background:none; border:none; color:var(--text-3); font-size:11px; cursor:pointer; text-decoration:underline; font-family:var(--sans);}
+  @media (hover:hover) and (pointer:fine){ .clear-link:hover{color:var(--danger);} }
+
+  .notes p{font-size:11.5px; color:var(--text-3); line-height:1.65; margin:0 0 8px;}
+  .notes p:last-child{margin-bottom:0;}
+  .notes b{color:var(--text-2);}
+  footer{text-align:center; font-size:10px; color:var(--text-3); margin-top:22px; font-family:var(--mono); letter-spacing:0.14em;}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+    background:rgba(2,4,10,0.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); padding:18px;
+  }
+  .modal.show{display:flex; animation:fadeIn .18s ease;}
+  @keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+  .modal-panel{
+    width:min(1040px, 100%); max-height:calc(100vh - 36px); max-height:calc(100dvh - 36px); display:flex; flex-direction:column;
+    background:linear-gradient(160deg, rgba(14,22,40,0.97), rgba(10,12,28,0.97));
+    border:1px solid var(--line-2); border-radius:14px; position:relative; overflow:hidden;
+    box-shadow:0 0 0 1px rgba(34,229,255,0.05), 0 30px 80px -20px rgba(0,0,0,0.9), 0 0 60px -30px var(--cyan-glow);
+  }
+  .modal-panel::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line);}
+  .modal-tabs{display:flex; gap:6px;}
+  .mtab{
+    display:flex; align-items:center; gap:7px; padding:8px 14px; border-radius:9px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--text-2); font-size:12.5px; font-weight:600; font-family:var(--sans);
+  }
+  .mtab svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  .mtab.active{color:var(--text-1); border-color:var(--cyan); background:rgba(34,229,255,0.1); box-shadow:0 0 14px -6px var(--cyan-glow);}
+  .mclose{width:44px; height:44px; border-radius:9px; border:1px solid var(--line); background:transparent; color:var(--text-2); cursor:pointer; font-size:14px;}
+  @media (hover:hover) and (pointer:fine){ .mclose:hover{border-color:var(--danger); color:var(--danger);} }
+  .modal-body{padding:16px 18px 18px; overflow:auto;}
+  .mrow{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;}
+  .pill-group{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+  .pill{padding:10px 12px; font-size:11.5px; font-weight:600; cursor:pointer; color:var(--text-2); background:transparent; border:none; font-family:var(--sans); border-right:1px solid var(--line);}
+  .pill:last-child{border-right:none;}
+  .pill.active{background:linear-gradient(135deg, rgba(34,229,255,0.2), rgba(167,139,250,0.2)); color:var(--text-1);}
+  .mlabel{font-family:var(--mono); font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-3);}
+  .ref-chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;}
+  .ref-chips .chip{padding:6px 10px;}
+  .ref-chips .chip .sub{display:none;}
+  .ref-info{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:8px; margin-bottom:12px;}
+  .ref-info .it{background:var(--panel-3); border:1px solid var(--line); border-radius:9px; padding:8px 11px;}
+  .ref-info .k{font-family:var(--mono); font-size:9px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-3);}
+  .ref-info .v{font-size:12px; color:var(--text-1); margin-top:3px; line-height:1.45;}
+  .ref-table thead th .sub{display:block; font-size:9px; color:var(--text-3); letter-spacing:0.04em; text-transform:none; margin-top:2px; font-family:var(--sans);}
+  .ref-table thead th .ph{margin-left:4px;}
+  .ref-table td.num, .ref-table th.num{text-align:right;}
+  .ref-table td.na{color:var(--text-3); text-align:right;}
+  .ref-table tr.hl td{background:rgba(34,229,255,0.07);}
+  .ref-table td.hl-cell{color:var(--cyan-2); font-weight:700; text-shadow:0 0 10px var(--cyan-glow); box-shadow:inset 0 0 0 1px var(--cyan); border-radius:4px;}
+  .ref-table td.size-cell{color:var(--text-1); font-weight:700;}
+  .ref-table td.typ{font-family:var(--sans); font-weight:600;}
+  .ref-table td.typ.mcb{color:var(--cyan-2);}
+  .ref-table td.typ.mccb{color:#CBB8FF;}
+  .ref-table td.typ.acb{color:var(--mag);}
+  .ref-table th.grp{text-align:center; border-left:1px solid var(--line-2);}
+  .ref-table td.bl, .ref-table th.bl{border-left:1px solid var(--line-2);}
+  .ref-foot{font-size:11px; color:var(--text-3); line-height:1.6; margin-top:12px;}
+  .ref-foot b{color:var(--text-2);}
+  .use-btn{margin-left:auto;}
+
+  /* ---------- print ---------- */
+  @media print{
+    body{background:#fff !important; color:#111; padding:0;}
+    body::before, body::after{display:none !important;}
+    .toolbar, .add-cta, .rc-del, .recap-footer-actions, .no-print-detail, .modal, .toast, footer, .ico-btn{display:none !important;}
+    .card, .nameplate{background:#fff !important; border:1px solid #ccc !important; box-shadow:none !important; -webkit-backdrop-filter:none; backdrop-filter:none; break-inside:avoid;}
+    .card::before, .card::after, .nameplate::before{display:none;}
+    .nameplate h1 .grad{color:#111; background:none;}
+    .logo{filter:none;}
+    .sys-line{display:none;}
+    .tag{color:#225; border-color:#99a; background:#fff;}
+    .proyek-subtitle{color:#335 !important;}
+    .card-label{color:#333;}
+    .card-head .line{background:#ddd;}
+    .count-badge{background:#335; color:#fff;}
+    .seg-btn:not(.active){display:none;}
+    .seg-group{grid-template-columns:1fr;}
+    .seg-btn.active{background:#fff; border:1px solid #335; color:#111; box-shadow:none;}
+    .field input{background:#f7f7f7; border:1px solid #ccc; color:#111;}
+    .stat{background:#f7f7f7; border:1px solid #ddd;}
+    .stat .num, .stat.accent .num{color:#111 !important; text-shadow:none;}
+    table.grid thead th{background:#eee; color:#333;}
+    table.grid tbody td, table.recap td.rc-cable{color:#111;}
+    .tbl-wrap{border-color:#ccc;}
+    .hint, .notes p{color:#444;}
+  }
+  @media (max-width:640px){
+    .card, .nameplate, .tbtn, .modal, .toast{ -webkit-backdrop-filter:none; backdrop-filter:none; }
+    body::before{ display:none; }
+  }
+  [role=button]:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
+  @media (hover:none){
+    .tbtn:active, .seg-btn:active, .chip:active, .opt:active, .ico-btn:active, .rc-del:active{border-color:var(--cyan); background:rgba(34,229,255,0.10);}
+  }
+  .tbtn.install{display:none; border-color:var(--line-2);}
+  .tbtn.install.show{display:flex;}
+  .tbtn.install svg{stroke:var(--ok);}
+  @media (display-mode: standalone){ .tbtn.install{display:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="nameplate">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22E5FF"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>
+        <path d="M24 3 L42 13.5 V34.5 L24 45 L6 34.5 V13.5 Z" stroke="url(#lg)" stroke-width="1.8"/>
+        <path d="M26.5 11 L16 26.5 H23.5 L21.5 37 L32 21.5 H24.5 Z" fill="url(#lg)"/>
+      </svg>
+      <div class="titles">
+        <h1><span class="grad">Kalkulator Instalasi Listrik</span></h1>
+        <div class="sys-line"><span class="pulse"></span>Kabel · Pengaman · Genset · Rekap Proyek</div>
+        <div class="proyek-subtitle" id="proyek-subtitle"></div>
+      </div>
+    </div>
+    <span class="tag">PUIL 2020 · SNI 0225</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="tbtn" onclick="window.print()">
+      <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a1 1 0 011-1h16a1 1 0 011 1v6a1 1 0 01-1 1h-2M6 14h12v7H6v-7z"/></svg>
+      Cetak
+    </div>
+    <div class="tbtn" onclick="exportPDF()">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Unduh PDF
+    </div>
+    <div class="tbtn" onclick="exportExcel()">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      Unduh Excel
+    </div>
+    <div class="tbtn install" id="btn-install" onclick="installApp()" title="Pasang sebagai aplikasi di perangkat ini">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      Pasang Aplikasi
+    </div>
+    <span class="sep"></span>
+    <div class="tbtn ref" onclick="openRef('kabel')" title="Tabel referensi KHA tiap jenis kabel, 1 fasa & 3 fasa">
+      <svg viewBox="0 0 24 24"><path d="M3 12c3 0 3-6 6-6s3 12 6 12 3-6 6-6"/><circle cx="3" cy="12" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg>
+      Tabel Kabel
+    </div>
+    <div class="tbtn ref" onclick="openRef('breaker')" title="Tabel referensi rating MCB/MCCB/ACB, 1 fasa & 3 fasa">
+      <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="9.5" y="6" width="5" height="7" rx="1"/><path d="M12 16v3"/></svg>
+      Tabel Breaker
+    </div>
+  </div>
+
+  <!-- ================= INFORMASI PROYEK ================= -->
+  <div class="card">
+    <div class="card-head"><p class="card-label"><span class="idx">01 //</span> Informasi Proyek</p><span class="line"></span></div>
+    <div class="field">
+      <label for="nama-panel-induk">Nama Panel Induk</label>
+      <div class="unit-input">
+        <span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>
+        <input type="text" id="nama-panel-induk" class="has-icon" placeholder="Contoh: Panel Induk, LVMDP, MDP Utama" oninput="updatePanelIndukDisplay()">
+      </div>
+      <div class="hint">Panel induk menampung total beban seluruh panel pada Rekap Proyek — daya (kW), kVA, dan ukuran genset panel induk dihitung otomatis dari penjumlahan semua panel.</div>
+    </div>
+    <div class="field">
+      <div class="seg-label">Gunakan Genset?</div>
+      <div class="seg-group">
+        <div class="seg-btn active" id="btn-genset-ya" onclick="setGensetUsed(true)">Pakai Genset</div>
+        <div class="seg-btn" id="btn-genset-tidak" onclick="setGensetUsed(false)">Tanpa Genset</div>
+      </div>
+      <div class="hint">Jika "Tanpa Genset", kapasitas &amp; rekomendasi genset tidak ditampilkan pada Rekap Proyek, Cetak, PDF, maupun Excel.</div>
+    </div>
+    <div class="row-2b" style="margin-top:14px;">
+      <div class="field">
+        <label for="nama-proyek">Nama Proyek</label>
+        <div class="unit-input">
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></span>
+          <input type="text" id="nama-proyek" class="has-icon" placeholder="Contoh: Instalasi Listrik Gedung ABC" oninput="updateProjectHeader()">
+        </div>
+      </div>
+      <div class="field">
+        <label for="tanggal">Tanggal</label>
+        <div class="unit-input">
+          <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+          <input type="date" id="tanggal" class="has-icon" oninput="updateProjectHeader()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INPUT + KONVERSI ================= -->
+  <div class="row-2 no-print-detail">
+    <div class="card">
+      <div class="card-head"><p class="card-label"><span class="idx">02 //</span> Input Panel</p><span class="line"></span></div>
+
+      <div class="field">
+        <label for="nama-panel">Nama Panel</label>
+        <div class="unit-input">
+          <span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>
+          <input type="text" id="nama-panel" class="has-icon" placeholder="Contoh: Panel Utama, SDP Lt.1">
+        </div>
+      </div>
+
+      <div class="seg-label">Mode Input</div>
+      <div class="seg-group">
+        <div class="seg-btn active" id="btn-mode-watt" onclick="setMode('watt')">
+          <svg viewBox="0 0 24 15"><path d="M2 12 L7 12 L9 3 L13 12 L16 12 L18 6 L20 12 L22 12"/></svg> Watt
+        </div>
+        <div class="seg-btn" id="btn-mode-ampere" onclick="setMode('ampere')">
+          <svg viewBox="0 0 24 15"><path d="M2 12 L7 12 L9 3 L13 12 L16 12 L18 6 L20 12 L22 12" stroke-dasharray="2 2"/></svg> Ampere
+        </div>
+      </div>
+
+      <div class="seg-label">Sistem</div>
+      <div class="seg-group">
+        <div class="seg-btn active" id="btn-1f" onclick="setPhase(1)">
+          <svg viewBox="0 0 26 16"><path d="M1 8 C 5 1, 8 1, 13 8 S 21 15, 25 8"/></svg> 1 Fasa
+        </div>
+        <div class="seg-btn" id="btn-3f" onclick="setPhase(3)">
+          <svg viewBox="0 0 26 16">
+            <path d="M1 8 C 3 3, 5 3, 7 8 S 11 13, 13 8"/>
+            <path d="M4 8 C 6 3, 8 3, 10 8 S 14 13, 16 8" stroke-opacity="0.6"/>
+            <path d="M7 8 C 9 3, 11 3, 13 8 S 17 13, 19 8" stroke-opacity="0.35"/>
+          </svg> 3 Fasa
+        </div>
+      </div>
+
+      <div class="seg-label">Jenis Kabel
+        <button class="ico-btn" onclick="openRef('kabel', cableKey)" title="Lihat tabel KHA jenis kabel terpilih">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg> Tabel
+        </button>
+      </div>
+      <div class="chip-grid" id="cable-chips"></div>
+      <div class="cable-desc" id="cable-desc"></div>
+
+      <div class="field" id="field-daya">
+        <label for="daya">Daya <span class="badge input" id="badge-daya">INPUT</span></label>
+        <div class="unit-input">
+          <input type="text" inputmode="decimal" id="daya" value="5500" autocomplete="off" oninput="onDayaInput()">
+          <span class="unit">Watt</span>
+        </div>
+      </div>
+
+      <div class="field" id="field-arus-io">
+        <label for="arus-io">Arus <span class="badge auto" id="badge-arus">OTOMATIS</span></label>
+        <div class="unit-input">
+          <input type="text" inputmode="decimal" id="arus-io" value="0.00" autocomplete="off" readonly oninput="onArusInput()">
+          <span class="unit">A</span>
+        </div>
+      </div>
+
+      <div class="row-2b">
+        <div class="field">
+          <label for="cosphi">Faktor Daya (cos φ)</label>
+          <div class="unit-input">
+            <input type="text" inputmode="decimal" id="cosphi" value="0.80" autocomplete="off" oninput="calculate()">
+            <span class="unit">—</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tegangan">Tegangan</label>
+          <div class="unit-input">
+            <input type="text" inputmode="decimal" id="tegangan" value="220" autocomplete="off" oninput="calculate()">
+            <span class="unit">Volt</span>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="tegangan-hint" style="margin:-6px 0 14px; min-height:2.6em;">Standar PLN 1 fasa: 220 V. Otomatis 380 V saat memilih 3 fasa (bisa diubah manual).</div>
+      <div class="hint" id="input-warn" style="margin:-6px 0 14px; min-height:2.6em; color:var(--amber);"></div>
+
+      <div class="field">
+        <label for="paralel">Jumlah Kabel per Fasa</label>
+        <div class="unit-input">
+          <input type="number" id="paralel" value="1" min="1" max="20" step="1" oninput="calculate()">
+          <span class="unit">× paralel</span>
+        </div>
+        <div class="hint">Kabel paralel per fasa untuk memikul arus besar. Arus acuan dibagi rata ke tiap kabel sebelum dicocokkan ke tabel KHA.</div>
+      </div>
+
+      <div class="seg-label" style="margin-top:4px;">Kriteria Pemilihan Kabel</div>
+      <div class="seg-group">
+        <div class="seg-btn active" id="btn-crit-coord" onclick="setCriterion('coord')">Iz ≥ In breaker</div>
+        <div class="seg-btn" id="btn-crit-125" onclick="setCriterion('125')">Iz ≥ 1,25 × Ib</div>
+      </div>
+      <div class="hint" style="margin-top:-6px;"><b>Iz ≥ In</b> (disarankan): kabel dipilih agar KHA total ≥ rating breaker, sehingga koordinasi Ib ≤ In ≤ Iz (SNI 0225-4-43 / IEC 60364-4-43) selalu terpenuhi. <b>Iz ≥ 1,25 Ib</b>: cara lama — kabel bisa lebih kecil dari rating breaker; cek status koordinasi di kartu Pengaman.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><p class="card-label"><span class="idx">03 //</span> Hasil Konversi</p><span class="line"></span></div>
+      <div class="readout-grid">
+        <div class="readout"><div class="value" id="out-kva">0.00<span class="unit">kVA</span></div><div class="caption">Daya Semu (S)</div></div>
+        <div class="readout"><div class="value" id="out-ib">0.00<span class="unit">A</span></div><div class="caption">Arus Beban (Ib)</div></div>
+        <div class="readout v"><div class="value" id="out-arus125">0.00<span class="unit">A</span></div><div class="caption">Ib × 1,25</div></div>
+        <div class="readout v"><div class="value" id="out-perkabel">0.00<span class="unit">A</span></div><div class="caption" id="cap-perkabel">Acuan per Kabel</div></div>
+      </div>
+      <div class="hint" style="margin-top:12px;">Ib × 1,25 = acuan pemilihan pengaman (faktor beban kontinu). <b>Acuan per kabel</b> = arus yang harus dipenuhi KHA satu kabel (sesuai kriteria terpilih ÷ jumlah paralel). kVA = daya semu (S = V×I), tidak dipengaruhi cos φ.</div>
+    </div>
+  </div>
+
+  <!-- ================= KABEL ================= -->
+  <div class="card no-print-detail">
+    <div class="card-head">
+      <p class="card-label"><span class="idx">04 //</span> Ukuran Kabel <span id="cable-type-title" style="color:var(--text-1)">NYY</span> Disarankan</p>
+      <span class="line"></span>
+      <button class="ico-btn" onclick="openRef('kabel', cableKey)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg> Tabel KHA
+      </button>
+    </div>
+    <div class="selected-banner empty" id="selected-banner">
+      <span class="check" id="selected-check">?</span>
+      <span class="lbl">Terpilih</span> <b id="selected-text">—</b>
+    </div>
+    <div class="hint" id="paralel-info" style="margin:-4px 0 12px; min-height:18px; visibility:hidden;"></div>
+    <div class="opt-grid" id="opt-grid"></div>
+    <div class="hint" id="cable-hint" style="margin-top:14px; min-height:4.2em;"></div>
+  </div>
+
+  <!-- ================= BREAKER ================= -->
+  <div class="card no-print-detail">
+    <div class="card-head">
+      <p class="card-label"><span class="idx">05 //</span> Pengaman (MCB / MCCB / ACB)</p>
+      <span class="line"></span>
+      <button class="ico-btn" onclick="openRef('breaker')">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="9.5" y="6" width="5" height="7" rx="1"/><path d="M12 16v3"/></svg> Tabel Breaker
+      </button>
+    </div>
+    <div class="breaker-wrap">
+      <div class="breaker-modules" id="breaker-modules"></div>
+      <div class="breaker-info">
+        <div class="rating" id="out-breaker">—</div>
+        <div class="desc" id="breaker-desc">Menunggu input…</div>
+      </div>
+    </div>
+    <div class="coord" id="coord"></div>
+    <div class="hint" style="margin-top:12px;">Rating = deret breaker umum di pasaran, terdekat di atas Ib × 1,25 (IEC 60898-1 untuk MCB, IEC 60947-2 untuk MCCB/ACB). Koordinasi kabel–pengaman: Ib ≤ In ≤ Iz; untuk MCB/MCCB umum syarat I2 ≤ 1,45 Iz otomatis terpenuhi bila In ≤ Iz. Cocokkan dengan rating yang tersedia pada produk yang dipakai.</div>
+  </div>
+
+  <!-- ================= GENSET ================= -->
+  <div class="card no-print-detail">
+    <div class="card-head"><p class="card-label"><span class="idx">06 //</span> Rekomendasi Genset (per panel)</p><span class="line"></span></div>
+    <div class="genset-wrap">
+      <svg class="genset-icon" viewBox="0 0 64 64">
+        <rect x="6" y="20" width="36" height="28" rx="3"/>
+        <circle cx="24" cy="34" r="9"/>
+        <path d="M24 27 L24 41 M17 34 L31 34"/>
+        <path d="M42 26 L50 26 M42 34 L52 34 M42 42 L50 42"/>
+        <path d="M14 20 L18 12 M22 20 L26 12" stroke-dasharray="1 2"/>
+      </svg>
+      <div class="genset-info">
+        <div class="rating" id="out-genset">— <span class="unit2">kVA</span></div>
+        <div class="desc" id="genset-desc">Menunggu input…</div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:14px;">Kapasitas genset minimal 1,25 × kVA beban (margin arus start/inrush &amp; pertumbuhan beban), dibulatkan ke ukuran standar pasaran. kW pada asumsi cos φ genset 0,8. Rekomendasi resmi proyek dihitung di tingkat Panel Induk pada Rekap.</div>
+  </div>
+
+  <div class="add-cta">
+    <div class="txt"><b>Sudah sesuai?</b> Tambahkan konfigurasi panel saat ini sebagai satu baris pada Rekap Proyek.</div>
+    <button class="add-btn" onclick="addEntry()">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Tambah ke Rekap Proyek
+    </button>
+  </div>
+
+  <!-- ================= REKAP ================= -->
+  <div class="card">
+    <div class="card-head"><p class="card-label"><span class="idx">07 //</span> Rekap Proyek <span class="count-badge" id="recap-count">0</span></p><span class="line"></span></div>
+    <div class="hint" style="margin:-4px 0 14px;">Panel Induk: <b id="panel-induk-name-display">Panel Induk</b> — daya, kVA &amp; genset di bawah adalah penjumlahan seluruh panel pada rekap. Rekap &amp; isian tersimpan otomatis di perangkat ini.</div>
+
+    <div id="recap-summary" class="recap-summary" style="display:none;">
+      <div class="stat"><div class="num" id="recap-total-panel">0</div><div class="lbl">Total Panel</div></div>
+      <div class="stat"><div class="num" id="recap-total-daya">0<span class="unit">kW</span></div><div class="lbl">Daya Panel Induk</div></div>
+      <div class="stat"><div class="num" id="recap-total-kva">0<span class="unit">kVA</span></div><div class="lbl">kVA Panel Induk</div></div>
+      <div class="stat accent" id="recap-genset-stat"><div class="num" id="recap-total-genset">—</div><div class="lbl">Genset Panel Induk</div></div>
+    </div>
+    <div id="recap-genset-plan" class="hint" style="display:none; margin-bottom:14px;"></div>
+
+    <div id="recap-empty" class="recap-empty">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+      <p>Belum ada panel dalam rekap.<br>Isi form di atas lalu klik <b>"Tambah ke Rekap Proyek"</b>.</p>
+    </div>
+
+    <div id="recap-table-wrap" class="tbl-wrap" style="display:none;">
+      <table class="grid recap">
+        <thead><tr>
+          <th>No</th><th>Nama Panel</th><th>Sistem</th><th>Daya (W)</th><th>Arus (A)</th><th>kVA</th>
+          <th>Kabel Terpilih</th><th>Breaker</th><th></th>
+        </tr></thead>
+        <tbody id="recap-tbody"></tbody>
+      </table>
+    </div>
+    <div class="recap-footer-actions"><button class="clear-link" onclick="clearRecap()">Kosongkan rekap</button></div>
+  </div>
+
+  <div class="card notes">
+    <div class="card-head"><p class="card-label"><span class="idx">08 //</span> Catatan</p><span class="line"></span></div>
+    <p><b>Estimasi cepat, bukan pengganti perhitungan teknis resmi.</b> Nilai KHA adalah kondisi dasar (suhu udara 30°C, tanah 20°C) tanpa faktor koreksi suhu, pengelompokan, resistivitas tanah, maupun susut tegangan.</p>
+    <p>Sumber KHA: NYA/NYAF/NYM/NYMHY/NYYHY — SNI 0225-5-52:2020 (adopsi IEC 60364-5-52) Tabel B.52.4, Cu/PVC 70°C. N2XY — Tabel B.52.5, Cu/XLPE 90°C. NAYY — Al/PVC (Tabel B.52.4). NA2XY — nilai Al/XLPE diturunkan dari rasio Al/Cu tabel IEC. NYY, NYFGbY, NYRGbY — tabel KHA klasik PUIL untuk kabel NYY/berperisai. Verifikasi ke katalog pabrikan (Supreme, Kabelindo, Jembo, dll.).</p>
+    <p>Total kVA pada rekap adalah penjumlahan aritmatika (perkiraan konservatif), bukan penjumlahan vektor. Untuk desain resmi, verifikasi ke SNI 0225:2020 dan konsultasikan dengan ahli/insinyur listrik berkompeten.</p>
+    <p>Seluruh perhitungan, <b>Cetak</b>, <b>Unduh PDF</b> &amp; <b>Unduh Excel</b> bekerja offline. Aplikasi bisa dipasang di HP lewat tombol <b>Pasang Aplikasi</b> (Android/Chrome) atau menu <b>Bagikan → Tambah ke Layar Utama</b> (iPhone/Safari).</p>
+  </div>
+
+  <footer>KALKULATOR-LISTRIK · PERHITUNGAN BERJALAN SEPENUHNYA DI BROWSER ANDA</footer>
+</div>
+
+<!-- ================= MODAL REFERENSI ================= -->
+<div class="modal" id="modal" onclick="if(event.target===this) closeRef()">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Tabel referensi">
+    <div class="modal-head">
+      <div class="modal-tabs">
+        <button class="mtab" id="mt-kabel" onclick="setRefKind('kabel')">
+          <svg viewBox="0 0 24 24"><path d="M3 12c3 0 3-6 6-6s3 12 6 12 3-6 6-6"/></svg> Tabel Kabel
+        </button>
+        <button class="mtab" id="mt-breaker" onclick="setRefKind('breaker')">
+          <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="9.5" y="6" width="5" height="7" rx="1"/></svg> Tabel Breaker
+        </button>
+      </div>
+      <button class="mclose" onclick="closeRef()" title="Tutup (Esc)">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+  // =====================================================================
+  //  DATA KHA (Ampere). Udara 30°C, tanah 20°C, tanpa faktor koreksi.
+  // =====================================================================
+
+  // IEC 60364-5-52 / SNI 0225-5-52 Tabel B.52.4 — Cu, isolasi PVC 70°C
+  // [mm2, B1(2), B1(3), B2(2), B2(3), C(2), C(3), D(2), D(3)]  (2/3 = jumlah konduktor berbeban)
+  const CU_PVC_COL = {B1_2:1,B1_3:2,B2_2:3,B2_3:4,C_2:5,C_3:6,D_2:7,D_3:8};
+  const CU_PVC = [
+    [1.5, 17.5,15.5, 16.5,15,  19.5,17.5, 22,18],
+    [2.5, 24,21,     23,20,    27,24,     29,24],
+    [4,   32,28,     30,27,    36,32,     38,31],
+    [6,   41,36,     38,34,    46,41,     47,39],
+    [10,  57,50,     52,46,    63,57,     63,52],
+    [16,  76,68,     69,62,    85,76,     81,67],
+    [25,  101,89,    90,80,    112,96,    104,86],
+    [35,  125,110,   111,99,   138,119,   125,103],
+    [50,  151,134,   133,118,  168,144,   148,122],
+    [70,  192,171,   168,149,  213,184,   183,151],
+    [95,  232,207,   201,179,  258,223,   216,179],
+    [120, 269,239,   232,206,  299,259,   246,203],
+    [150, null,null, null,null,344,299,   278,230],
+    [185, null,null, null,null,392,341,   312,258],
+    [240, null,null, null,null,461,403,   361,297],
+    [300, null,null, null,null,530,464,   408,336],
+  ];
+
+  // Tabel B.52.5 — Cu, isolasi XLPE 90°C   [mm2, B1(2), B1(3), C(2), C(3), D(2), D(3)]
+  const CU_XLPE_COL = {B1_2:1,B1_3:2,C_2:3,C_3:4,D_2:5,D_3:6};
+  const CU_XLPE = [
+    [1.5, 23,20,   24,22,   26,22],
+    [2.5, 31,28,   33,30,   34,29],
+    [4,   42,37,   45,40,   44,37],
+    [6,   54,48,   58,52,   56,46],
+    [10,  75,66,   80,71,   73,61],
+    [16,  100,88,  107,96,  95,79],
+    [25,  133,117, 138,119, 121,101],
+    [35,  164,144, 171,147, 146,122],
+    [50,  198,175, 209,179, 173,144],
+    [70,  253,222, 269,229, 213,178],
+    [95,  306,269, 328,278, 252,211],
+    [120, 354,312, 382,322, 287,240],
+    [150, null,null, 441,371, 324,271],
+    [185, null,null, 506,424, 363,304],
+    [240, null,null, 599,500, 419,351],
+    [300, null,null, 693,576, 474,396],
+  ];
+
+  // Tabel B.52.4 — Aluminium, isolasi PVC 70°C   [mm2, C(2), C(3), D(2), D(3)]
+  const AL_COL = {C_2:1,C_3:2,D_2:3,D_3:4};
+  const AL_PVC = [
+    [16,  66,59,   62,52],
+    [25,  83,73,   80,66],
+    [35,  103,90,  96,80],
+    [50,  125,110, 113,94],
+    [70,  160,140, 140,117],
+    [95,  195,170, 166,138],
+    [120, 226,197, 189,157],
+    [150, 261,227, 213,178],
+    [185, 298,259, 240,200],
+    [240, 352,305, 277,230],
+    [300, 406,351, 313,260],
+  ];
+  // Aluminium XLPE: diturunkan dari Cu-XLPE × (Al-PVC / Cu-PVC) per ukuran & metode.
+  const AL_XLPE = AL_PVC.map(r=>{
+    const s = r[0];
+    const cp = CU_PVC.find(x=>x[0]===s), cx = CU_XLPE.find(x=>x[0]===s);
+    const f = (alIdx, cpIdx, cxIdx) => Math.round(cx[cxIdx] * r[alIdx] / cp[cpIdx]);
+    return [s, f(1,5,3), f(2,6,4), f(3,7,5), f(4,8,6)];
+  });
+
+  // Tabel KHA klasik PUIL — kabel NYY (Cu, PVC), juga dipakai NYFGbY/NYRGbY (multi-inti berperisai)
+  // [mm2, 1inti tanah, 1inti udara, 2inti tanah, 2inti udara, 3&4inti tanah, 3&4inti udara]
+  const NYY_COL = {t1:1,u1:2,t2:3,u2:4,t34:5,u34:6};
+  const NYY_T = [
+    [1.5, 40,26,    31,20,    26,18.5],
+    [2.5, 54,35,    41,27,    34,25],
+    [4,   70,46,    54,37,    44,34],
+    [6,   90,58,    68,48,    56,43],
+    [10,  122,79,   92,66,    75,60],
+    [16,  160,105,  121,89,   98,80],
+    [25,  206,140,  153,118,  128,106],
+    [35,  249,174,  187,145,  157,131],
+    [50,  296,212,  222,176,  185,159],
+    [70,  365,269,  272,224,  228,202],
+    [95,  438,331,  328,271,  275,244],
+    [120, 499,386,  375,314,  313,282],
+    [150, 561,442,  419,361,  353,324],
+    [185, 637,511,  475,412,  399,371],
+    [240, 743,612,  550,484,  464,436],
+    [300, 843,707,  null,null,524,481],
+    [400, 986,859,  null,null,600,560],
+    [500, 1125,1000,null,null,null,null],
+  ];
+
+  // Kabel 1 inti di udara (IEC 60364-5-52 metode F, berdempet): Tabel B.52.12 (PVC) & B.52.13 (XLPE), Cu.
+  // [mm2, 2 konduktor berbeban (1F), 3 konduktor trefoil (3F)] — ukuran ≤16 mm² memakai metode C.
+  const CU_PVC_F = [
+    [25,131,110],[35,162,137],[50,196,167],[70,251,216],[95,304,264],
+    [120,352,308],[150,406,356],[185,463,409],[240,546,485],[300,629,561],
+  ];
+  const CU_XLPE_F = [
+    [25,161,135],[35,200,169],[50,242,207],[70,310,268],[95,377,328],
+    [120,437,383],[150,504,444],[185,575,510],[240,679,607],[300,783,703],
+  ];
+
+  // Baris untuk kabel daya 0,6/1 kV (1, 2, 3, 4 inti).
+  // multi: [mm2, C(2), C(3), D(2), D(3)]; singleF: tabel F Cu; alRatio: true = konversi Cu→Al (estimasi).
+  function powerRows(multi, singleF, alRatio, minS, maxS){
+    return multi.filter(r=>r[0]>=minS && r[0]<=maxS).map(r=>{
+      const s = r[0], C2=r[1], C3=r[2], D2=r[3], D3=r[4];
+      let u1 = C2, u3 = C3;
+      const f = singleF.find(x=>x[0]===s);
+      if(f){
+        if(alRatio){
+          const cp = CU_PVC.find(x=>x[0]===s), al = AL_PVC.find(x=>x[0]===s);
+          u1 = Math.round(f[1] * al[1] / cp[5]);
+          u3 = Math.round(f[2] * al[2] / cp[6]);
+        } else { u1 = f[1]; u3 = f[2]; }
+      }
+      return {mm2:s, v:{'2u':C2,'2t':D2,'3u':C3,'3t':D3,'4u':C3,'4t':D3,'1u1':u1,'1u3':u3,'1t1':D2,'1t3':D3}};
+    });
+  }
+  // susun ulang tabel Cu ke format [mm2, C2, C3, D2, D3]
+  const CU_PVC_CD  = CU_PVC.map(r=>[r[0], r[5], r[6], r[7], r[8]]);
+  const CU_XLPE_CD = CU_XLPE.map(r=>[r[0], r[3], r[4], r[5], r[6]]);
+
+  function pick(table, colMap, map, minS, maxS){
+    return table.filter(r=>r[0]>=minS && r[0]<=maxS).map(r=>{
+      const v = {};
+      for(const k in map){ const x = r[colMap[map[k]]]; v[k] = (x===undefined) ? null : x; }
+      return {mm2:r[0], v};
+    });
+  }
+
+  // konfigurasi generik
+  // kabel daya 0,6/1 kV metode IEC (N2XY, NA2XY, NAYY): 1, 2, 3, 4 inti
+  const CFG_POWER = [
+    {key:'2u',  core:'2 Inti', method:'Udara / klem (C)', ph:[1]},
+    {key:'2t',  core:'2 Inti', method:'Tanam tanah / duct (D)', ph:[1]},
+    {key:'4u',  core:'4 Inti', method:'Udara / klem (C)', ph:[3]},
+    {key:'4t',  core:'4 Inti', method:'Tanam tanah / duct (D)', ph:[3]},
+    {key:'3u',  core:'3 Inti', method:'Udara / klem (C)', ph:[3]},
+    {key:'3t',  core:'3 Inti', method:'Tanam tanah / duct (D)', ph:[3]},
+    {key:'1u1', core:'1 Inti', method:'Udara, berdempet (C/F)', ph:[1]},
+    {key:'1u3', core:'1 Inti', method:'Udara, trefoil (C/F)', ph:[3]},
+    {key:'1t1', core:'1 Inti', method:'Tanam tanah / duct (D)', ph:[1]},
+    {key:'1t3', core:'1 Inti', method:'Tanam tanah / duct (D)', ph:[3]},
+  ];
+  const CFG_MC_C = [
+    {key:'c2', core:'2 Inti', method:'Udara / klem (C)', ph:[1]},
+    {key:'c3', core:'3 & 4 Inti', method:'Udara / klem (C)', ph:[3]},
+  ];
+  const CFG_SC_PIPE = [
+    {key:'p2', core:'2 × 1 Inti (L+N)', method:'Dalam pipa / conduit (B1)', ph:[1]},
+    {key:'p3', core:'3 × 1 Inti (L1-L2-L3)', method:'Dalam pipa / conduit (B1)', ph:[3]},
+  ];
+  // keluarga NYY (tabel klasik PUIL): 1, 2, 3, 4 inti
+  const NA_ARMOR = 'Tidak tersedia — perisai baja (magnetik) tidak dipakai untuk kabel 1 inti AC karena arus eddy & pemanasan. Gunakan NYY / N2XY 1 inti.';
+  function cfgNyy(naSingle){
+    return [
+      {key:'2u', core:'2 Inti', method:'Udara terbuka', ph:[1]},
+      {key:'2t', core:'2 Inti', method:'Tanam tanah', ph:[1]},
+      {key:'4u', core:'4 Inti', method:'Udara terbuka', ph:[3]},
+      {key:'4t', core:'4 Inti', method:'Tanam tanah', ph:[3]},
+      {key:'3u', core:'3 Inti', method:'Udara terbuka', ph:[3]},
+      {key:'3t', core:'3 Inti', method:'Tanam tanah', ph:[3]},
+      {key:'1u', core:'1 Inti', method:'Udara terbuka', ph:[1,3], na:naSingle||null},
+      {key:'1t', core:'1 Inti', method:'Tanam tanah', ph:[1,3], na:naSingle||null},
+    ];
+  }
+  const MAP_NYY = {'2u':'u2','2t':'t2','3u':'u34','3t':'t34','4u':'u34','4t':'t34','1u':'u1','1t':'t1'};
+  const MAP_NYY_ARMOR = {'2u':'u2','2t':'t2','3u':'u34','3t':'t34','4u':'u34','4t':'t34','1u':'none','1t':'none'};
+
+  const CABLES = {
+    NYA:{ sub:'Cu·PVC·1C', group:'Dalam bangunan',
+      name:'NYA — Kabel inti tunggal tembaga, isolasi PVC (tanpa selubung)',
+      konst:'Penghantar Cu pejal/serabut kaku, isolasi PVC 70°C, tanpa selubung luar', volt:'450/750 V',
+      use:'Instalasi dalam bangunan. <b>Wajib dalam pipa/conduit</b> — tidak boleh ditanam langsung atau di udara terbuka tanpa pelindung.',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Tabel B.52.4, metode B1, Cu/PVC',
+      cfgs:CFG_SC_PIPE, rows:pick(CU_PVC, CU_PVC_COL, {p2:'B1_2', p3:'B1_3'}, 1.5, 120) },
+    NYAF:{ sub:'Cu·PVC·1C flex', group:'Dalam bangunan',
+      name:'NYAF — Kabel inti tunggal serabut halus (fleksibel), isolasi PVC',
+      konst:'Penghantar Cu serabut halus kelas 5, isolasi PVC 70°C, tanpa selubung', volt:'450/750 V',
+      use:'Wiring panel, peralatan, instalasi yang butuh lentur. <b>Dalam pipa/duct/panel</b>.',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Tabel B.52.4, metode B1, Cu/PVC',
+      cfgs:CFG_SC_PIPE, rows:pick(CU_PVC, CU_PVC_COL, {p2:'B1_2', p3:'B1_3'}, 1.5, 120) },
+    NYM:{ sub:'Cu·PVC·MC', group:'Dalam bangunan',
+      name:'NYM — Kabel berinti banyak, isolasi & selubung PVC',
+      konst:'Penghantar Cu, isolasi PVC, selubung dalam (filler) + selubung luar PVC putih', volt:'300/500 V',
+      use:'Instalasi dalam ruangan: klem di permukaan dinding atau dalam pipa. <b>Tidak untuk tanam tanah</b> — gunakan NYY. Umumnya tersedia s.d. 4×35 mm².',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Tabel B.52.4, metode C & B2, Cu/PVC',
+      cfgs:[
+        {key:'c2', core:'2 Inti', method:'Klem permukaan (C)', ph:[1]},
+        {key:'b2', core:'2 Inti', method:'Dalam pipa (B2)', ph:[1]},
+        {key:'c3', core:'3 & 4 Inti', method:'Klem permukaan (C)', ph:[3]},
+        {key:'b3', core:'3 & 4 Inti', method:'Dalam pipa (B2)', ph:[3]},
+      ],
+      rows:pick(CU_PVC, CU_PVC_COL, {c2:'C_2', b2:'B2_2', c3:'C_3', b3:'B2_3'}, 1.5, 35) },
+    NYMHY:{ sub:'Cu·PVC·MC flex', group:'Dalam bangunan',
+      name:'NYMHY — Kabel fleksibel berinti banyak, isolasi & selubung PVC',
+      konst:'Penghantar Cu serabut halus, isolasi & selubung PVC', volt:'300/500 V',
+      use:'Kabel peralatan portabel / sambungan alat (kabel serabut). Ukuran kecil, umumnya ≤ 4 mm².',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Tabel B.52.4, metode C, Cu/PVC',
+      cfgs:CFG_MC_C, rows:pick(CU_PVC, CU_PVC_COL, {c2:'C_2', c3:'C_3'}, 1.5, 4) },
+    NYY:{ sub:'Cu·PVC·sheath', group:'Distribusi',
+      name:'NYY — Kabel tembaga berisolasi & berselubung PVC (hitam)',
+      konst:'Penghantar Cu, isolasi PVC, selubung luar PVC hitam tahan cuaca', volt:'0,6/1 kV',
+      use:'Paling serbaguna: tanam langsung dalam tanah, udara terbuka, tray, maupun dalam ruangan. Tersedia 1, 2, 3, 4 inti (KHA 3 inti = 4 inti, netral dianggap tidak berbeban).',
+      src:'Tabel KHA kabel NYY (inti Cu, isolasi & selubung PVC) acuan PUIL — udara 30°C, tanah 20°C',
+      cfgs:cfgNyy(), rows:pick(NYY_T, NYY_COL, MAP_NYY, 1.5, 500) },
+    NYYHY:{ sub:'Cu·PVC·flex', group:'Distribusi',
+      name:'NYYHY — Kabel fleksibel berselubung PVC hitam',
+      konst:'Penghantar Cu serabut halus, isolasi & selubung PVC hitam', volt:'450/750 V',
+      use:'Peralatan bergerak / mesin / sambungan fleksibel di luar maupun dalam ruangan (tidak untuk tanam tanah).',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Tabel B.52.4, metode C, Cu/PVC',
+      cfgs:CFG_MC_C, rows:pick(CU_PVC, CU_PVC_COL, {c2:'C_2', c3:'C_3'}, 1.5, 35) },
+    NYFGbY:{ sub:'Cu·PVC·armor flat', group:'Distribusi',
+      name:'NYFGbY — Kabel tembaga PVC berperisai pita baja (flat steel wire)',
+      konst:'Penghantar Cu, isolasi PVC, perisai kawat baja pipih + spiral pita baja, selubung PVC hitam', volt:'0,6/1 kV',
+      use:'Tanam langsung di tanah dengan risiko gangguan mekanis (galian, lalu lintas, area industri). Tersedia 2, 3, 4 inti (1 inti berperisai baja tidak dipakai untuk AC).',
+      src:'Tabel KHA kabel NYY multi-inti acuan PUIL (perisai baja diasumsikan tanpa pengurangan KHA — cek katalog)',
+      cfgs:cfgNyy(NA_ARMOR), rows:pick(NYY_T, NYY_COL, MAP_NYY_ARMOR, 1.5, 400) },
+    NYRGbY:{ sub:'Cu·PVC·armor round', group:'Distribusi',
+      name:'NYRGbY — Kabel tembaga PVC berperisai kawat baja bulat (round steel wire)',
+      konst:'Penghantar Cu, isolasi PVC, perisai kawat baja bulat + pita baja, selubung PVC hitam', volt:'0,6/1 kV',
+      use:'Tanam langsung, area dengan beban tarik/mekanis tinggi (lereng, kabel tegak, industri). Tersedia 2, 3, 4 inti (1 inti berperisai baja tidak dipakai untuk AC).',
+      src:'Tabel KHA kabel NYY multi-inti acuan PUIL (perisai baja diasumsikan tanpa pengurangan KHA — cek katalog)',
+      cfgs:cfgNyy(NA_ARMOR), rows:pick(NYY_T, NYY_COL, MAP_NYY_ARMOR, 1.5, 400) },
+    N2XY:{ sub:'Cu·XLPE', group:'XLPE & Aluminium',
+      name:'N2XY — Kabel tembaga isolasi XLPE, selubung PVC',
+      konst:'Penghantar Cu, isolasi XLPE (cross-linked polyethylene) 90°C, selubung PVC hitam', volt:'0,6/1 kV',
+      use:'Feeder / sub-feeder: KHA lebih tinggi dari PVC pada ukuran sama. Udara, tray, maupun tanam tanah. Tersedia 1, 2, 3, 4 inti — 1 inti umum untuk feeder besar (mis. 4 × 1C × 240 mm²).',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Cu/XLPE — multi-inti: Tabel B.52.5 metode C & D; 1 inti udara: Tabel B.52.13 metode F (≥25 mm², ≤16 mm² pakai metode C)',
+      cfgs:CFG_POWER, rows:powerRows(CU_XLPE_CD, CU_XLPE_F, false, 1.5, 300) },
+    NA2XY:{ sub:'Al·XLPE', group:'XLPE & Aluminium',
+      name:'NA2XY — Kabel aluminium isolasi XLPE, selubung PVC',
+      konst:'Penghantar aluminium, isolasi XLPE 90°C, selubung PVC hitam', volt:'0,6/1 kV',
+      use:'Feeder ekonomis untuk ukuran besar (≥ 16 mm²). Tersedia 1, 2, 3, 4 inti. Terminasi pakai skun bimetal Al-Cu.',
+      src:'Diturunkan dari IEC 60364-5-52 Tabel B.52.5 & B.52.13 (Cu/XLPE) × rasio Al/Cu Tabel B.52.4 — <b>estimasi, wajib cek katalog</b>',
+      cfgs:CFG_POWER, rows:powerRows(AL_XLPE, CU_XLPE_F, true, 16, 300) },
+    NAYY:{ sub:'Al·PVC', group:'XLPE & Aluminium',
+      name:'NAYY — Kabel aluminium isolasi & selubung PVC',
+      konst:'Penghantar aluminium, isolasi PVC 70°C, selubung PVC hitam', volt:'0,6/1 kV',
+      use:'Distribusi ekonomis ukuran besar (≥ 16 mm²), tanam tanah / udara. Tersedia 1, 2, 3, 4 inti. Gunakan skun bimetal pada terminasi Cu.',
+      src:'SNI 0225-5-52 (IEC 60364-5-52) Tabel B.52.4 metode C & D, Al/PVC; 1 inti udara diturunkan dari Tabel B.52.12 (Cu) × rasio Al/Cu — estimasi',
+      cfgs:CFG_POWER, rows:powerRows(AL_PVC, CU_PVC_F, true, 16, 300) },
+  };
+  const CABLE_ORDER = ['NYA','NYAF','NYM','NYMHY','NYY','NYYHY','NYFGbY','NYRGbY','N2XY','NA2XY','NAYY'];
+
+  // Rating breaker yang umum dijual di pasaran Indonesia (Schneider, ABB, LS, Chint, Hager, Legrand, dll.)
+  // MCB: 2–63 A (35 A = rating MCB PLN 7.700 VA). 80–125 A: MCB rating tinggi atau MCCB.
+  // MCCB: deret IEC frame 160/250/400/630/800/1250/1600 AF. ACB: 2000–6300 A.
+  const breakerSizes = [2,4,6,10,16,20,25,32,35,40,50,63,80,100,125,160,200,250,320,400,500,630,
+                        800,1000,1250,1600,2000,2500,3200,4000,5000,6300];
+  function breakerInfo(In){
+    if(In<=63)   return {type:'MCB', std:'IEC 60898-1', frame:In===35?'DIN-rail · MCB PLN':'DIN-rail', icu:'4,5–10 kA', note:In===35?'umum sebagai MCB PLN (7.700 VA)':''};
+    if(In<=125)  return {type:'MCB / MCCB', std:'IEC 60898-1 / 60947-2', frame:'MCB C120/S800 atau MCCB 160AF', icu:'10 kA (MCB) · 25–36 kA (MCCB)', note:''};
+    if(In<=160)  return {type:'MCCB', std:'IEC 60947-2', frame:'160AF', icu:'25–36 kA', note:''};
+    if(In<=250)  return {type:'MCCB', std:'IEC 60947-2', frame:'250AF', icu:'36 kA', note:''};
+    if(In<=400)  return {type:'MCCB', std:'IEC 60947-2', frame:'400AF', icu:'36–50 kA', note:''};
+    if(In<=630)  return {type:'MCCB', std:'IEC 60947-2', frame:'630AF', icu:'36–50 kA', note:''};
+    if(In<=800)  return {type:'MCCB', std:'IEC 60947-2', frame:'800AF (atau ACB)', icu:'50 kA', note:''};
+    if(In<=1250) return {type:'MCCB', std:'IEC 60947-2', frame:'1250AF (atau ACB)', icu:'50–70 kA', note:''};
+    if(In<=1600) return {type:'MCCB', std:'IEC 60947-2', frame:'1600AF (atau ACB)', icu:'50–70 kA', note:''};
+    return {type:'ACB', std:'IEC 60947-2', frame:(In<=4000?In:6300)+'AF', icu:'65–100 kA', note:''};
+  }
+  const gensetSizes = [5,10,15,20,25,30,40,50,60,80,100,125,135,150,175,200,250,300,350,
+                       400,500,600,650,700,800,1000,1250,1500,2000,2500];
+
+  // =====================================================================
+  //  Helpers
+  // =====================================================================
+  function findSize(rows, key, need){
+    for(const r of rows){ const k = r.v[key]; if(k !== null && k >= need) return {mm2:r.mm2, kha:k}; }
+    return null;
+  }
+  function findBreaker(i){ const c = breakerSizes.filter(v=>v>=i); return c.length ? Math.min(...c) : null; }
+  function findGenset(k){ const c = gensetSizes.filter(v=>v>=k); return c.length ? Math.min(...c) : null; }
+  function breakerType(In){ return In===null ? null : breakerInfo(In).type; }
+  function breakerLabel(In){
+    if(In===null) return 'Konsultasi ahli';
+    if(In<=63) return 'MCB C'+In+'A';
+    if(In<=1600) return 'MCCB '+In+'A';
+    return 'ACB '+In+'A';
+  }
+  function poles(ph, In){
+    if(ph===1) return In<=63 ? '1P / 1P+N' : (In<=630 ? '2P' : '—');
+    return '3P / 4P';
+  }
+  function polesFor(ph, In){
+    if(ph===1) return In!==null && In<=63 ? '1P (atau 1P+N)' : '2P';
+    return '3P (4P bila netral ikut diputus)';
+  }
+  function recommendGensetPlan(req){
+    const maxUnit = gensetSizes[gensetSizes.length-1];
+    const single = findGenset(req);
+    if(single !== null) return {qty:1, unitKva:single, totalKva:single, exceeds:false};
+    const qty = Math.ceil(req/maxUnit);
+    const unitKva = findGenset(req/qty) || maxUnit;
+    return {qty, unitKva, totalKva:unitKva*qty, exceeds:true};
+  }
+  function gensetPlanText(totalKva){
+    const p = recommendGensetPlan(totalKva*1.25);
+    if(p.qty===1) return 'Rekomendasi: 1 unit genset <b>Diesel Silent</b> (kedap suara) kapasitas '+p.unitKva+' kVA (≈ '+fmtID(p.unitKva*0.8,1)+' kW). Open type bisa jadi alternatif lebih ekonomis untuk lokasi industri/terbuka tanpa batas kebisingan.';
+    return 'Rekomendasi: '+p.qty+' unit genset <b>Diesel Silent</b> @ '+p.unitKva+' kVA, operasi paralel/sinkron (total '+p.totalKva+' kVA). Melebihi unit standar terbesar ('+gensetSizes[gensetSizes.length-1]+' kVA) — wajib konsultasi desain sinkronisasi &amp; redundansi (N+1).';
+  }
+  function fmtID(n, d){ return Number(n).toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function parseIdNum(s){
+    s = String(s == null ? '' : s).trim().replace(/\s/g,'');
+    if(s==='') return NaN;
+    if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g,'');
+    s = s.replace(',', '.');
+    const v = Number(s);
+    return isFinite(v) ? v : NaN;
+  }
+  function fmtSize(v){ return Number.isInteger(v) ? String(v) : String(v).replace('.', ','); }
+  function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function slugify(s){ return (s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+  function phTags(ph){ return ph.map(p=>'<span class="ph p'+p+'">'+p+'F</span>').join(' '); }
+
+  // =====================================================================
+  //  State
+  // =====================================================================
+  let phase = 1, mode = 'watt', cableKey = 'NYY', criterion = 'coord';
+  let entries = [], gensetUsed = true;
+  let selectedCfg = null, userPicked = false, cfgResults = {};
+  const state = {};
+
+  function setPhase(p){
+    phase = p;
+    document.getElementById('btn-1f').classList.toggle('active', p===1);
+    document.getElementById('btn-3f').classList.toggle('active', p===3);
+    document.getElementById('tegangan').value = p===1 ? 220 : 380;
+    document.getElementById('tegangan-hint').textContent = p===1
+      ? 'Standar PLN 1 fasa: 220 V. Ubah manual bila sistem Anda berbeda.'
+      : 'Standar PLN 3 fasa (line-to-line): 380 V. Ubah manual bila sistem Anda berbeda.';
+    userPicked = false;
+    calculate();
+  }
+  function setMode(m){
+    mode = m;
+    document.getElementById('btn-mode-watt').classList.toggle('active', m==='watt');
+    document.getElementById('btn-mode-ampere').classList.toggle('active', m==='ampere');
+    const d = document.getElementById('daya'), a = document.getElementById('arus-io');
+    const bd = document.getElementById('badge-daya'), ba = document.getElementById('badge-arus');
+    if(m==='watt'){ d.readOnly=false; a.readOnly=true; bd.textContent='INPUT'; bd.className='badge input'; ba.textContent='OTOMATIS'; ba.className='badge auto'; }
+    else { d.readOnly=true; a.readOnly=false; ba.textContent='INPUT'; ba.className='badge input'; bd.textContent='OTOMATIS'; bd.className='badge auto'; }
+    calculate();
+  }
+  function onDayaInput(){ if(mode==='watt') calculate(); }
+  function onArusInput(){ if(mode==='ampere') calculate(); }
+  function setCriterion(c){
+    criterion = c;
+    document.getElementById('btn-crit-coord').classList.toggle('active', c==='coord');
+    document.getElementById('btn-crit-125').classList.toggle('active', c==='125');
+    calculate();
+  }
+
+  function renderCableChips(){
+    document.getElementById('cable-chips').innerHTML = CABLE_ORDER.map(k=>
+      '<div class="chip'+(k===cableKey?' active':'')+'" role="button" tabindex="0" onclick="setCableType(\''+k+'\')" title="'+escapeHtml(CABLES[k].name)+'">'+
+      '<div class="code">'+k+'</div><div class="sub">'+CABLES[k].sub+'</div></div>').join('');
+  }
+  function setCableType(k){
+    cableKey = k; userPicked = false; selectedCfg = null;
+    renderCableChips();
+    const c = CABLES[k];
+    document.getElementById('cable-type-title').textContent = k;
+    document.getElementById('cable-desc').innerHTML = '<b>'+escapeHtml(c.name)+'</b><br>'+c.use+' <span style="color:var(--text-3)">· '+c.volt+'</span>';
+    document.getElementById('cable-hint').innerHTML = 'Klik salah satu opsi untuk menjadikannya <b>pilihan resmi</b> — hanya opsi terpilih yang masuk ke Rekap, Cetak, PDF, dan Excel. Ukuran = ukuran standar terkecil dengan KHA ≥ acuan per kabel. Sumber: '+c.src+'. Belum termasuk faktor koreksi suhu &amp; pengelompokan (SNI 0225-5-52:2020).';
+    calculate();
+  }
+
+  function setGensetUsed(v){
+    gensetUsed = v;
+    document.getElementById('btn-genset-ya').classList.toggle('active', v===true);
+    document.getElementById('btn-genset-tidak').classList.toggle('active', v===false);
+    renderRecap();
+  }
+
+  function renderBreakerModules(count){
+    const w = document.getElementById('breaker-modules');
+    w.innerHTML = '';
+    (count===1 ? ['L'] : ['L1','L2','L3']).forEach(l=>{
+      const m = document.createElement('div'); m.className='module';
+      m.innerHTML = '<div class="lever"></div><span class="term">'+l+'</span>'; w.appendChild(m);
+    });
+  }
+  function flash(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  function showToast(msg){
+    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(showToast._t); showToast._t = setTimeout(()=>t.classList.remove('show'), 3200);
+  }
+  function updateProjectHeader(){
+    const nama = document.getElementById('nama-proyek').value.trim();
+    const tgl = document.getElementById('tanggal').value;
+    const sub = document.getElementById('proyek-subtitle');
+    const parts = [];
+    if(nama) parts.push(nama);
+    if(tgl) parts.push(new Date(tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}));
+    if(parts.length){ sub.textContent = parts.join(' · '); sub.style.display='block'; } else sub.style.display='none';
+  }
+  function namaPanelInduk(){ return document.getElementById('nama-panel-induk').value.trim() || 'Panel Induk'; }
+  function updatePanelIndukDisplay(){ document.getElementById('panel-induk-name-display').textContent = namaPanelInduk(); }
+
+  function applicableCfgs(){ return CABLES[cableKey].cfgs.filter(c=>c.ph.includes(phase)); }
+
+  function selectCfg(key){
+    if(!cfgResults[key]) return;
+    selectedCfg = key; userPicked = true;
+    renderOptions(); updateSelectionState(); updateCoord();
+  }
+
+  // =====================================================================
+  //  Calculation
+  // =====================================================================
+  function calculate(){
+    const warns = [];
+    let cosphi = parseIdNum(document.getElementById('cosphi').value);
+    if(!(cosphi>0 && cosphi<=1)){ cosphi = 0.8; warns.push('Cos φ harus antara 0,1 dan 1 — sementara memakai 0,80.'); }
+    let V = parseIdNum(document.getElementById('tegangan').value);
+    if(!(V>0)){ V = phase===1 ? 220 : 380; warns.push('Tegangan tidak valid — sementara memakai '+V+' V.'); }
+    const dIn = document.getElementById('daya'), aIn = document.getElementById('arus-io');
+    let daya, arus;
+    if(mode==='watt'){
+      let d = parseIdNum(dIn.value);
+      if(isNaN(d)) d = 0;
+      if(d<0){ d = 0; warns.push('Daya tidak boleh negatif.'); }
+      daya = d;
+      arus = phase===1 ? daya/(V*cosphi) : daya/(Math.sqrt(3)*V*cosphi);
+      aIn.value = arus.toFixed(2);
+    } else {
+      let a = parseIdNum(aIn.value);
+      if(isNaN(a)) a = 0;
+      if(a<0){ a = 0; warns.push('Arus tidak boleh negatif.'); }
+      arus = a;
+      daya = phase===1 ? arus*V*cosphi : arus*Math.sqrt(3)*V*cosphi;
+      dIn.value = daya.toFixed(0);
+    }
+    state.noLoad = !(arus>0);
+    const kva = (phase===1 ? V*arus : Math.sqrt(3)*V*arus)/1000;
+    const arus125 = arus*1.25;
+    let n = parseInt(document.getElementById('paralel').value,10);
+    if(!n || n<1) n = 1;
+    if(n>20){ n = 20; warns.push('Jumlah paralel dibatasi 20.'); }
+    document.getElementById('input-warn').textContent = warns.join(' ');
+
+    const brk = findBreaker(arus125);
+    const needTotal = (criterion==='coord' && brk!==null) ? brk : arus125;
+    const perCable = needTotal / n;
+
+    const set = (id, html)=>{ const el=document.getElementById(id); if(el.innerHTML!==html){ el.innerHTML=html; flash(el); } };
+    set('out-kva', fmtID(kva,2)+'<span class="unit">kVA</span>');
+    set('out-ib', fmtID(arus,2)+'<span class="unit">A</span>');
+    set('out-arus125', fmtID(arus125,2)+'<span class="unit">A</span>');
+    set('out-perkabel', fmtID(perCable,2)+'<span class="unit">A</span>');
+    document.getElementById('cap-perkabel').textContent = 'Acuan per Kabel' + (criterion==='coord' && brk!==null ? ' (In'+(n>1?'÷'+n:'')+')' : ' (1,25Ib'+(n>1?'÷'+n:'')+')');
+
+    const pi = document.getElementById('paralel-info');
+    if(n>1){ pi.style.visibility='visible'; pi.innerHTML='<b>'+n+'× kabel paralel per fasa</b> — acuan '+fmtID(needTotal,2)+' A dibagi rata menjadi '+fmtID(perCable,2)+' A per kabel.'; }
+    else pi.style.visibility='hidden';
+
+    Object.assign(state, {phaseN:phase, sistem: phase===1?'1 Fasa':'3 Fasa', mode, daya, arus, cosphi, tegangan:V, paralel:n,
+      kva, arus125, perCable, breaker:brk, breakerLabel:breakerLabel(brk), cableType:cableKey});
+
+    // cable options
+    cfgResults = {};
+    if(!state.noLoad) applicableCfgs().forEach(c=>{ cfgResults[c.key] = findSize(CABLES[cableKey].rows, c.key, perCable); });
+    const app = applicableCfgs();
+    if(!(userPicked && cfgResults[selectedCfg])){
+      userPicked = false;
+      const first = app.find(c=>cfgResults[c.key]);
+      selectedCfg = first ? first.key : null;
+    }
+    renderOptions(); updateSelectionState();
+
+    // breaker
+    const bEl = document.getElementById('out-breaker'), bDesc = document.getElementById('breaker-desc');
+    if(state.noLoad){
+      bEl.innerHTML = '<span style="font-family:var(--mono); color:var(--text-3)">—</span>';
+      bDesc.textContent = 'Masukkan daya atau arus beban untuk menentukan breaker.';
+    } else if(brk===null){
+      bEl.innerHTML = '<span class="warn-txt">Konsultasi ahli</span>';
+      bDesc.textContent = 'Arus melebihi deret rating standar — perlu skema switchgear khusus.';
+    } else {
+      const bi = breakerInfo(brk), t = bi.type;
+      bEl.innerHTML = '<span class="typ">'+t+'</span>'+(t==='MCB'?'C':'')+brk+' <span class="a">A</span>';
+      bDesc.innerHTML = state.sistem+' · '+polesFor(phase, brk)+' · '+(t==='MCB'
+        ? 'IEC 60898-1, kurva C (beban umum rumah/komersial)'+(bi.note?' · '+bi.note:'')
+        : t==='ACB' ? 'IEC 60947-2, Air Circuit Breaker frame '+bi.frame+' untuk incoming/LVMDP'
+        : (t==='MCB / MCCB' ? 'MCB rating tinggi (mis. C120/S800) atau MCCB 160AF' : 'MCCB frame '+bi.frame+', IEC 60947-2')+' · setelan termal Ir disesuaikan dengan Ib')+
+        ' · Icu tipikal '+bi.icu;
+    }
+    renderBreakerModules(phase===1?1:3);
+    updateCoord();
+
+    // genset (per panel)
+    const gReq = kva*1.25, g = findGenset(gReq);
+    const gEl = document.getElementById('out-genset'), gDesc = document.getElementById('genset-desc');
+    if(state.noLoad){ gEl.innerHTML='<span style="font-family:var(--mono); color:var(--text-3)">—</span>'; gDesc.textContent='Masukkan beban untuk menghitung kebutuhan genset.'; }
+    else if(g===null){ gEl.innerHTML='<span class="warn-txt">Konsultasi ahli</span>'; gDesc.textContent='Kebutuhan melebihi deret genset standar — perlu unit paralel.'; }
+    else { gEl.innerHTML = g+' <span class="unit2">kVA</span> <span class="kw">≈ '+fmtID(g*0.8,1)+' kW</span>'; gDesc.innerHTML='Kebutuhan minimal: '+fmtID(gReq,2)+' kVA (1,25 × '+fmtID(kva,2)+' kVA beban)'; }
+
+  }
+
+  function renderOptions(){
+    const n = state.paralel || 1;
+    document.getElementById('opt-grid').innerHTML = applicableCfgs().map(c=>{
+      const r = cfgResults[c.key];
+      const cls = 'opt' + (!r ? ' disabled' : (c.key===selectedCfg ? ' selected' : ''));
+      const size = r
+        ? (n>1 ? n+'× ' : '') + fmtSize(r.mm2) + '<small>mm²</small>'
+        : (state.noLoad ? 'Isi beban dahulu' : (c.na || 'Di luar tabel — tambah paralel atau ganti jenis kabel'));
+      const kha = r ? 'KHA '+fmtID(r.kha, r.kha%1?1:0)+' A/kabel'+(n>1?' · Iz '+fmtID(r.kha*n,0)+' A':'') : '&nbsp;';
+      return '<div class="'+cls+'" role="button" tabindex="0" onclick="selectCfg(\''+c.key+'\')">'+
+        '<div class="top"><span class="radio"></span><span class="core">'+c.core+'</span>'+phTags(c.ph)+'</div>'+
+        '<div class="method">'+c.method+'</div><div class="size">'+size+'</div><div class="kha">'+kha+'</div></div>';
+    }).join('');
+  }
+
+  function cfgByKey(k){ return CABLES[cableKey].cfgs.find(c=>c.key===k); }
+
+  function updateSelectionState(){
+    const banner = document.getElementById('selected-banner'), check = document.getElementById('selected-check'), text = document.getElementById('selected-text');
+    const r = selectedCfg ? cfgResults[selectedCfg] : null;
+    const n = state.paralel || 1;
+    if(r){
+      const c = cfgByKey(selectedCfg);
+      const sz = (n>1 ? n+'× ' : '') + fmtSize(r.mm2) + ' mm²';
+      banner.classList.remove('empty'); check.textContent = '✓';
+      text.innerHTML = cableKey+' · '+c.core+' · '+c.method+' · <span class="hl">'+sz+'</span>';
+      Object.assign(state, {selCfg:selectedCfg, selCore:c.core, selMethod:c.method, selSize:r.mm2, selKha:r.kha,
+        selLabel: cableKey+' · '+c.core+' · '+c.method+' · '+sz});
+    } else {
+      banner.classList.add('empty'); check.textContent = '!';
+      text.textContent = state.noLoad ? 'Masukkan beban terlebih dahulu' : 'Di luar tabel '+cableKey+' — tambah jumlah paralel atau ganti jenis kabel';
+      Object.assign(state, {selCfg:null, selCore:null, selMethod:null, selSize:null, selKha:null, selLabel:'Di luar tabel '+cableKey});
+    }
+  }
+
+  function updateCoord(){
+    const el = document.getElementById('coord');
+    const Ib = state.arus, In = state.breaker;
+    if(In===null || state.selKha===null || state.selKha===undefined){ el.innerHTML=''; return; }
+    const Iz = state.selKha * (state.paralel||1);
+    const ok = Ib <= In && In <= Iz;
+    el.innerHTML =
+      '<span class="cell">Ib <b>'+fmtID(Ib,1)+' A</b></span><span class="op">≤</span>'+
+      '<span class="cell">In <b>'+In+' A</b></span><span class="op">≤</span>'+
+      '<span class="cell">Iz <b>'+fmtID(Iz, Iz%1?1:0)+' A</b></span>'+
+      (ok ? '<span class="verdict ok">✓ Koordinasi kabel–pengaman OK</span>'
+          : '<span class="verdict bad">✗ In &gt; Iz — kabel kurang besar untuk breaker ini. Naikkan ukuran / paralel, atau pilih kriteria "Iz ≥ In breaker".</span>');
+    state.coordOk = ok;
+  }
+
+  // =====================================================================
+  //  Recap
+  // =====================================================================
+  function nextPanelDefaultName(){ return 'Panel ' + (entries.length+1); }
+  function addEntry(){
+    if(state.selSize===null){
+      showToast(state.noLoad ? 'Masukkan beban terlebih dahulu sebelum menambahkan ke rekap.' : 'Ukuran kabel di luar tabel. Tambah jumlah paralel atau ganti jenis kabel sebelum menambahkan ke rekap.');
+      return;
+    }
+    const f = document.getElementById('nama-panel');
+    const name = f.value.trim() || nextPanelDefaultName();
+    entries.push(Object.assign({panel:name}, state));
+    renderRecap();
+    f.value = nextPanelDefaultName();
+    showToast('Panel "'+name+'" ditambahkan ke rekap proyek.' + (state.coordOk===false ? ' Perhatian: koordinasi In ≤ Iz belum terpenuhi.' : ''));
+  }
+  function removeEntry(i){ entries.splice(i,1); renderRecap(); showToast('Panel dihapus dari rekap.'); }
+  function clearRecap(){
+    if(!entries.length) return;
+    if(confirm('Kosongkan seluruh rekap proyek? Tindakan ini tidak bisa dibatalkan.')){ entries = []; renderRecap(); document.getElementById('nama-panel').value = nextPanelDefaultName(); saveNow(); }
+  }
+  function renderRecap(){
+    const tbody = document.getElementById('recap-tbody');
+    const summary = document.getElementById('recap-summary');
+    const planEl = document.getElementById('recap-genset-plan');
+    document.getElementById('recap-count').textContent = entries.length;
+    scheduleSave();
+    if(!entries.length){
+      document.getElementById('recap-table-wrap').style.display='none'; summary.style.display='none';
+      planEl.style.display='none'; document.getElementById('recap-empty').style.display='block'; return;
+    }
+    document.getElementById('recap-empty').style.display='none';
+    document.getElementById('recap-table-wrap').style.display='block';
+    summary.style.display='grid'; summary.classList.toggle('no-genset', !gensetUsed);
+    document.getElementById('recap-genset-stat').style.display = gensetUsed ? '' : 'none';
+    tbody.innerHTML = '';
+    entries.forEach((e,i)=>{
+      const tr = document.createElement('tr');
+      if(i===entries.length-1) tr.className='recap-row-enter';
+      tr.innerHTML = '<td>'+(i+1)+'</td><td class="rc-panel">'+escapeHtml(e.panel)+'</td><td>'+e.sistem+'</td>'+
+        '<td>'+fmtID(e.daya,0)+'</td><td>'+fmtID(e.arus,2)+'</td><td>'+fmtID(e.kva,2)+'</td>'+
+        '<td class="rc-cable">'+escapeHtml(e.selLabel)+'</td><td>'+escapeHtml(e.breakerLabel)+'</td>'+
+        '<td><button class="rc-del" onclick="removeEntry('+i+')" title="Hapus panel ini">✕</button></td>';
+      tbody.appendChild(tr);
+    });
+    const tD = entries.reduce((s,e)=>s+e.daya,0), tK = entries.reduce((s,e)=>s+e.kva,0);
+    document.getElementById('recap-total-panel').textContent = entries.length;
+    document.getElementById('recap-total-daya').innerHTML = fmtID(tD/1000,2)+'<span class="unit">kW</span>';
+    document.getElementById('recap-total-kva').innerHTML = fmtID(tK,2)+'<span class="unit">kVA</span>';
+    if(gensetUsed){
+      const p = recommendGensetPlan(tK*1.25);
+      document.getElementById('recap-total-genset').innerHTML = p.qty>1 ? (p.qty+'× '+p.unitKva+'<span class="unit">kVA</span>') : (p.unitKva+'<span class="unit">kVA</span>');
+      planEl.innerHTML = gensetPlanText(tK); planEl.style.display='block';
+    } else planEl.style.display='none';
+  }
+
+  // =====================================================================
+  //  Reference modal
+  // =====================================================================
+  let refKind = 'kabel', refCable = 'NYY', refPhase = 'all', refUnit = 'a';
+  function openRef(kind, key){
+    refKind = kind; refCable = key || cableKey; refPhase = phase;
+    renderRef(); document.getElementById('modal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeRef(){ document.getElementById('modal').classList.remove('show'); document.body.style.overflow=''; }
+  function setRefKind(k){ refKind = k; renderRef(); }
+  function setRefCable(k){ refCable = k; renderRef(); }
+  function setRefPhase(p){ refPhase = p; renderRef(); }
+  function setRefUnit(u){ refUnit = u; renderRef(); }
+  function useRefCable(){ setCableType(refCable); closeRef(); showToast('Jenis kabel diganti ke '+refCable+'.'); }
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeRef(); });
+
+  function pills(items, cur, fn){
+    return '<span class="pill-group">'+items.map(([v,l])=>'<button class="pill'+(v===cur?' active':'')+'" onclick="'+fn+'('+(typeof v==='string'?'\''+v+'\'':v)+')">'+l+'</button>').join('')+'</span>';
+  }
+
+  function renderRef(){
+    document.getElementById('mt-kabel').classList.toggle('active', refKind==='kabel');
+    document.getElementById('mt-breaker').classList.toggle('active', refKind==='breaker');
+    const body = document.getElementById('modal-body');
+    body.innerHTML = refKind==='kabel' ? renderCableRef() : renderBreakerRef();
+  }
+
+  function kwFrom(I, ph, cos){ return ph===1 ? 220*I*cos/1000 : Math.sqrt(3)*380*I*cos/1000; }
+
+  function renderCableRef(){
+    const c = CABLES[refCable];
+    const cos = state.cosphi || 0.8;
+    const cfgs = c.cfgs.filter(x=> refPhase==='all' || x.ph.includes(refPhase));
+    let h = '<div class="ref-chips">'+CABLE_ORDER.map(k=>'<div class="chip'+(k===refCable?' active':'')+'" role="button" tabindex="0" onclick="setRefCable(\''+k+'\')"><div class="code">'+k+'</div></div>').join('')+'</div>';
+    h += '<div class="ref-info">'+
+      '<div class="it"><div class="k">Jenis</div><div class="v"><b>'+escapeHtml(c.name)+'</b></div></div>'+
+      '<div class="it"><div class="k">Konstruksi · Tegangan</div><div class="v">'+c.konst+' · '+c.volt+'</div></div>'+
+      '<div class="it"><div class="k">Pemakaian</div><div class="v">'+c.use+'</div></div>'+
+      '<div class="it"><div class="k">Sumber KHA</div><div class="v">'+c.src+'</div></div></div>';
+    h += '<div class="mrow"><span class="mlabel">Sistem</span>'+pills([['all','Semua'],[1,'1 Fasa'],[3,'3 Fasa']], refPhase, 'setRefPhase')+
+         '<span class="mlabel" style="margin-left:6px;">Tampilkan</span>'+pills([['a','KHA (A)'],['kw','Daya maks (kW)']], refUnit, 'setRefUnit')+
+         (refCable!==cableKey ? '<button class="ico-btn use-btn" onclick="useRefCable()">Pakai '+refCable+' di kalkulator</button>' : '')+'</div>';
+
+    h += '<div class="tbl-wrap" style="max-height:52vh; overflow:auto;"><table class="grid ref-table"><thead><tr><th>Ukuran</th>';
+    cfgs.forEach(x=>{ h += '<th class="num bl">'+x.core+phTags(x.ph)+'<span class="sub">'+x.method+(x.na?' · tidak tersedia':'')+'</span></th>'; });
+    h += '</tr></thead><tbody>';
+    const isCur = refCable===cableKey;
+    c.rows.forEach(r=>{
+      const rowHl = isCur && r.mm2===state.selSize;
+      h += '<tr'+(rowHl?' class="hl"':'')+'><td class="size-cell">'+fmtSize(r.mm2)+' mm²</td>';
+      cfgs.forEach(x=>{
+        const k = r.v[x.key];
+        if(k===null){ h += '<td class="na bl">—</td>'; return; }
+        const cellHl = rowHl && x.key===state.selCfg;
+        let txt;
+        if(refUnit==='a') txt = fmtID(k, k%1?1:0);
+        else {
+          const ib = k/1.25;
+          const phs = refPhase==='all' ? x.ph : [refPhase];
+          txt = phs.map(p=>fmtID(kwFrom(ib,p,cos),1)).join(' / ');
+        }
+        h += '<td class="num bl'+(cellHl?' hl-cell':'')+'">'+txt+'</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="ref-foot">'+(refUnit==='a'
+      ? 'KHA per kabel (A), suhu udara 30°C / tanah 20°C, tanpa faktor koreksi. <b>1F</b> = 2 konduktor berbeban (L+N); <b>3F</b> = 3 konduktor berbeban (netral pada kabel 4 inti dianggap tidak berbeban).'
+      : 'Daya maks per kabel = beban kontinu yang masih memenuhi Ib × 1,25 ≤ KHA: <b>P = V × (KHA/1,25) × cos φ</b> (1F, 220 V) atau <b>√3 × V × (KHA/1,25) × cos φ</b> (3F, 380 V), cos φ = '+fmtID(cos,2)+'. Konfigurasi 1 inti pada mode "Semua" ditampilkan sebagai 1F / 3F.')+
+      (c.cfgs.some(x=>x.na) ? ' <b>1 inti:</b> '+c.cfgs.find(x=>x.na).na : '')+
+      (CFG_POWER===c.cfgs ? ' <b>1 inti udara:</b> 1F = 2 kabel berdempet, 3F = 3 kabel formasi trefoil (metode F, ≥25 mm²); ≤16 mm² memakai metode C.' : '')+
+      (isCur && state.selSize!==null ? ' Baris & sel bersinar = ukuran terpilih pada kalkulator.' : '')+'</div>';
+    return h;
+  }
+
+  function renderBreakerRef(){
+    const cos = state.cosphi || 0.8;
+    const show1 = refPhase==='all' || refPhase===1, show3 = refPhase==='all' || refPhase===3;
+    let h = '<div class="mrow"><span class="mlabel">Sistem</span>'+pills([['all','Semua'],[1,'1 Fasa'],[3,'3 Fasa']], refPhase, 'setRefPhase')+'</div>';
+    h += '<div class="tbl-wrap" style="max-height:60vh; overflow:auto;"><table class="grid ref-table"><thead><tr><th>Rating In</th><th>Jenis</th><th>Frame / Seri</th><th>Icu tipikal</th><th>Standar</th>';
+    if(show1) h += '<th class="num bl">Kutub 1F</th><th class="num">Ib maks 1F</th><th class="num">P maks 1F<span class="sub">220 V</span></th>';
+    if(show3) h += '<th class="num bl">Kutub 3F</th><th class="num">Ib maks 3F</th><th class="num">P maks 3F<span class="sub">380 V</span></th>';
+    h += '</tr></thead><tbody>';
+    breakerSizes.forEach(In=>{
+      const bi = breakerInfo(In), ib = In/1.25;
+      const cls = bi.type==='MCB' ? 'mcb' : bi.type==='ACB' ? 'acb' : 'mccb';
+      const hl = In===state.breaker;
+      h += '<tr'+(hl?' class="hl"':'')+'><td class="size-cell'+(hl?' hl-cell':'')+'">'+In+' A</td><td class="typ '+cls+'">'+bi.type+'</td>'+
+        '<td style="font-family:var(--sans); color:var(--text-2)">'+bi.frame+'</td><td style="color:var(--text-2)">'+bi.icu+'</td>'+
+        '<td style="color:var(--text-3)">'+bi.std+'</td>';
+      const p1 = poles(1,In);
+      if(show1) h += p1==='—'
+        ? '<td class="na bl">—</td><td class="na">—</td><td class="na">—</td>'
+        : '<td class="num bl" style="font-family:var(--sans)">'+p1+'</td><td class="num">'+fmtID(ib,1)+' A</td><td class="num">'+fmtID(kwFrom(ib,1,cos),2)+' kW</td>';
+      if(show3) h += '<td class="num bl" style="font-family:var(--sans)">'+poles(3,In)+'</td><td class="num">'+fmtID(ib,1)+' A</td><td class="num">'+fmtID(kwFrom(ib,3,cos),2)+' kW</td>';
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="ref-foot">Deret rating mengikuti produk yang umum dijual (Schneider, ABB, LS, Chint, Hager, Legrand, dll.). '+
+      '<b>MCB</b> 2–63 A, DIN-rail, kurva B/C/D; 35 A umum sebagai MCB PLN (7.700 VA). '+
+      '<b>80–125 A</b>: MCB rating tinggi (mis. C120/S800) atau MCCB. '+
+      '<b>MCCB</b> 160–1600 A dalam frame (AF) 160/250/400/630/800/1250/1600; setelan termal Ir dapat disetel di bawah rating. '+
+      '<b>ACB</b> 2000–6300 A untuk incoming/LVMDP (tersedia juga mulai 630 A). '+
+      'Untuk 1F di atas 630 A ditandai "—" karena tidak lazim. '+
+      '<b>Ib maks</b> = In / 1,25. <b>P maks</b> = V × Ib × cos φ (1F) atau √3 × V × Ib × cos φ (3F), cos φ = '+fmtID(cos,2)+'. '+
+      'Icu adalah nilai tipikal — pastikan Icu/Ics ≥ arus hubung singkat di titik pasang, cek katalog merek yang dipakai.'+
+      (state.breaker!==null?' Baris bersinar = rating terpilih pada kalkulator.':'')+'</div>';
+    return h;
+  }
+
+  // =====================================================================
+  //  PDF export
+  // =====================================================================
+  function pdfSafe(s){ return String(s).replace(/≈/g,'~').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/√/g,'akar'); }
+  function drawTable(doc, x0, y0, cols, rows, pageBottom){
+    const W = cols.reduce((s,c)=>s+c.width,0);
+    function head(y){
+      doc.setFillColor(14,22,40); doc.rect(x0, y-4.7, W, 7, 'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(255,255,255);
+      let x = x0; cols.forEach(c=>{ doc.text(pdfSafe(c.header), x+1.5, y, {maxWidth:c.width-2}); x+=c.width; });
+      return y+6.5;
+    }
+    let y = head(y0);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8);
+    rows.forEach((row,i)=>{
+      const lines = row.map((cell,ci)=>doc.splitTextToSize(pdfSafe(cell), cols[ci].width-3));
+      const h = Math.max(...lines.map(l=>l.length))*3.6 + 2.4;
+      if(y + h > pageBottom){ doc.addPage('a4','landscape'); y = head(18); doc.setFont('helvetica','normal'); doc.setFontSize(8); }
+      if(i%2===1){ doc.setFillColor(242,246,250); doc.rect(x0, y-4.2, W, h, 'F'); }
+      let x = x0; doc.setTextColor(25,25,25);
+      lines.forEach((l,ci)=>{ doc.text(l, x+1.5, y); x+=cols[ci].width; });
+      y += h;
+    });
+    return y;
+  }
+  function exportPDF(){
+    if(typeof window.jspdf==='undefined'){ showToast('Pustaka PDF gagal dimuat. Muat ulang aplikasi lalu coba lagi.'); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'mm', format:'a4', orientation:'landscape'});
+    const left=15, right=282; let y=16;
+    const namaProyek = document.getElementById('nama-proyek').value.trim() || '(Tanpa nama proyek)';
+    const tglRaw = document.getElementById('tanggal').value;
+    const tgl = tglRaw ? new Date(tglRaw+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '-';
+    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(20);
+    doc.text('Kalkulator Instalasi Listrik', left, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(120);
+    y+=5.5; doc.text('PUIL 2020 / SNI 0225 — Laporan Proyek', left, y);
+    y+=7; doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(30);
+    doc.text(pdfSafe('Proyek: '+namaProyek), left, y, {maxWidth:130}); doc.text('Tanggal: '+tgl, left+150, y, {maxWidth:right-left-150});
+    y+=6; doc.text(pdfSafe('Panel Induk: '+namaPanelInduk()), left, y, {maxWidth:right-left});
+    y+=4; doc.setDrawColor(210); doc.line(left,y,right,y); y+=8;
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(20);
+    doc.text('Rekap Proyek ('+entries.length+' panel)', left, y); y+=6.5;
+    if(!entries.length){
+      doc.setFont('helvetica','italic'); doc.setFontSize(9.5); doc.setTextColor(130);
+      doc.text('Belum ada panel yang ditambahkan ke rekap.', left, y); y+=8;
+    } else {
+      const cols = [{header:'No',width:8},{header:'Nama Panel',width:42},{header:'Sistem',width:16},{header:'Daya (W)',width:22},
+        {header:'Arus (A)',width:18},{header:'kVA',width:16},{header:'Kabel Terpilih',width:100},{header:'KHA/kabel',width:18},{header:'Breaker',width:27}];
+      const rows = entries.map((e,i)=>[i+1, e.panel, e.sistem, fmtID(e.daya,0), fmtID(e.arus,2), fmtID(e.kva,2), e.selLabel, fmtID(e.selKha, e.selKha%1?1:0)+' A', e.breakerLabel]);
+      y = drawTable(doc, left, y, cols, rows, 190); y+=6;
+      const tD = entries.reduce((s,e)=>s+e.daya,0), tK = entries.reduce((s,e)=>s+e.kva,0);
+      doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(30);
+      doc.text(pdfSafe('Panel Induk ('+namaPanelInduk()+')  —  Total Daya: '+fmtID(tD/1000,2)+' kW    |    Total kVA: '+fmtID(tK,2)+' kVA'), left, y); y+=6;
+      if(gensetUsed){
+        const p = recommendGensetPlan(tK*1.25);
+        doc.setFont('helvetica','normal'); doc.setFontSize(9);
+        const line = p.qty>1
+          ? 'Genset disarankan: '+p.qty+' unit Diesel Silent @ '+p.unitKva+' kVA, paralel/sinkron (total '+p.totalKva+' kVA) — konsultasikan desain paralel & redundansi ke ahli genset.'
+          : 'Genset disarankan: 1 unit Diesel Silent (kedap suara), '+p.unitKva+' kVA (~ '+fmtID(p.unitKva*0.8,1)+' kW).';
+        doc.text(line, left, y, {maxWidth:right-left}); y+=7;
+      }
+      y+=3;
+    }
+    y+=2; doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(130);
+    const note = 'Catatan: estimasi cepat berdasarkan tabel KHA SNI 0225-5-52 (IEC 60364-5-52) dan tabel KHA NYY acuan PUIL, suhu udara 30 C / tanah 20 C, belum termasuk faktor koreksi (pengelompokan, suhu, metode pemasangan rinci, susut tegangan). Total kVA = penjumlahan aritmatika.'+(gensetUsed?' Genset dihitung di tingkat Panel Induk.':'')+' Untuk instalasi kritikal, verifikasi ke dokumen resmi dan ahli/insinyur listrik.';
+    doc.text(note, left, y, {maxWidth:right-left});
+    doc.save('rekap-listrik-'+(slugify(namaProyek)||'proyek')+'.pdf');
+  }
+
+  // =====================================================================
+  //  Excel export
+  // =====================================================================
+  function exportExcel(){
+    if(typeof window.XLSX==='undefined'){ showToast('Pustaka Excel gagal dimuat. Muat ulang aplikasi lalu coba lagi.'); return; }
+    const namaProyek = document.getElementById('nama-proyek').value.trim() || '(Tanpa nama proyek)';
+    const tglRaw = document.getElementById('tanggal').value;
+    const tgl = tglRaw ? new Date(tglRaw+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '-';
+    const induk = namaPanelInduk();
+    const R = [
+      ['REKAP PROYEK — '+namaProyek], ['Tanggal: '+tgl], ['Panel Induk: '+induk], [],
+      ['No','Nama Panel','Sistem','Tegangan (V)','Daya (W)','Arus Ib (A)','kVA','Jenis Kabel','Konfigurasi','Metode Pasang','Paralel','Ukuran per Kabel (mm2)','KHA per Kabel (A)','Iz Total (A)','Breaker','Koordinasi In<=Iz'],
+    ];
+    entries.forEach((e,i)=>R.push([
+      i+1, e.panel, e.sistem, Number(e.tegangan), Number(e.daya.toFixed(1)), Number(e.arus.toFixed(2)), Number(e.kva.toFixed(2)),
+      e.cableType, e.selCore||'-', e.selMethod||'-', e.paralel, e.selSize===null?'-':e.selSize,
+      e.selKha===null?'-':e.selKha, e.selKha===null?'-':Number((e.selKha*e.paralel).toFixed(1)),
+      e.breakerLabel, e.coordOk===undefined?'-':(e.coordOk?'OK':'TIDAK')
+    ]));
+    if(!entries.length) R.push(['(Belum ada panel dalam rekap)']);
+    else {
+      const tD = entries.reduce((s,e)=>s+e.daya,0), tK = entries.reduce((s,e)=>s+e.kva,0);
+      R.push([]);
+      R.push(['TOTAL','','','',Number(tD.toFixed(1)),'',Number(tK.toFixed(2))]);
+      R.push([]); R.push(['RINGKASAN PANEL INDUK']);
+      R.push(['Nama Panel Induk', induk]);
+      R.push(['Total Daya (kW)', Number((tD/1000).toFixed(2))]);
+      R.push(['Total kVA', Number(tK.toFixed(2))]);
+      if(gensetUsed){
+        const p = recommendGensetPlan(tK*1.25);
+        R.push(['Genset Digunakan','Ya']); R.push(['Jumlah Unit Genset', p.qty]); R.push(['Kapasitas per Unit (kVA)', p.unitKva]);
+        if(p.qty>1) R.push(['Total Kapasitas Terpasang (kVA)', p.totalKva]);
+        R.push(['Kapasitas per Unit (kW, cos phi 0,8)', Number((p.unitKva*0.8).toFixed(1))]);
+        R.push(['Tipe Genset Disarankan','Diesel Silent (kedap suara)']);
+        if(p.qty>1) R.push(['Catatan Genset','Melebihi unit standar terbesar — '+p.qty+' unit paralel/sinkron. Wajib konsultasi desain sinkronisasi & redundansi (N+1).']);
+      } else R.push(['Genset Digunakan','Tidak']);
+    }
+    R.push([]);
+    R.push(['Catatan: KHA acuan SNI 0225-5-52 (IEC 60364-5-52) & tabel NYY PUIL, suhu udara 30 C / tanah 20 C, tanpa faktor koreksi. Ukuran kabel adalah per kabel — kalikan dengan kolom Paralel. Total kVA = penjumlahan aritmatika (konservatif).']);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(R);
+    ws['!cols'] = [{wch:5},{wch:22},{wch:8},{wch:11},{wch:11},{wch:11},{wch:9},{wch:10},{wch:20},{wch:24},{wch:8},{wch:12},{wch:12},{wch:11},{wch:15},{wch:12}];
+    XLSX.utils.book_append_sheet(wb, ws, 'Rekap Proyek');
+
+    // sheet referensi untuk kabel yang dipakai di rekap
+    const used = [...new Set(entries.map(e=>e.cableType))];
+    used.forEach(k=>{
+      const c = CABLES[k];
+      const rows = [[c.name], ['Sumber: '+c.src.replace(/<[^>]+>/g,'')], [],
+        ['Ukuran (mm2)'].concat(c.cfgs.map(x=>x.core+' / '+x.method+' ['+x.ph.map(p=>p+'F').join(',')+'] (A)'))];
+      c.rows.forEach(r=>rows.push([r.mm2].concat(c.cfgs.map(x=>r.v[x.key]===null?'-':r.v[x.key]))));
+      const w = XLSX.utils.aoa_to_sheet(rows);
+      w['!cols'] = [{wch:12}].concat(c.cfgs.map(()=>({wch:30})));
+      XLSX.utils.book_append_sheet(wb, w, ('KHA '+k).slice(0,31));
+    });
+    XLSX.writeFile(wb, 'rekap-listrik-'+(slugify(namaProyek)||'proyek')+'.xlsx');
+  }
+
+  // =====================================================================
+  //  init
+  // =====================================================================
+  document.querySelectorAll('.seg-btn,.tbtn').forEach(e=>{ e.setAttribute('role','button'); e.tabIndex=0; });
+  document.addEventListener('keydown', e=>{ const t=e.target; if((e.key==='Enter'||e.key===' ') && t && t.getAttribute && t.getAttribute('role')==='button'){ e.preventDefault(); t.click(); } });
+  // =====================================================================
+  //  Simpan otomatis (localStorage, hanya di perangkat ini)
+  // =====================================================================
+  const STORE_KEY = 'kalk-listrik-v1';
+  const SAVE_FIELDS = ['nama-proyek','tanggal','nama-panel-induk','nama-panel','daya','arus-io','cosphi','tegangan','paralel'];
+  let saveTimer = null, restoring = false;
+  function saveNow(){
+    if(restoring) return;
+    try{
+      const f = {}; SAVE_FIELDS.forEach(id=>{ f[id] = document.getElementById(id).value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify({entries, gensetUsed, phase, mode, cableKey, criterion,
+        selectedCfg: userPicked ? selectedCfg : null, fields:f, savedAt:Date.now()}));
+    }catch(e){ /* penyimpanan penuh / diblokir: abaikan */ }
+  }
+  function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+  function restoreSaved(){
+    let d; try{ d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }catch(e){ d = null; }
+    if(!d || typeof d!=='object') return false;
+    restoring = true;
+    try{
+      if(Array.isArray(d.entries)) entries = d.entries.filter(e=>e && typeof e==='object' && typeof e.panel==='string');
+      if(d.phase===1 || d.phase===3) setPhase(d.phase);
+      const f = d.fields || {};
+      SAVE_FIELDS.forEach(id=>{ if(typeof f[id]==='string') document.getElementById(id).value = f[id]; });
+      if(d.criterion==='coord' || d.criterion==='125') setCriterion(d.criterion);
+      if(d.mode==='watt' || d.mode==='ampere') setMode(d.mode);
+      setCableType(CABLES[d.cableKey] ? d.cableKey : 'NYY');
+      if(d.selectedCfg && cfgResults[d.selectedCfg]) selectCfg(d.selectedCfg);
+      if(typeof d.gensetUsed==='boolean') setGensetUsed(d.gensetUsed);
+    }catch(e){ console.warn('Gagal memulihkan data:', e); }
+    restoring = false;
+    return true;
+  }
+  ['input','change'].forEach(ev=>document.addEventListener(ev, scheduleSave));
+  document.addEventListener('click', scheduleSave);
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') saveNow(); });
+
+  document.getElementById('tanggal').valueAsDate = new Date();
+  document.getElementById('nama-panel').value = nextPanelDefaultName();
+  document.getElementById('nama-panel-induk').value = 'Panel Induk';
+  updateProjectHeader();
+  updatePanelIndukDisplay();
+  setCableType('NYY');
+  const restored = restoreSaved();
+  updateProjectHeader();
+  updatePanelIndukDisplay();
+  renderRecap();
+  if(restored && entries.length) showToast('Rekap proyek dipulihkan ('+entries.length+' panel).');
+
+  // =====================================================================
+  //  PWA: offline + pasang di HP
+  // =====================================================================
+  let deferredInstall = null;
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredInstall = e;
+    document.getElementById('btn-install').classList.add('show');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    document.getElementById('btn-install').classList.remove('show');
+    showToast('Aplikasi terpasang. Buka dari layar utama HP Anda.');
+  });
+  if(isIOS() && !isStandalone()) document.getElementById('btn-install').classList.add('show');
+  async function installApp(){
+    if(deferredInstall){
+      deferredInstall.prompt();
+      const r = await deferredInstall.userChoice;
+      if(r.outcome!=='accepted') showToast('Pemasangan dibatalkan.');
+      deferredInstall = null; document.getElementById('btn-install').classList.remove('show');
+    } else if(isIOS()){
+      showToast('Di Safari: ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".');
+    } else {
+      showToast('Buka menu browser (⋮) lalu pilih "Pasang aplikasi" / "Tambahkan ke layar utama".');
+    }
+  }
+  if('serviceWorker' in navigator && location.protocol !== 'file:'){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW gagal:', err));
+    });
+  }
+</script>
+</body>
+</html>
