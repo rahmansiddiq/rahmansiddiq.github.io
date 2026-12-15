@@ -1,6 +1,6 @@
 // Service worker — Kalkulator Instalasi Listrik
 // Naikkan VERSION setiap kali file diubah agar HP mengambil versi baru.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'kalk-listrik-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',

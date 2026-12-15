@@ -494,6 +494,20 @@
   .tbtn.install.show{display:flex;}
   .tbtn.install svg{stroke:var(--ok);}
   @media (display-mode: standalone){ .tbtn.install{display:none !important;} }
+  @media (max-width:640px){
+    .card-head{flex-wrap:wrap; row-gap:8px;}
+    .card-label{white-space:normal; flex-wrap:wrap;}
+    .card-head .line{min-width:24px;}
+  }
+  html,body{overflow-x:hidden;}
+  .ins-panel{width:100%; max-width:460px; min-width:0; overflow-wrap:anywhere; background:linear-gradient(160deg, rgba(14,22,40,0.98), rgba(10,12,28,0.98)); border:1px solid var(--line-2); border-radius:14px; padding:18px 18px 16px; position:relative;}
+  .ins-panel h3{margin:0 0 4px; font-size:16px;}
+  .ins-panel .who{font-family:var(--mono); font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--cyan-2); margin-bottom:12px;}
+  .ins-panel ol{margin:0; padding-left:20px; font-size:13.5px; line-height:1.6; color:var(--text-1);}
+  .ins-panel ol li{margin-bottom:6px;}
+  .ins-panel .note{font-size:11.5px; color:var(--text-3); margin-top:10px; line-height:1.55;}
+  .ins-panel .copy{margin-top:12px; width:100%; justify-content:center; min-height:44px;}
+  .ins-panel .mclose{position:absolute; top:10px; right:10px;}
 </style>
 </head>
 <body>
@@ -810,6 +824,17 @@
       <button class="mclose" onclick="closeRef()" title="Tutup (Esc)">✕</button>
     </div>
     <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="install-sheet" onclick="if(event.target===this) closeInstallHelp()">
+  <div class="ins-panel" role="dialog" aria-modal="true" aria-labelledby="ins-title">
+    <button class="mclose" onclick="closeInstallHelp()" title="Tutup">✕</button>
+    <h3 id="ins-title">Pasang di HP</h3>
+    <div class="who" id="ins-who"></div>
+    <ol id="ins-steps"></ol>
+    <div class="note" id="ins-note"></div>
+    <button class="tbtn copy" id="ins-copy" onclick="copyAppLink()">Salin link aplikasi</button>
   </div>
 </div>
 
@@ -1738,17 +1763,52 @@
     document.getElementById('btn-install').classList.remove('show');
     showToast('Aplikasi terpasang. Buka dari layar utama HP Anda.');
   });
-  if(isIOS() && !isStandalone()) document.getElementById('btn-install').classList.add('show');
+  if(!isStandalone()) document.getElementById('btn-install').classList.add('show');
+  function browserKind(){
+    const ua = navigator.userAgent;
+    if(/FBAN|FBAV|Instagram|Line\/|Twitter|WhatsApp|Telegram|Snapchat|TikTok|musical_ly|Claude/i.test(ua)) return 'inapp';
+    if(isIOS()){ if(/CriOS|FxiOS|EdgiOS/i.test(ua)) return 'ios-other'; return 'ios-safari'; }
+    if(/; wv\)/.test(ua)) return 'inapp';
+    if(/SamsungBrowser/i.test(ua)) return 'samsung';
+    if(/MiuiBrowser|XiaoMi/i.test(ua)) return 'miui';
+    if(/Firefox/i.test(ua)) return 'firefox';
+    if(/EdgA/i.test(ua)) return 'edge';
+    if(/Android/i.test(ua) && /Chrome\//i.test(ua)) return 'chrome';
+    return 'desktop';
+  }
+  const INSTALL_HELP = {
+    inapp:{who:'Browser bawaan aplikasi', steps:['Halaman ini terbuka di browser bawaan aplikasi lain (mis. Claude, WhatsApp, Telegram), yang tidak bisa memasang aplikasi.','Ketuk <b>Salin link aplikasi</b> di bawah.','Buka <b>Chrome</b> (Android) atau <b>Safari</b> (iPhone), tempel link, lalu ketuk lagi <b>Pasang Aplikasi</b>.'], note:'Bisa juga lewat menu ⋮ / ••• di pojok layar → <b>Buka di Chrome</b> / <b>Buka di browser</b>.'},
+    chrome:{who:'Chrome Android', steps:['Ketuk menu <b>⋮</b> di pojok kanan atas Chrome.','Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.','Ketuk <b>Instal</b>. Ikon <b>Kalk. Listrik</b> muncul di layar utama.'], note:'Kalau pilihan itu belum ada, muat ulang halaman sekali lalu coba lagi.'},
+    samsung:{who:'Samsung Internet', steps:['Ketuk menu <b>≡</b> di bawah layar.','Pilih <b>Tambahkan halaman ke</b> → <b>Layar Utama</b>.','Ketuk <b>Tambah</b>.'], note:'Atau ketuk ikon unduh/pasang di bilah alamat bila muncul.'},
+    miui:{who:'Mi Browser', steps:['Mi Browser sering tidak mendukung pemasangan aplikasi web.','Ketuk <b>Salin link aplikasi</b>, buka di <b>Chrome</b>, lalu pasang lewat menu ⋮ → <b>Instal aplikasi</b>.'], note:''},
+    firefox:{who:'Firefox Android', steps:['Ketuk menu <b>⋮</b>.','Pilih <b>Instal</b> atau <b>Tambahkan ke layar utama</b>.'], note:''},
+    edge:{who:'Microsoft Edge', steps:['Ketuk menu <b>•••</b> di bawah layar.','Pilih <b>Tambahkan ke ponsel</b> / <b>Instal aplikasi</b>.'], note:''},
+    'ios-safari':{who:'Safari iPhone / iPad', steps:['Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.','Gulir ke bawah, pilih <b>Tambah ke Layar Utama</b>.','Ketuk <b>Tambah</b> di pojok kanan atas.'], note:''},
+    'ios-other':{who:'Chrome / browser lain di iPhone', steps:['Ketuk tombol <b>Bagikan</b> di bilah alamat.','Pilih <b>Tambah ke Layar Utama</b>.'], note:'Jika pilihan itu tidak ada, buka link ini di <b>Safari</b>.'},
+    desktop:{who:'Komputer', steps:['Di Chrome/Edge, klik ikon pasang (monitor dengan panah) di ujung kanan bilah alamat.','Atau menu ⋮ → <b>Simpan dan bagikan</b> → <b>Instal halaman sebagai aplikasi</b>.'], note:'Untuk HP, buka link ini di Chrome (Android) atau Safari (iPhone).'}
+  };
+  function showInstallHelp(){
+    const k = browserKind(), h = INSTALL_HELP[k];
+    document.getElementById('ins-who').textContent = h.who;
+    document.getElementById('ins-steps').innerHTML = h.steps.map(x=>'<li>'+x+'</li>').join('');
+    document.getElementById('ins-note').innerHTML = h.note;
+    document.getElementById('install-sheet').classList.add('show');
+  }
+  function closeInstallHelp(){ document.getElementById('install-sheet').classList.remove('show'); }
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeInstallHelp(); });
+  async function copyAppLink(){
+    const url = location.origin + location.pathname;
+    try{ await navigator.clipboard.writeText(url); showToast('Link disalin: '+url); }
+    catch(e){ prompt('Salin link ini:', url); }
+  }
   async function installApp(){
     if(deferredInstall){
       deferredInstall.prompt();
       const r = await deferredInstall.userChoice;
       if(r.outcome!=='accepted') showToast('Pemasangan dibatalkan.');
-      deferredInstall = null; document.getElementById('btn-install').classList.remove('show');
-    } else if(isIOS()){
-      showToast('Di Safari: ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".');
+      deferredInstall = null;
     } else {
-      showToast('Buka menu browser (⋮) lalu pilih "Pasang aplikasi" / "Tambahkan ke layar utama".');
+      showInstallHelp();
     }
   }
   if('serviceWorker' in navigator && location.protocol !== 'file:'){
