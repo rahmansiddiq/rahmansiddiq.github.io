@@ -978,7 +978,7 @@ function demo() {
   const rec = await store.get('__auto__');
   if (rec && rec.data && rec.data.ents && rec.data.ents.length) { doc.load(rec.data); S.fileName = rec.name || 'Tanpa judul'; }
   $('fileName').textContent = S.fileName; syncLayerBtn(); zoomExt(); if (!doc.ents.size) { view.s = Math.min(W, H) / 12000; }
-  refreshPrompt(); msg('Siap. Ketuk alat di kiri, atau ketik perintah seperti L, C, REC, TR');
+  refreshPrompt(); msg('Siap. Ketuk alat gambar, atau ketik perintah seperti L, C, REC, TR');
   requestAnimationFrame(loop);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.CADAndroid) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();

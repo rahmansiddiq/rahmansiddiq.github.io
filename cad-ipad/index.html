@@ -130,7 +130,8 @@ body.light .dlg input,body.light .dlg textarea,body.light label.f input,body.lig
   .chip{height:36px;padding:0 12px;font-size:13.5px}
   footer{padding:3px 6px;gap:4px}
   footer button{height:34px;padding:0 9px;font-size:11px}
-  footer .xy{min-width:112px;font-size:11px}
+  footer .xy{min-width:112px;font-size:11px;white-space:nowrap}
+  header .title{min-width:46px}
   #keypad{right:6px;bottom:6px;grid-template-columns:repeat(4,46px);gap:5px;padding:6px;border-radius:12px}
   #keypad button{height:40px;font-size:17px}
   .panel{left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);width:auto;top:calc(env(safe-area-inset-top) + 50px);max-height:calc(100dvh - 104px);padding:10px}
@@ -146,6 +147,8 @@ body.light .dlg input,body.light .dlg textarea,body.light label.f input,body.lig
   nav button{width:50px;min-height:46px;font-size:9px;padding:2px 1px;gap:1px}
   nav button svg{width:21px;height:21px}
   nav .sep{width:1px;height:auto;margin:6px 3px}
+  footer .xy{min-width:86px}
+  #layerName{max-width:50px}
 }
 /* HP lanskap: alat dua kolom di kiri dan kanan, baris perintah ringkas */
 @media (max-height:500px) and (orientation:landscape){
