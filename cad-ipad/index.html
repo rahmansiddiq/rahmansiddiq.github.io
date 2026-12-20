@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>CAD iPad</title>
+<meta name="claude:search" content="Aplikasi CAD 2D seperti AutoCAD untuk iPad yang berjalan di browser. Pengguna menggambar garis, polyline, lingkaran, busur, teks dan dimensi dengan jari atau Apple Pencil, memakai snap, layer, trim, extend, offset, lalu membuka dan menyimpan file DXF dan membuka DWG. Tampilan gelap bergaya program CAD dengan bilah alat di kiri dan kanan serta baris perintah di bawah.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CAD iPad">
+<meta name="theme-color" content="#14191e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#14191e;--pan:#20272e;--pan2:#2a333c;--line:#38434e;--ink:#e6edf3;--mute:#93a1ae;--acc:#2f9bff;--acc2:#ffb347;--ok:#3cc85a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{display:grid;grid-template-rows:auto 1fr auto auto;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--pan);border-bottom:1px solid var(--line)}
+header .tb{height:44px;min-width:44px;padding:0 10px;border-radius:10px;display:flex;align-items:center;gap:6px;background:var(--pan2)}
+header .tb:active{background:#34404b}
+header .title{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+header .title small{color:var(--mute);font-weight:400}
+.sw{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.35);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#000}
+main{display:grid;grid-template-columns:auto 1fr auto;min-height:0}
+nav{display:flex;flex-direction:column;gap:2px;padding:4px;background:var(--pan);overflow-y:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav.l{border-right:1px solid var(--line)}nav.r{border-left:1px solid var(--line)}
+nav button{width:62px;min-height:52px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:var(--mute);padding:4px 2px;flex:none}
+nav button svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button:active{background:var(--pan2)}
+nav button.on{background:var(--acc);color:#fff}nav button.on svg{stroke:#fff}
+nav .sep{height:1px;background:var(--line);margin:3px 6px;flex:none}
+#wrap{position:relative;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#cmdbar{display:grid;grid-template-columns:1fr auto;gap:6px;padding:6px 8px;background:var(--pan);border-top:1px solid var(--line)}
+#hist{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap;max-height:3.1em;overflow:hidden;grid-column:1/-1}
+#cmdline{display:flex;align-items:center;gap:8px;min-height:44px;background:#0e1215;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font:14px ui-monospace,Menlo,monospace;overflow:hidden}
+#prompt{color:#cfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+#typed{color:var(--acc2);font-weight:700;white-space:nowrap}
+#typed::after{content:"";display:inline-block;width:8px;height:1.1em;background:var(--acc2);vertical-align:-2px;margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#typed::after{animation:none}}
+.cbtns{display:flex;gap:6px}
+.cbtns button{height:44px;min-width:56px;padding:0 12px;border-radius:10px;background:var(--pan2);font-weight:600}
+#btnEnter{background:var(--acc);color:#fff}
+#opts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+#opts:empty{display:none}
+.chip{height:38px;padding:0 14px;border-radius:19px;background:#203a55;color:#d7ecff;border:1px solid #2e5c8a;font-size:14px}
+footer{display:flex;align-items:center;gap:4px;padding:4px 8px;background:#101418;border-top:1px solid var(--line);font-size:12px;overflow-x:auto;scrollbar-width:none}
+footer::-webkit-scrollbar{display:none}
+footer .xy{font:12px ui-monospace,Menlo,monospace;color:var(--mute);min-width:150px}
+footer button{height:34px;padding:0 10px;border-radius:8px;background:var(--pan2);color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.02em;flex:none}
+footer button.on{background:#17436b;color:#9fd2ff}
+footer .grow{flex:1}
+#keypad{position:absolute;right:8px;bottom:8px;display:none;grid-template-columns:repeat(4,56px);gap:6px;padding:8px;background:rgba(24,30,36,.94);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+body.kp #keypad{display:grid}
+#keypad button{height:46px;border-radius:9px;background:#2f3943;font-size:18px;font-weight:600}
+#keypad button:active{background:#46525e}
+#keypad .w2{grid-column:span 2}
+#keypad .ent{background:var(--acc);color:#fff}
+#keypad .esc{background:#5a2e2e}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-8px);opacity:0;transition:.2s;background:rgba(10,14,18,.92);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:13.5px;max-width:86%;pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.panel{position:fixed;top:calc(env(safe-area-inset-top) + 60px);right:calc(env(safe-area-inset-right) + 76px);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 140px);overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:12px;display:none;z-index:10;-webkit-user-select:text;user-select:text}
+.panel.open{display:block}
+.panel h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;justify-content:space-between}
+.panel .close{width:40px;height:40px;border-radius:10px;background:var(--pan2);font-size:20px}
+.muted{color:var(--mute);font-size:13.5px}
+.lrow{display:flex;align-items:center;gap:6px;padding:4px;border-radius:10px}
+.lrow.cur{background:#1c2f42}
+.lrow .lname{flex:1;text-align:left;height:40px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .cnt{color:var(--mute);font-size:12px;min-width:28px;text-align:right}
+.ico{height:36px;min-width:36px;padding:0 8px;border-radius:8px;background:var(--pan2);font-size:12.5px}
+.ico.off{background:#4a2c2c;color:#ffb4b4}
+.btn{display:block;width:100%;height:44px;margin-top:8px;border-radius:10px;background:var(--pan2);font-weight:600;text-align:left;padding:0 14px}
+.btn.acc{background:var(--acc);color:#fff}
+.menu .btn{margin-top:6px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.prow{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #2c353e;font-size:14px}
+.prow span{color:var(--mute)}.prow b{font-weight:600;text-align:right;word-break:break-word}
+.prow select{font-size:16px;background:var(--pan2);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:36px}
+label.f{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+label.f input,label.f select{font-size:16px;height:40px;border-radius:8px;border:1px solid var(--line);background:#0e1215;color:var(--ink);padding:0 8px;width:100%}
+label.chk{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:14.5px}
+label.chk input{width:22px;height:22px}
+#colorpick{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-wrap:wrap;gap:8px;width:min(330px,92vw);padding:14px;background:var(--pan);border:1px solid var(--line);border-radius:14px;z-index:30;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#colorpick.open{display:flex}
+#colorpick .sw{width:44px;height:44px;font-size:11px;border-radius:9px}
+#colorpick .sw.cur{outline:3px solid #fff}
+#colorpick input{width:120px;height:44px;font-size:16px;border-radius:9px;border:1px solid var(--line);background:#0e1215;color:var(--ink);padding:0 8px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:40}
+.dlg.open{display:flex}
+.dlg .box{width:min(460px,92vw);background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dlg h3{margin:0 0 10px;font-size:16px;font-weight:600}
+.dlg input,.dlg textarea,.dlg select{width:100%;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#0e1215;color:var(--ink);padding:10px;-webkit-user-select:text;user-select:text}
+.dlg textarea{min-height:90px;resize:vertical}
+.dlg .row{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.dlg .row button{height:44px;padding:0 18px;border-radius:10px;background:var(--pan2);font-weight:600}
+.dlg .row .acc{background:var(--acc);color:#fff}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.grid3 label{font-size:12.5px;color:var(--mute)}
+body.light{--pan:#eef1f4;--pan2:#dde3e9;--line:#c4ccd4;--ink:#16202a;--mute:#5a6876;--bg:#f6f8fa}
+body.light nav button svg{stroke:#16202a}
+body.light #cmdline{background:#fff}body.light #prompt{color:#1b4f80}body.light #typed{color:#c46000}
+body.light footer{background:#e4e9ee}body.light footer button.on{background:#bcdcff;color:#0a3d6e}
+body.light .chip{background:#d8ebff;color:#0a3d6e;border-color:#9cc6f0}
+body.light #keypad{background:rgba(238,241,244,.96)}body.light #keypad button{background:#d3dae1}
+body.light .dlg input,body.light .dlg textarea,body.light label.f input,body.light label.f select{background:#fff}
+@media (max-width:820px){nav button{width:54px;min-height:48px;font-size:9.5px}nav button svg{width:23px;height:23px}#keypad{grid-template-columns:repeat(4,50px)}}
+@media (orientation:portrait) and (max-width:900px){.panel{right:12px}}
+</style>
+</head>
+<body>
+<header>
+  <button class="tb" id="btnFile" aria-label="Menu berkas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Berkas</button>
+  <div class="title"><span id="fileName">Tanpa judul</span> <small>· mm · model</small></div>
+  <button class="tb" id="btnUndo" aria-label="Urungkan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="tb" id="btnRedo" aria-label="Ulangi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="tb" id="btnZoom" aria-label="Zoom semua"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
+  <button class="tb" id="btnLayers" aria-label="Layer"><span class="sw" id="layerSw"></span><span id="layerName">0</span></button>
+  <button class="tb" id="btnProps" aria-label="Properti">Properti</button>
+  <button class="tb" id="btnSettings" aria-label="Pengaturan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main>
+  <nav class="l" aria-label="Alat gambar">
+    <button data-cmd="LINE"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><circle cx="4" cy="20" r="1.5"/><circle cx="20" cy="4" r="1.5"/></svg>Line</button>
+    <button data-cmd="PLINE"><svg viewBox="0 0 24 24"><path d="M3 19 8 7l6 9 7-11"/></svg>Polyline</button>
+    <button data-cmd="RECTANG"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12"/></svg>Rectang</button>
+    <button data-cmd="CIRCLE"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12h8"/></svg>Circle</button>
+    <button data-cmd="ARC"><svg viewBox="0 0 24 24"><path d="M4 18A9 9 0 0 1 20 18"/></svg>Arc</button>
+    <button data-cmd="POLYGON"><svg viewBox="0 0 24 24"><path d="M12 3 20.5 9 17.5 20h-11L3.5 9z"/></svg>Polygon</button>
+    <button data-cmd="TEXT"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6"/></svg>Text</button>
+    <div class="sep"></div>
+    <button data-cmd="DIMLINEAR"><svg viewBox="0 0 24 24"><path d="M4 8v8M20 8v8M4 12h16M7 10l-3 2 3 2M17 10l3 2-3 2"/></svg>Dim lin</button>
+    <button data-cmd="DIMALIGNED"><svg viewBox="0 0 24 24"><path d="M4 16 16 4M8 20 20 8M6 14l4 4M14 6l4 4"/></svg>Dim ali</button>
+    <button data-cmd="DIST"><svg viewBox="0 0 24 24"><path d="M3 15h18v4H3zM7 15v2M11 15v3M15 15v2M19 15v2"/><path d="M5 9h14M5 7v4M19 7v4"/></svg>Dist</button>
+    <button data-cmd="AREA"><svg viewBox="0 0 24 24"><path d="M4 18 7 5l12 3-2 11z"/><path d="M9 12h6M12 9v6"/></svg>Area</button>
+  </nav>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="keypad" aria-label="Papan angka">
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="BS">⌫</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="@">@</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="&lt;">&lt;</button>
+      <button data-k="0">0</button><button data-k=".">.</button><button data-k="-">−</button><button data-k=",">,</button>
+      <button data-k="ESC" class="esc w2">Esc</button><button data-k="ENT" class="ent w2">Enter</button>
+    </div>
+  </div>
+  <nav class="r" aria-label="Alat ubah">
+    <button data-cmd="MOVE"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move</button>
+    <button data-cmd="COPY"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/></svg>Copy</button>
+    <button data-cmd="ROTATE"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg>Rotate</button>
+    <button data-cmd="MIRROR"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 3 17h6zM15 7l6 10h-6z"/></svg>Mirror</button>
+    <button data-cmd="SCALE"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="10" height="10"/><path d="M13 11 21 3M15 3h6v6"/></svg>Scale</button>
+    <button data-cmd="OFFSET"><svg viewBox="0 0 24 24"><path d="M4 20V9a5 5 0 0 1 5-5h11"/><path d="M9 20v-9a2 2 0 0 1 2-2h9"/></svg>Offset</button>
+    <div class="sep"></div>
+    <button data-cmd="TRIM"><svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7" /><path d="M12 3v18"/><path d="m15 9 3 3-3 3" stroke-dasharray="1.5 2"/></svg>Trim</button>
+    <button data-cmd="EXTEND"><svg viewBox="0 0 24 24"><path d="M20 3v18M3 12h10"/><path d="M13 12h6" stroke-dasharray="2 2"/></svg>Extend</button>
+    <button data-cmd="FILLET"><svg viewBox="0 0 24 24"><path d="M4 4v10a6 6 0 0 0 6 6h10"/></svg>Fillet</button>
+    <button data-cmd="EXPLODE"><svg viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>Explode</button>
+    <button data-cmd="ERASE"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Erase</button>
+  </nav>
+</main>
+<div id="cmdbar">
+  <div id="hist"></div>
+  <div id="cmdline"><span id="prompt">Perintah:</span><span id="typed"></span></div>
+  <div class="cbtns"><button id="btnType" aria-label="Ketik dengan keyboard">ABC</button><button id="btnKeypad" aria-label="Tampilkan papan angka">123</button><button id="btnEsc">Esc</button><button id="btnEnter">Enter</button></div>
+  <div id="opts"></div>
+</div>
+<footer>
+  <span class="xy" id="stXY">0, 0</span>
+  <button id="tgOsnap" class="on">OSNAP</button><button id="tgOsnapMenu">▾</button>
+  <button id="tgOrtho">ORTHO</button><button id="tgGrid" class="on">GRID</button><button id="tgSnap">SNAP</button>
+  <span class="grow"></span><span class="xy" id="stEnt" style="min-width:0;text-align:right">0 objek</span>
+</footer>
+
+<div class="panel menu" id="filemenu"><h2>Berkas <button class="close" aria-label="Tutup">×</button></h2>
+  <button class="btn" id="mNew">Gambar baru</button>
+  <button class="btn" id="mOpen">Buka gambar tersimpan di iPad</button>
+  <button class="btn acc" id="mSave">Simpan di iPad</button>
+  <button class="btn" id="mSaveAs">Simpan sebagai…</button>
+  <hr>
+  <button class="btn" id="mImport">Buka file DXF / DWG…</button>
+  <button class="btn" id="mExpDXF">Ekspor DXF (AutoCAD R12, mm)</button>
+  <button class="btn" id="mExpPDF">Ekspor PDF…</button>
+  <button class="btn" id="mExpPNG">Ekspor gambar PNG</button>
+  <hr>
+  <button class="btn" id="mDemo">Tambah gambar contoh</button>
+  <p class="muted">Gambar tersimpan otomatis di iPad ini. File DXF bisa dibuka langsung di AutoCAD lalu disimpan sebagai DWG dari sana. Ketuk dengan jari untuk titik cepat, tahan sebentar untuk kursor presisi di atas jari, dua jari untuk geser dan zoom, ketuk dua jari untuk undo.</p>
+</div>
+<div class="panel" id="files"><h2>Gambar tersimpan <button class="close" aria-label="Tutup">×</button></h2><div id="fileList"></div></div>
+<div class="panel" id="layers"><h2>Layer <button class="close" aria-label="Tutup">×</button></h2><div id="layerList"></div>
+  <button class="btn acc" id="btnLayerAdd">Layer baru</button><button class="btn" id="btnSelToLayer">Pindahkan objek terpilih ke layer aktif</button></div>
+<div class="panel" id="props"><h2>Properti <button class="close" aria-label="Tutup">×</button></h2><div id="propBody"></div></div>
+<div class="panel" id="settings"><h2>Pengaturan <button class="close" aria-label="Tutup">×</button></h2>
+  <label class="f">Skala anotasi 1 : <input id="setScale" type="number" min="0.01" step="any"></label>
+  <label class="f">Tinggi teks di kertas (mm) <input id="setTextH" type="number" min="0.1" step="any"></label>
+  <label class="f">Desimal dimensi <select id="setDimPr"><option value="0">0</option><option value="1">0.0</option><option value="2">0.00</option></select></label>
+  <label class="f">Langkah snap grid (mm) <input id="setSnapStep" type="number" min="0.001" step="any"></label>
+  <label class="chk"><input type="checkbox" id="setTick"> Ujung dimensi garis miring (tick)</label>
+  <label class="chk"><input type="checkbox" id="setLight"> Latar putih</label>
+  <p class="muted" id="setInfo"></p>
+  <p class="muted">Semua objek digambar 1:1 dalam mm di model space. Skala anotasi hanya mengatur besar teks dan dimensi baru.</p>
+</div>
+<div class="panel" id="snapmenu"><h2>Object snap <button class="close" aria-label="Tutup">×</button></h2><div id="snapList"></div></div>
+<div class="panel" id="pdfopt"><h2>Ekspor PDF <button class="close" aria-label="Tutup">×</button></h2>
+  <label class="f">Kertas <select id="pdfPaper"><option>A4</option><option selected>A3</option><option>A2</option><option>A1</option><option>A0</option></select></label>
+  <label class="f">Arah <select id="pdfOri"><option value="L">Lanskap</option><option value="P">Potret</option></select></label>
+  <label class="f">Skala 1 : <input id="pdfScale" type="number" min="0" step="any" placeholder="0 = pas kertas"></label>
+  <label class="chk"><input type="checkbox" id="pdfColor"> Cetak berwarna</label>
+  <button class="btn acc" id="pdfGo">Buat PDF</button></div>
+<div id="colorpick"></div>
+<div class="dlg" id="dlg"><div class="box"><h3 id="dlgTitle"></h3><input id="dlgInput" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="row"><button id="dlgCancel">Batal</button><button id="dlgOk" class="acc">OK</button></div></div></div>
+<div class="dlg" id="tdlg"><div class="box"><h3>Teks</h3><textarea id="tdText" placeholder="Isi teks (boleh beberapa baris)"></textarea>
+  <div class="grid3"><label>Tinggi (mm)<input id="tdH" type="number" step="any"></label><label>Rotasi (°)<input id="tdRot" type="number" step="any"></label>
+  <label>Rata<select id="tdAlign"><option value="00">Kiri</option><option value="10">Tengah</option><option value="20">Kanan</option><option value="12">Tengah-tengah</option></select></label></div>
+  <div class="row"><button id="tdCancel">Batal</button><button id="tdOk" class="acc">OK</button></div></div></div>
+<input type="file" id="fileIn" hidden>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
