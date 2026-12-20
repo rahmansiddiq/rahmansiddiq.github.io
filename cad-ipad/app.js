@@ -18,6 +18,8 @@ Object.assign(S.modes, LS.get('modes', {})); S.ortho = LS.get('ortho', false); S
 const redraw = () => { needDraw = true; };
 
 /* ---------- koordinat ---------- */
+const IS_ANDROID = /Android/i.test(navigator.userAgent) || !!window.CADAndroid, DEV = IS_ANDROID ? 'HP' : 'iPad';
+if (IS_ANDROID) { document.title = 'CAD HP'; for (const id of ['mOpen', 'mSave']) { const b = document.getElementById(id); if (b) b.textContent = b.textContent.replace('iPad', 'HP'); } document.querySelectorAll('#filemenu .muted').forEach(p => { p.textContent = p.textContent.replace(/iPad/g, 'HP').replace(' atau Apple Pencil', '').replace('jari atau Apple Pencil', 'jari'); }); }
 const toScr = (x, y) => ({ x: (x - view.x) * view.s + W / 2, y: (view.y - y) * view.s + H / 2 });
 const toW = (sx, sy) => ({ x: (sx - W / 2) / view.s + view.x, y: view.y - (sy - H / 2) / view.s });
 const fmt = v => C.fmtNum(v, Math.abs(v) < 100 ? 2 : 1);
@@ -856,14 +858,14 @@ let saveT = null;
 function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { store.put('__auto__', { name: S.fileName, data: doc.toJSON(), t: Date.now() }); }, 800); $('fileName').textContent = S.fileName; }
 async function saveDrawing(as) {
   closePanels();
-  const go = async name => { S.fileName = name; await store.put('f:' + name, { name, data: doc.toJSON(), t: Date.now() }); $('fileName').textContent = name; msg('Tersimpan di iPad: ' + name); };
+  const go = async name => { S.fileName = name; await store.put('f:' + name, { name, data: doc.toJSON(), t: Date.now() }); $('fileName').textContent = name; msg('Tersimpan di ' + DEV + ': ' + name); };
   if (as || S.fileName === 'Tanpa judul') askText('Nama gambar', S.fileName === 'Tanpa judul' ? 'Gambar 1' : S.fileName, v => { v = (v || '').trim().replace(/[_\/\\]/g, ' '); if (v) go(v); });
   else go(S.fileName);
 }
 async function renderFiles() {
   const box = $('fileList'); box.innerHTML = '<p class="muted">Memuat…</p>';
   const keys = (await store.keys()).filter(k => String(k).startsWith('f:'));
-  box.innerHTML = keys.length ? '' : '<p class="muted">Belum ada gambar tersimpan di iPad ini.</p>';
+  box.innerHTML = keys.length ? '' : '<p class="muted">Belum ada gambar tersimpan di ' + DEV + ' ini.</p>';
   for (const k of keys.sort()) {
     const rec = await store.get(k); if (!rec) continue;
     const row = document.createElement('div'); row.className = 'lrow';
@@ -881,6 +883,10 @@ try { if (window.claude && window.claude.use) window.claude.use('downloads').the
 async function saveFile(name, data, mime) {
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
   if (dlCap) { try { await dlCap.save({ filename: name, data: blob }); msg('Disimpan: ' + name); return; } catch (e) { msg('Simpan dibatalkan'); return; } }
+  if (window.CADAndroid) {
+    const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+    window.CADAndroid.saveFile(name, mime || blob.type || 'application/octet-stream', b64); return;
+  }
   try {
     const file = new File([blob], name, { type: mime });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
@@ -974,7 +980,27 @@ function demo() {
   $('fileName').textContent = S.fileName; syncLayerBtn(); zoomExt(); if (!doc.ents.size) { view.s = Math.min(W, H) / 12000; }
   refreshPrompt(); msg('Siap. Ketuk alat di kiri, atau ketik perintah seperti L, C, REC, TR');
   requestAnimationFrame(loop);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.CADAndroid) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
+/* ---------- tombol Kembali Android ---------- */
+function cadBack() {
+  const cp = $('colorpick'); if (cp.classList.contains('open')) { cp.classList.remove('open'); return true; }
+  if ($('tdlg').classList.contains('open')) { $('tdCancel').click(); return true; }
+  if ($('dlg').classList.contains('open')) { $('dlgCancel').click(); return true; }
+  if (document.querySelector('.panel.open')) { closePanels(); return true; }
+  if (S.typed || S.win || cmd || S.sel.size) { doEsc(); return true; }
+  return false;
+}
+window.cadPause = () => { clearTimeout(saveT); try { store.put('__auto__', { name: S.fileName, data: doc.toJSON(), t: Date.now() }); } catch (e) { } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) window.cadPause(); });
+window.cadBack = cadBack; window.cadMsg = t => msg(String(t));
+if (!window.CADAndroid && IS_ANDROID && window.matchMedia && matchMedia('(display-mode: standalone)').matches) {
+  let armed = 0; history.pushState({ cad: 1 }, '');
+  window.addEventListener('popstate', () => {
+    if (cadBack()) { history.pushState({ cad: 1 }, ''); return; }
+    if (Date.now() - armed < 2200) { history.back(); return; }
+    armed = Date.now(); msg('Tekan Kembali sekali lagi untuk keluar'); history.pushState({ cad: 1 }, '');
+  });
+}
 window.CADAPP = { doc, view, S, startCmd, handleText, doEnter, doEsc, inputPoint, importDXF, zoomExt, draw, undo, redo, findSnap, toScr, toW, get cmd() { return cmd; } };
 })();
