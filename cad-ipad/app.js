@@ -31,15 +31,18 @@ function resize() {
 window.addEventListener('resize', resize);
 
 /* ---------- indeks & visibilitas ---------- */
-let grid = null, gridVer = -1;
+const grids = new Map(), views = {};
+const inSp = e => (e.sp || null) === (S.space || null);
 const layerOn = e => { const l = doc.layer(e.ly); return !l || l.on !== false; };
 const layerLocked = e => { const l = doc.layer(e.ly); return l && l.lock; };
-function index() { if (!grid || gridVer !== doc.ver) { grid = new C.Grid([...doc.ents.values()]); gridVer = doc.ver; } return grid; }
+function gridFor(sp) { sp = sp || null; const k = sp || ''; let c = grids.get(k); if (!c || c.ver !== doc.ver) { c = { g: new C.Grid([...doc.ents.values()].filter(e => (e.sp || null) === sp)), ver: doc.ver }; grids.set(k, c); } return c.g; }
+function index() { return gridFor(S.space); }
 function colorOf(e) {
   let c = e.co; if (c == null || c === 256) { const l = doc.layer(e.ly); c = l ? l.color : 7; }
-  if (c === 7 || c === 0) return S.light ? '#111111' : '#f2f2f2';
+  const lite = S.light || !!S.space;
+  if (c === 7 || c === 0) return lite ? '#111111' : '#f2f2f2';
   const h = C.aciColor(c);
-  if (S.light && (c === 2 || c === 4 || c === 3)) return { 2: '#b39b00', 3: '#00a000', 4: '#00a0a8' }[c];
+  if (lite && (c === 2 || c === 4 || c === 3)) return { 2: '#b39b00', 3: '#00a000', 4: '#00a0a8' }[c];
   return h;
 }
 
@@ -60,9 +63,12 @@ function pathEnt(p, e) {
 }
 function worldT() { ctx.setTransform(dpr * view.s, 0, 0, -dpr * view.s, dpr * (W / 2 - view.x * view.s), dpr * (H / 2 + view.y * view.s)); }
 function screenT() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-function drawText(t, col) {
-  const hp = t.h * view.s; if (hp < 1.2) { return hp > 0.25 ? 'tiny' : null; }
-  const p = toScr(t.x, t.y); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-(t.rot || 0));
+function curM() { return { k: view.s, bx: W / 2 - view.x * view.s, by: H / 2 + view.y * view.s }; }
+function setM(M) { ctx.setTransform(dpr * M.k, 0, 0, -dpr * M.k, dpr * M.bx, dpr * M.by); }
+function drawText(t, col, M) {
+  M = M || curM();
+  const hp = t.h * M.k; if (hp < 1.2) { return hp > 0.25 ? 'tiny' : null; }
+  const p = { x: M.k * t.x + M.bx, y: -M.k * t.y + M.by }; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-(t.rot || 0));
   ctx.fillStyle = col; ctx.font = `${hp}px "Helvetica Neue",Arial,sans-serif`;
   ctx.textAlign = ['left', 'center', 'right'][t.ha || 0];
   ctx.textBaseline = ['alphabetic', 'bottom', 'middle', 'top'][t.va || 0];
@@ -86,31 +92,51 @@ function drawGrid() {
   const o = toScr(0, 0); ctx.beginPath(); ctx.strokeStyle = S.light ? 'rgba(200,40,40,.35)' : 'rgba(255,90,90,.35)'; ctx.moveTo(o.x, 0); ctx.lineTo(o.x, H); ctx.stroke();
   ctx.beginPath(); ctx.strokeStyle = S.light ? 'rgba(40,150,40,.35)' : 'rgba(90,220,90,.35)'; ctx.moveTo(0, o.y); ctx.lineTo(W, o.y); ctx.stroke();
 }
-function draw() {
-  needDraw = false;
-  screenT(); ctx.fillStyle = S.light ? '#ffffff' : '#1d2329'; ctx.fillRect(0, 0, W, H);
-  drawGrid();
-  const tl = toW(0, 0), br = toW(W, H), vb = [tl.x, br.y, br.x, tl.y];
-  const g = index(), batches = new Map(), texts = [], arrows = [];
-  const pxTiny = 0.6 / view.s;
-  let n = 0;
-  for (const e of doc.ents.values()) {
-    const b = g.boxes.get(e.id); if (!b || b[0] > vb[2] || b[2] < vb[0] || b[1] > vb[3] || b[3] < vb[1]) continue;
+function renderSet(list, boxes, vb, M) {
+  const batches = new Map(), texts = [], arrows = [], vps = [], pxTiny = 0.6 / M.k;
+  for (const e of list) {
+    const b = boxes.get(e.id); if (!b || b[0] > vb[2] || b[2] < vb[0] || b[1] > vb[3] || b[3] < vb[1]) continue;
     if (!layerOn(e)) continue;
     const col = colorOf(e);
     if (e.t === 'T') { texts.push([e, col]); continue; }
+    if (e.t === 'V') { vps.push([e, col]); continue; }
     if (b[2] - b[0] < pxTiny && b[3] - b[1] < pxTiny) continue;
     let p = batches.get(col); if (!p) batches.set(col, p = new Path2D());
-    pathEnt(p, e); n++;
+    pathEnt(p, e);
     if (e.t === 'D') { const gm = C.dimGeom(e); texts.push([gm.text, col]); for (const a of gm.arrows) arrows.push([a, col]); }
   }
-  worldT(); ctx.lineWidth = 1.1 / view.s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [v] of vps) drawViewportContent(v, M);
+  setM(M); ctx.lineWidth = 1.1 / M.k; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const [col, p] of batches) { ctx.strokeStyle = col; ctx.stroke(p); }
   for (const [a, col] of arrows) { const q = C.arrowPts(a); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); ctx.lineTo(q[1].x, q[1].y); ctx.lineTo(q[2].x, q[2].y); ctx.fill(); }
+  for (const [v, col] of vps) { if (S.exporting && v.hide) continue; ctx.setLineDash(v.hide ? [4 / M.k, 3 / M.k] : []); ctx.strokeStyle = col; ctx.lineWidth = 1.1 / M.k; ctx.strokeRect(v.x1, v.y1, v.x2 - v.x1, v.y2 - v.y1); ctx.setLineDash([]); }
   screenT();
   for (const [t, col] of texts) {
-    if (drawText(t, col) === 'tiny') { const c = C.textCorners(t); worldT(); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y); ctx.lineTo(c[1].x, c[1].y); ctx.stroke(); screenT(); }
+    if (drawText(t, col, M) === 'tiny') { const c = C.textCorners(t); setM(M); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y); ctx.lineTo(c[1].x, c[1].y); ctx.stroke(); screenT(); }
   }
+}
+function drawViewportContent(v, M) {
+  const n = v.n || 1, kk = 1 / n, cxp = (v.x1 + v.x2) / 2, cyp = (v.y1 + v.y2) / 2;
+  const M2 = { k: M.k * kk, bx: M.bx + M.k * (cxp - v.cx * kk), by: M.by - M.k * (cyp - v.cy * kk) };
+  ctx.save(); screenT(); ctx.beginPath(); ctx.rect(M.k * v.x1 + M.bx, -M.k * v.y2 + M.by, M.k * (v.x2 - v.x1), M.k * (v.y2 - v.y1)); ctx.clip();
+  const mvb = [v.cx + (v.x1 - cxp) * n, v.cy + (v.y1 - cyp) * n, v.cx + (v.x2 - cxp) * n, v.cy + (v.y2 - cyp) * n];
+  const g = gridFor(null); renderSet(g.query(mvb), g.boxes, mvb, M2);
+  ctx.restore();
+}
+function draw() {
+  needDraw = false;
+  screenT(); ctx.fillStyle = S.light ? '#ffffff' : '#1d2329'; ctx.fillRect(0, 0, W, H);
+  const tl = toW(0, 0), br = toW(W, H), vb = [tl.x, br.y, br.x, tl.y];
+  const LO = S.space ? doc.layoutOf(S.space) : null;
+  if (LO) {
+    const [pw, ph] = C.paperSize(LO), a = toScr(0, ph), b = toScr(pw, 0);
+    screenT();
+    if (S.exporting) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); }
+    else { ctx.fillStyle = S.light ? '#c9ced4' : '#3b4249'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(a.x + 4, a.y + 4, b.x - a.x, b.y - a.y); ctx.fillStyle = '#ffffff'; ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); }
+  } else drawGrid();
+  const g = index();
+  renderSet(g.query(vb), g.boxes, vb, curM());
+  screenT();
   // seleksi
   if (S.sel.size) {
     worldT(); const p = new Path2D(); let k = 0;
@@ -155,7 +181,7 @@ function draw() {
   }
   // ikon sumbu
   if (S.exporting) return;
-  const ox = 18, oy = H - 18; ctx.lineWidth = 1.5; ctx.strokeStyle = '#e05050'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 36, oy); ctx.stroke();
+  const ox = 18, oy = H - 52; ctx.lineWidth = 1.5; ctx.strokeStyle = '#e05050'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 36, oy); ctx.stroke();
   ctx.strokeStyle = '#50c050'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - 36); ctx.stroke();
   ctx.fillStyle = S.light ? '#333' : '#bbb'; ctx.font = '10px sans-serif'; ctx.fillText('X', ox + 38, oy + 4); ctx.fillText('Y', ox - 3, oy - 40);
   $('stEnt').textContent = doc.ents.size + ' objek';
@@ -243,6 +269,7 @@ function grips() {
     else if (e.t === 'A') { g(e.cx, e.cy, 'c'); g(e.cx + e.r * Math.cos(e.a1), e.cy + e.r * Math.sin(e.a1), 'a1'); g(e.cx + e.r * Math.cos(e.a2), e.cy + e.r * Math.sin(e.a2), 'a2'); const m = e.a1 + C.norm(e.a2 - e.a1) / 2; g(e.cx + e.r * Math.cos(m), e.cy + e.r * Math.sin(m), 'r'); }
     else if (e.t === 'T') g(e.x, e.y, 'ins');
     else if (e.t === 'D') { g(e.x1, e.y1, 'd1'); g(e.x2, e.y2, 'd2'); g(e.x3, e.y3, 'd3'); }
+    else if (e.t === 'V') { g(e.x1, e.y1, 'vc', 0); g(e.x2, e.y1, 'vc', 1); g(e.x2, e.y2, 'vc', 2); g(e.x1, e.y2, 'vc', 3); }
   }
   return out;
 }
@@ -260,6 +287,7 @@ function gripApply(gp, p) {
     case 'd1': o.x1 = p.x; o.y1 = p.y; break;
     case 'd2': o.x2 = p.x; o.y2 = p.y; break;
     case 'd3': o.x3 = p.x; o.y3 = p.y; break;
+    case 'vc': { const xs = [gp.i === 0 || gp.i === 3 ? p.x : e.x1, gp.i === 1 || gp.i === 2 ? p.x : e.x2], ys = [gp.i < 2 ? p.y : e.y1, gp.i >= 2 ? p.y : e.y2]; o.x1 = Math.min(...xs); o.x2 = Math.max(...xs); o.y1 = Math.min(...ys); o.y2 = Math.max(...ys); break; }
   }
   return o;
 }
@@ -324,7 +352,7 @@ function parseCoord(s) {
 function handleText(raw) {
   const s = raw.trim(); S.typed = ''; if (!s) { doEnter(); return; }
   if (!cmd) { startCmd(s); return; }
-  if (cmd.selecting) { if (s.toUpperCase() === 'ALL' || s.toUpperCase() === 'SEMUA') { for (const e of doc.ents.values()) if (layerOn(e) && !layerLocked(e)) S.sel.add(e.id); onSelChange(); return; } msg('Pilih objek di gambar, lalu Enter'); refreshPrompt(); return; }
+  if (cmd.selecting) { if (s.toUpperCase() === 'ALL' || s.toUpperCase() === 'SEMUA') { for (const e of doc.ents.values()) if (inSp(e) && layerOn(e) && !layerLocked(e)) S.sel.add(e.id); onSelChange(); return; } msg('Pilih objek di gambar, lalu Enter'); refreshPrompt(); return; }
   if (cmd.text && cmd.text(s)) { refreshPrompt(); redraw(); return; }
   const up = s.toUpperCase(), opts = (typeof cmd.opts === 'function' ? cmd.opts() : cmd.opts) || [];
   const o = opts.find(([k]) => k === up); if (o && cmd.opt) { cmd.opt(up); refreshPrompt(); redraw(); return; }
@@ -357,7 +385,7 @@ function doEsc() {
 
 /* ---------- pembantu perintah ---------- */
 const st = () => doc.settings;
-const annoH = () => st().textH * st().scale;
+const annoH = () => S.space ? st().textH : st().textH * st().scale;
 function ghost(ents, m, out) { let k = 0; for (const e of ents) { out.push(C.xform(e, m)); if (++k > 1500) break; } }
 function threePointArc(a, b, c) {
   const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(d) < 1e-12) return null;
@@ -381,12 +409,12 @@ function cutters(e) {
   return index().query([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]).filter(o => o.id !== e.id && layerOn(o) && o.t !== 'T').map(o => o.t === 'D' ? C.dimGeom(o).lines.map(l => ({ k: 0, x1: l[0], y1: l[1], x2: l[2], y2: l[3] })) : C.prims(o));
 }
 function allBounds(e) { // untuk extend: semua objek terlihat
-  return [...doc.ents.values()].filter(o => o.id !== e.id && layerOn(o) && o.t !== 'T' && o.t !== 'D').map(o => C.prims(o));
+  return [...doc.ents.values()].filter(o => o.id !== e.id && inSp(o) && layerOn(o) && o.t !== 'T' && o.t !== 'D').map(o => C.prims(o));
 }
 function pickAt(p) { return hitEntity(p, S.lastTol || 16); }
 
 /* ---------- daftar perintah ---------- */
-const ALIAS = { L: 'LINE', GARIS: 'LINE', PL: 'PLINE', REC: 'RECTANG', RECTANGLE: 'RECTANG', C: 'CIRCLE', A: 'ARC', T: 'TEXT', DT: 'TEXT', MT: 'TEXT', MTEXT: 'TEXT', DTEXT: 'TEXT', DLI: 'DIMLINEAR', DAL: 'DIMALIGNED', DI: 'DIST', M: 'MOVE', CO: 'COPY', CP: 'COPY', RO: 'ROTATE', MI: 'MIRROR', SC: 'SCALE', O: 'OFFSET', TR: 'TRIM', EX: 'EXTEND', X: 'EXPLODE', E: 'ERASE', DEL: 'ERASE', F: 'FILLET', POL: 'POLYGON', AA: 'AREA', Z: 'ZOOM', ZE: 'ZOOM', LA: 'LAYER', PR: 'PROPERTIES', PROPS: 'PROPERTIES', LI: 'PROPERTIES', LIST: 'PROPERTIES', U: 'UNDO', ID: 'ID', XL: 'XLINE', ST: 'SETTINGS' };
+const ALIAS = { L: 'LINE', GARIS: 'LINE', PL: 'PLINE', REC: 'RECTANG', RECTANGLE: 'RECTANG', C: 'CIRCLE', A: 'ARC', T: 'TEXT', DT: 'TEXT', MT: 'TEXT', MTEXT: 'TEXT', DTEXT: 'TEXT', DLI: 'DIMLINEAR', DAL: 'DIMALIGNED', DI: 'DIST', M: 'MOVE', CO: 'COPY', CP: 'COPY', RO: 'ROTATE', MI: 'MIRROR', SC: 'SCALE', O: 'OFFSET', TR: 'TRIM', EX: 'EXTEND', X: 'EXPLODE', E: 'ERASE', DEL: 'ERASE', F: 'FILLET', POL: 'POLYGON', AA: 'AREA', Z: 'ZOOM', ZE: 'ZOOM', LA: 'LAYER', PR: 'PROPERTIES', PROPS: 'PROPERTIES', LI: 'PROPERTIES', LIST: 'PROPERTIES', U: 'UNDO', ID: 'ID', XL: 'XLINE', ST: 'SETTINGS', MV: 'MVIEW', MS: 'MODEL', PS: 'LAYOUT', LO: 'LAYOUT' };
 const CMDS = {
   LINE() {
     const pts = [], ids = [];
@@ -562,6 +590,24 @@ const CMDS = {
   SAVE() { saveDrawing(false); return null; }, SAVEAS() { saveDrawing(true); return null; },
   OPEN() { openPanel('files'); return null; }, NEW() { newDrawing(); return null; },
   GRIP() { return null; },
+  LAYOUT() { if (!S.space) { if (doc.layouts.length) switchSpace(doc.layouts[0].name); else newLayout(); } else openPanel('layoutpanel'); return null; },
+  MODEL() { switchSpace(null); return null; },
+  MVIEW() {
+    if (!S.space) { msg('Viewport dibuat di tab Layout. Ketuk tab Layout dulu'); return null; }
+    let a = null;
+    const mk = (p, q) => { const box = doc.extents(e => !e.sp && layerOn(e)), w = Math.abs(q.x - p.x), h = Math.abs(q.y - p.y); const has = isFinite(box[0]); const n = has ? C.fitScale(box, w * .95, h * .95) : 50; return { t: 'V', x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), cx: has ? (box[0] + box[2]) / 2 : 0, cy: has ? (box[1] + box[3]) / 2 : 0, n }; };
+    return { label: 'MVIEW', noOrtho: true, get from() { return a; }, prompt: () => a ? 'Sudut lawan viewport' : 'Sudut pertama viewport, atau F untuk isi kertas',
+      opts: () => a ? [] : [['F', 'Isi kertas']],
+      opt(k) { if (k === 'F') { const [pw, ph] = C.paperSize(doc.layoutOf(S.space)); const e = doc.add(mk({ x: 10, y: 10 }, { x: pw - 10, y: ph - 10 })); commit('MVIEW'); msg('Viewport skala 1:' + e.n); endCmd(); } },
+      point(p) { if (!a) { a = p; return; } if (Math.abs(p.x - a.x) < 1 || Math.abs(p.y - a.y) < 1) { msg('Viewport terlalu kecil'); return; } const e = doc.add(mk(a, p)); commit('MVIEW'); msg('Viewport skala 1:' + e.n); endCmd(); },
+      preview(c, out) { if (a) out.push({ t: 'P', closed: true, pts: [[a.x, a.y], [c.x, a.y], [c.x, c.y], [a.x, c.y]].map(([x, y]) => ({ x, y, b: 0 })) }); } };
+  },
+  VPAN() {
+    const v = selEnts().find(e => e.t === 'V'); if (!v) { msg('Pilih satu viewport dulu'); return null; }
+    let a = null;
+    return { label: 'Geser isi viewport', noOrtho: true, get from() { return a; }, prompt: () => a ? 'Titik tujuan (isi viewport ikut bergeser)' : 'Titik awal di dalam viewport',
+      point(p) { if (!a) { a = p; return; } const n = v.n || 1; doc.replace(v.id, Object.assign({}, v, { cx: v.cx - (p.x - a.x) * n, cy: v.cy - (p.y - a.y) * n })); commit('Geser viewport'); endCmd(); if ($('props').classList.contains('open')) showProps(); } };
+  },
 };
 function dimCmd(aligned) {
   const pts = []; let force = null;
@@ -596,11 +642,13 @@ function gripCmd(gp) {
 }
 
 /* ---------- undo / zoom ---------- */
-function undo() { if (cmd) endCmd(true); const l = doc.doUndo(); msg(l ? 'Urung: ' + l : 'Tidak ada yang diurungkan'); pruneSel(); redraw(); autosave(); }
-function redo() { if (cmd) endCmd(true); const l = doc.doRedo(); msg(l ? 'Ulang: ' + l : 'Tidak ada yang diulang'); pruneSel(); redraw(); autosave(); }
+function fixLayouts() { for (const e of doc.ents.values()) if (e.sp && !doc.layoutOf(e.sp)) doc.layouts.push({ name: e.sp, paper: 'A3', portrait: false }); renderTabs(); }
+function undo() { if (cmd) endCmd(true); const l = doc.doUndo(); msg(l ? 'Urung: ' + l : 'Tidak ada yang diurungkan'); fixLayouts(); pruneSel(); redraw(); autosave(); }
+function redo() { if (cmd) endCmd(true); const l = doc.doRedo(); msg(l ? 'Ulang: ' + l : 'Tidak ada yang diulang'); fixLayouts(); pruneSel(); redraw(); autosave(); }
 function pruneSel() { for (const id of [...S.sel]) if (!doc.ents.has(id)) S.sel.delete(id); refreshPrompt(); }
 function zoomExt() {
-  const b = doc.extents(layerOn); if (!isFinite(b[0])) { view.x = 0; view.y = 0; view.s = 0.5; redraw(); return; }
+  const b = doc.extents(e => inSp(e) && layerOn(e));
+  if (S.space) { const L = doc.layoutOf(S.space); if (L) { const [pw, ph] = C.paperSize(L); C.ext(b, 0, 0); C.ext(b, pw, ph); } } if (!isFinite(b[0])) { view.x = 0; view.y = 0; view.s = 0.5; redraw(); return; }
   const w = Math.max(b[2] - b[0], 1), h = Math.max(b[3] - b[1], 1);
   view.x = (b[0] + b[2]) / 2; view.y = (b[1] + b[3]) / 2; view.s = Math.min(W / w, H / h) * 0.9; redraw();
 }
@@ -709,7 +757,7 @@ window.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveDrawing(false); return; }
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); for (const x of doc.ents.values()) if (layerOn(x) && !layerLocked(x)) S.sel.add(x.id); onSelChange(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); for (const x of doc.ents.values()) if (inSp(x) && layerOn(x) && !layerLocked(x)) S.sel.add(x.id); onSelChange(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'F8') { e.preventDefault(); toggle('ortho'); return; }
   if (e.key === 'F3') { e.preventDefault(); toggle('osnap'); return; }
@@ -749,7 +797,7 @@ $('btnUndo').onclick = undo; $('btnRedo').onclick = redo; $('btnZoom').onclick =
 function openPanel(id) {
   document.querySelectorAll('.panel.open').forEach(p => { if (p.id !== id) p.classList.remove('open'); });
   const p = $(id); p.classList.add('open');
-  ({ layers: renderLayers, props: showProps, settings: renderSettings, snapmenu: renderSnapMenu, files: renderFiles, filemenu: () => { } })[id]();
+  ({ layers: renderLayers, props: showProps, settings: renderSettings, snapmenu: renderSnapMenu, files: renderFiles, filemenu: () => { }, layoutpanel: renderLayoutPanel, pdfopt: renderPdfOpt })[id]();
 }
 function closePanels() { document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open')); }
 document.querySelectorAll('.panel .close').forEach(b => b.onclick = closePanels);
@@ -785,7 +833,7 @@ function showProps() {
   const box = $('propBody'), ents = selEnts(); box.innerHTML = '';
   if (!ents.length) { box.innerHTML = '<p class="muted">Belum ada objek terpilih. Ketuk objek atau buat jendela seleksi.</p>'; return; }
   const row = (k, v) => { const r = document.createElement('div'); r.className = 'prow'; const a = document.createElement('span'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; r.append(a, b); box.appendChild(r); };
-  const names = { L: 'Garis', P: 'Polyline', C: 'Lingkaran', A: 'Busur', T: 'Teks', D: 'Dimensi' };
+  const names = { L: 'Garis', P: 'Polyline', C: 'Lingkaran', A: 'Busur', T: 'Teks', D: 'Dimensi', V: 'Viewport' };
   if (ents.length > 1) { const by = {}; ents.forEach(e => by[names[e.t]] = (by[names[e.t]] || 0) + 1); row('Terpilih', ents.length + ' objek'); row('Jenis', Object.entries(by).map(([k, v]) => k + ' ' + v).join(', ')); row('Total panjang', fmt(ents.reduce((s, e) => s + C.entLength(e), 0)) + ' mm'); }
   else {
     const e = ents[0]; row('Jenis', names[e.t]);
@@ -795,6 +843,20 @@ function showProps() {
     if (e.t === 'P') { row('Titik', e.pts.length); row('Tertutup', e.closed ? 'Ya' : 'Tidak'); row('Panjang', fmt(C.entLength(e)) + ' mm'); if (e.closed) row('Luas', fmt(C.polyArea(e)) + ' mm² (' + C.fmtNum(C.polyArea(e) / 1e6, 3) + ' m²)'); }
     if (e.t === 'T') { row('Isi', e.s); row('Tinggi', fmt(e.h)); row('Rotasi', C.fmtNum(deg(e.rot || 0), 2) + '°'); const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Ubah teks'; b.onclick = () => textDialog(e); box.appendChild(b); }
     if (e.t === 'D') { row('Nilai', C.fmtNum(C.dimValue(e), 2) + ' mm'); row('Tinggi teks', fmt(e.th)); const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Ganti teks dimensi'; b.onclick = () => askText('Teks dimensi (<> = nilai ukur, kosong = otomatis)', e.txt || '', v => { if (v == null) return; doc.replace(e.id, Object.assign({}, e, { txt: v.trim() })); commit('Teks dimensi'); showProps(); }); box.appendChild(b); }
+    if (e.t === 'V') {
+      row('Ukuran di kertas', fmt(e.x2 - e.x1) + ' x ' + fmt(e.y2 - e.y1) + ' mm'); row('Pusat gambar', fmt(e.cx) + ', ' + fmt(e.cy));
+      const r = document.createElement('div'); r.className = 'prow'; const a = document.createElement('span'); a.textContent = 'Skala 1 :';
+      const sel = document.createElement('select'); const list = C.STD_SCALES.includes(e.n) ? C.STD_SCALES : C.STD_SCALES.concat([e.n]).sort((x, y) => x - y);
+      for (const n of list) { const o = document.createElement('option'); o.value = n; o.textContent = '1:' + C.fmtNum(n, 2); if (n === e.n) o.selected = true; sel.appendChild(o); }
+      const o2 = document.createElement('option'); o2.value = 'x'; o2.textContent = 'Ketik sendiri…'; sel.appendChild(o2);
+      const setN = n => { if (!(n > 0)) return; doc.replace(e.id, Object.assign({}, e, { n })); commit('Skala viewport'); showProps(); redraw(); };
+      sel.onchange = () => { if (sel.value === 'x') askText('Skala 1 : berapa?', String(e.n), v => setN(+v)); else setN(+sel.value); };
+      r.append(a, sel); box.appendChild(r);
+      const b1 = document.createElement('button'); b1.className = 'btn'; b1.textContent = 'Pas ke seluruh gambar model'; b1.onclick = () => { const bx = doc.extents(x => !x.sp && layerOn(x)); if (!isFinite(bx[0])) { msg('Model masih kosong'); return; } doc.replace(e.id, Object.assign({}, e, { cx: (bx[0] + bx[2]) / 2, cy: (bx[1] + bx[3]) / 2, n: C.fitScale(bx, (e.x2 - e.x1) * .95, (e.y2 - e.y1) * .95) })); commit('Pas viewport'); showProps(); redraw(); }; box.appendChild(b1);
+      const b2 = document.createElement('button'); b2.className = 'btn'; b2.textContent = 'Geser isi viewport'; b2.onclick = () => { closePanels(); startCmd('VPAN'); }; box.appendChild(b2);
+      const b3 = document.createElement('button'); b3.className = 'btn'; b3.textContent = 'Atur pusat gambar (X,Y)'; b3.onclick = () => askText('Pusat gambar model di viewport (X,Y dalam mm)', fmt(e.cx) + ',' + fmt(e.cy), v => { const m = String(v || '').split(',').map(Number); if (m.length === 2 && m.every(isFinite)) { doc.replace(e.id, Object.assign({}, e, { cx: m[0], cy: m[1] })); commit('Pusat viewport'); showProps(); redraw(); } }); box.appendChild(b3);
+      const lb = document.createElement('label'); lb.className = 'chk'; const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!e.hide; ck.onchange = () => { doc.replace(e.id, Object.assign({}, e, { hide: ck.checked })); commit('Bingkai viewport'); redraw(); }; lb.append(ck, document.createTextNode(' Sembunyikan garis bingkai saat dicetak')); box.appendChild(lb);
+    }
     if (e.t === 'P' && !e.closed && e.pts.length > 2) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Tutup polyline'; b.onclick = () => { doc.replace(e.id, Object.assign({}, e, { closed: true })); commit('Tutup'); showProps(); }; box.appendChild(b); }
   }
   // layer & warna
@@ -875,8 +937,8 @@ async function renderFiles() {
     row.append(o, t, d); box.appendChild(row);
   }
 }
-function loadJSON(data, name) { if (cmd) endCmd(true); doc.load(data); S.sel.clear(); S.fileName = name || 'Tanpa judul'; $('fileName').textContent = S.fileName; syncLayerBtn(); zoomExt(); refreshPrompt(); autosave(); }
-function newDrawing() { askText('Mulai gambar baru? Ketik YA (gambar sekarang tetap ada di tersimpan bila sudah disimpan)', '', v => { if ((v || '').trim().toUpperCase() !== 'YA') return; doc.reset(); S.sel.clear(); S.fileName = 'Tanpa judul'; view.x = 0; view.y = 0; view.s = 0.2; syncLayerBtn(); refreshPrompt(); redraw(); autosave(); closePanels(); }); }
+function loadJSON(data, name) { if (cmd) endCmd(true); doc.load(data); S.space = null; for (const k in views) delete views[k]; renderTabs(); S.sel.clear(); S.fileName = name || 'Tanpa judul'; $('fileName').textContent = S.fileName; syncLayerBtn(); zoomExt(); refreshPrompt(); autosave(); }
+function newDrawing() { askText('Mulai gambar baru? Ketik YA (gambar sekarang tetap ada di tersimpan bila sudah disimpan)', '', v => { if ((v || '').trim().toUpperCase() !== 'YA') return; doc.reset(); S.space = null; renderTabs(); S.sel.clear(); S.fileName = 'Tanpa judul'; view.x = 0; view.y = 0; view.s = 0.2; syncLayerBtn(); refreshPrompt(); redraw(); autosave(); closePanels(); }); }
 
 /* ---------- ekspor / impor ---------- */
 try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlCap = d; }).catch(() => { }); } catch (e) { }
@@ -895,15 +957,20 @@ async function saveFile(name, data, mime) {
   msg('Diunduh: ' + name);
 }
 const baseName = () => (S.fileName === 'Tanpa judul' ? 'gambar' : S.fileName).replace(/[_\/\\:*?"<>|]+/g, ' ').trim() || 'gambar';
-$('mExpDXF').onclick = () => { closePanels(); saveFile(baseName() + '.dxf', C.toDXF(doc), 'application/dxf'); };
+$('mExpDXF').onclick = () => {
+  closePanels(); const lo = S.space || (doc.layouts[0] && doc.layouts[0].name) || null;
+  if (lo && doc.layouts.length > 1) msg('DXF R12 hanya memuat satu layout: ' + lo + ' ikut tersimpan, layout lain tidak');
+  saveFile(baseName() + '.dxf', C.toDXF(doc, { layout: lo }), 'application/dxf');
+};
 $('mExpPNG').onclick = () => { closePanels(); exportPNG(); };
 $('mExpPDF').onclick = () => openPanel('pdfopt');
-$('pdfGo').onclick = () => { const r = C.toPDF(doc, { paper: $('pdfPaper').value, portrait: $('pdfOri').value === 'P', scale: +$('pdfScale').value || 0, color: $('pdfColor').checked }); closePanels(); msg('PDF skala 1:' + C.fmtNum(r.scaleUsed, 1)); saveFile(baseName() + '.pdf', r.bytes, 'application/pdf'); };
+$('pdfGo').onclick = () => { if (S.space) { const r = C.toPDF(doc, { layout: S.space, color: $('pdfColor').checked }); closePanels(); msg('PDF layout ' + S.space + ' (skala kertas 1:1)'); saveFile(baseName() + ' ' + S.space + '.pdf', r.bytes, 'application/pdf'); return; } const r = C.toPDF(doc, { paper: $('pdfPaper').value, portrait: $('pdfOri').value === 'P', scale: +$('pdfScale').value || 0, color: $('pdfColor').checked }); closePanels(); msg('PDF skala 1:' + C.fmtNum(r.scaleUsed, 1)); saveFile(baseName() + '.pdf', r.bytes, 'application/pdf'); };
 $('mSave').onclick = () => saveDrawing(false); $('mSaveAs').onclick = () => saveDrawing(true); $('mOpen').onclick = () => openPanel('files'); $('mNew').onclick = newDrawing;
 $('mImport').onclick = () => $('fileIn').click();
 $('mDemo').onclick = () => { closePanels(); demo(); };
 function exportPNG() {
-  const b = doc.extents(layerOn); if (!isFinite(b[0])) { msg('Gambar masih kosong'); return; }
+  let b = doc.extents(e => inSp(e) && layerOn(e));
+  if (S.space) { const L = doc.layoutOf(S.space); if (L) { const [pw, ph] = C.paperSize(L); b = [0, 0, pw, ph]; } } if (!isFinite(b[0])) { msg('Gambar masih kosong'); return; }
   const save = { x: view.x, y: view.y, s: view.s, W, H, dpr, light: S.light, sel: new Set(S.sel), grid: S.gridShow };
   const w = Math.max(b[2] - b[0], 1), h = Math.max(b[3] - b[1], 1), maxPx = 4000, k = Math.min(maxPx / w, maxPx / h);
   W = Math.ceil(w * k * 1.05) + 20; H = Math.ceil(h * k * 1.05) + 20; dpr = 1; view.x = (b[0] + b[2]) / 2; view.y = (b[1] + b[3]) / 2; view.s = k;
@@ -947,9 +1014,18 @@ function importDXF(text, name) {
   const fresh = doc.ents.size === 0;
   const go = (replace) => {
     if (cmd) endCmd(true);
-    if (replace) { doc.reset(); S.fileName = name; }
+    if (replace) { doc.reset(); S.fileName = name; S.space = null; for (const k in views) delete views[k]; }
     for (const l of r.layers) { const ex = doc.layer(l.name); if (!ex) doc.layers.push(l); }
-    const ids = []; for (const e of r.ents) { if (!doc.layer(e.ly)) doc.ensureLayer(e.ly, 7); ids.push(doc.add(e).id); }
+    let psName = null;
+    if (r.ents.some(e => e.sp === '*PS')) {
+      let i = 1; while (doc.layoutOf('Layout' + i)) i++; psName = 'Layout' + i;
+      let paper = 'A3', portrait = false;
+      if (r.plim && r.plim[0] > 0 && r.plim[1] > 0) { const [w, h] = r.plim; portrait = h > w; const big = Math.max(w, h); paper = Object.keys(C.PAPERS).reduce((b, k) => Math.abs(C.PAPERS[k][0] - big) < Math.abs(C.PAPERS[b][0] - big) ? k : b, 'A3'); }
+      doc.layouts.push({ name: psName, paper, portrait });
+    }
+    const keepSp = doc.space; doc.space = null;
+    const ids = []; for (const e of r.ents) { if (!doc.layer(e.ly)) doc.ensureLayer(e.ly, 7); const o = Object.assign({}, e); if (o.sp === '*PS') o.sp = psName; else delete o.sp; ids.push(doc.add(o).id); }
+    doc.space = keepSp; renderTabs();
     commit('Impor ' + name);
     if (replace) { doc.undo = []; }
     S.sel.clear(); syncLayerBtn(); zoomExt(); refreshPrompt();
@@ -960,7 +1036,55 @@ function importDXF(text, name) {
   if (fresh) go(true); else askText('Gambar sekarang tidak kosong. Ketik G untuk Ganti gambar, atau T untuk Tambahkan ke gambar ini', 'G', v => { v = (v || '').trim().toUpperCase(); if (v === 'G') go(true); else if (v === 'T') go(false); });
 }
 
+/* ---------- tab Model / Layout ---------- */
+function switchSpace(sp) {
+  sp = sp || null; if (sp && !doc.layoutOf(sp)) return;
+  if (cmd) endCmd(true);
+  views[S.space || ''] = { x: view.x, y: view.y, s: view.s };
+  S.space = sp; doc.space = sp; S.sel.clear(); S.win = null; S.snap = null;
+  const v = views[sp || '']; if (v) Object.assign(view, v); else zoomExt();
+  renderTabs(); refreshPrompt(); redraw();
+  $('fileName').parentElement.querySelector('small').textContent = sp ? '· mm · layout ' + sp : '· mm · model';
+}
+function newLayout() {
+  let i = 1; while (doc.layoutOf('Layout' + i)) i++;
+  const L = { name: 'Layout' + i, paper: 'A3', portrait: false }; doc.layouts.push(L);
+  const [pw, ph] = C.paperSize(L), box = doc.extents(e => !e.sp && layerOn(e)), has = isFinite(box[0]);
+  const keep = doc.space; doc.space = L.name;
+  doc.add({ t: 'V', ly: doc.cur, x1: 10, y1: 10, x2: pw - 10, y2: ph - 10, cx: has ? (box[0] + box[2]) / 2 : 0, cy: has ? (box[1] + box[3]) / 2 : 0, n: has ? C.fitScale(box, (pw - 20) * .95, (ph - 20) * .95) : 50 });
+  doc.space = keep; commit('Layout baru');
+  switchSpace(L.name); msg(L.name + ' dibuat: kertas A3 lanskap dengan satu viewport'); autosave();
+}
+function renderTabs() {
+  const box = $('tabs'); if (!box) return; box.innerHTML = '';
+  const mk = (label, sp) => { const b = document.createElement('button'); b.className = 'tab' + ((S.space || null) === sp ? ' on' : ''); b.textContent = label; b.onclick = () => { if ((S.space || null) === sp) { if (sp) openPanel('layoutpanel'); return; } switchSpace(sp); }; box.appendChild(b); };
+  mk('Model', null); for (const L of doc.layouts) mk(L.name, L.name);
+  const add = document.createElement('button'); add.className = 'tab add'; add.textContent = '+'; add.setAttribute('aria-label', 'Layout baru'); add.onclick = newLayout; box.appendChild(add);
+}
+function renderLayoutPanel() {
+  const L = doc.layoutOf(S.space); if (!L) { closePanels(); return; }
+  $('loName').textContent = L.name; $('loPaper').value = L.paper || 'A3'; $('loOri').value = L.portrait ? 'P' : 'L';
+  const [pw, ph] = C.paperSize(L); $('loInfo').textContent = `Kertas ${pw} x ${ph} mm. Gambar di layout memakai ukuran kertas (mm, 1:1). Ketuk tab layout yang aktif untuk membuka panel ini.`;
+}
+function renderPdfOpt() {
+  const lay = !!S.space; document.querySelectorAll('#pdfopt .mOnly').forEach(el => el.style.display = lay ? 'none' : '');
+  $('pdfNote').textContent = lay ? 'Mencetak ' + S.space + ' sesuai kertas layout, skala 1:1 (isi viewport memakai skala masing-masing).' : 'Mencetak tab Model.';
+}
+$('loPaper').onchange = $('loOri').onchange = () => { const L = doc.layoutOf(S.space); if (!L) return; L.paper = $('loPaper').value; L.portrait = $('loOri').value === 'P'; renderLayoutPanel(); zoomExt(); autosave(); };
+$('loRename').onclick = () => { const L = doc.layoutOf(S.space); if (!L) return; askText('Nama layout', L.name, v => { v = (v || '').trim().replace(/[_\/\\]/g, ' '); if (!v || v === L.name) return; if (doc.layoutOf(v) || v.toUpperCase() === 'MODEL') { msg('Nama sudah dipakai'); return; } const old = L.name; for (const e of [...doc.ents.values()]) if (e.sp === old) doc.replace(e.id, Object.assign({}, e, { sp: v })); commit('Ganti nama layout'); L.name = v; views[v] = views[old]; S.space = v; doc.space = v; renderTabs(); renderLayoutPanel(); switchSpace(v); }); };
+$('loFrame').onclick = () => {
+  const L = doc.layoutOf(S.space); if (!L) return; const tb = C.titleBlock(L);
+  for (const e of tb.ents) doc.add(Object.assign({}, e, { ly: doc.cur }));
+  const vps = doc.inSpace(S.space).filter(e => e.t === 'V');
+  if (vps.length === 1) { const v = vps[0], a = tb.area, box = doc.extents(e => !e.sp && layerOn(e)); doc.replace(v.id, Object.assign({}, v, { x1: a[0], y1: a[1], x2: a[2], y2: a[3] }, isFinite(box[0]) ? { n: C.fitScale(box, (a[2] - a[0]) * .95, (a[3] - a[1]) * .95) } : {})); }
+  commit('Bingkai dan kop'); closePanels(); redraw(); msg('Bingkai dan kop ditambahkan. Ketuk teks kop lalu Properti untuk mengisi');
+};
+$('loVport').onclick = () => { closePanels(); startCmd('MVIEW'); };
+$('loDelete').onclick = () => { const L = doc.layoutOf(S.space); if (!L) return; askText('Ketik HAPUS untuk menghapus ' + L.name + ' beserta isinya', '', v => { if ((v || '').trim().toUpperCase() !== 'HAPUS') return; for (const e of [...doc.ents.values()]) if (e.sp === L.name) doc.remove(e.id); commit('Hapus layout'); doc.layouts = doc.layouts.filter(x => x !== L); delete views[L.name]; closePanels(); switchSpace(null); autosave(); }); };
+$('loPdf').onclick = () => openPanel('pdfopt');
+
 function demo() {
+  if (S.space) switchSpace(null);
   doc.begin();
   const R = (x, y, w, h) => doc.add({ t: 'P', closed: true, pts: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([a, b]) => ({ x: a, y: b, b: 0 })) });
   doc.ensureLayer('DINDING', 7); doc.ensureLayer('PINTU', 4); doc.ensureLayer('DIMENSI', 3); doc.ensureLayer('TEKS', 2); doc.ensureLayer('LAMPU', 1);
@@ -977,7 +1101,7 @@ function demo() {
   resize(); syncStatus(); document.body.classList.toggle('light', S.light);
   const rec = await store.get('__auto__');
   if (rec && rec.data && rec.data.ents && rec.data.ents.length) { doc.load(rec.data); S.fileName = rec.name || 'Tanpa judul'; }
-  $('fileName').textContent = S.fileName; syncLayerBtn(); zoomExt(); if (!doc.ents.size) { view.s = Math.min(W, H) / 12000; }
+  $('fileName').textContent = S.fileName; renderTabs(); syncLayerBtn(); zoomExt(); if (!doc.ents.size) { view.s = Math.min(W, H) / 12000; }
   refreshPrompt(); msg('Siap. Ketuk alat gambar, atau ketik perintah seperti L, C, REC, TR');
   requestAnimationFrame(loop);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.CADAndroid) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
@@ -1002,5 +1126,5 @@ if (!window.CADAndroid && IS_ANDROID && window.matchMedia && matchMedia('(displa
     armed = Date.now(); msg('Tekan Kembali sekali lagi untuk keluar'); history.pushState({ cad: 1 }, '');
   });
 }
-window.CADAPP = { doc, view, S, startCmd, handleText, doEnter, doEsc, inputPoint, importDXF, zoomExt, draw, undo, redo, findSnap, toScr, toW, get cmd() { return cmd; } };
+window.CADAPP = { switchSpace, newLayout, gridFor, doc, view, S, startCmd, handleText, doEnter, doEsc, inputPoint, importDXF, zoomExt, draw, undo, redo, findSnap, toScr, toW, get cmd() { return cmd; } };
 })();
