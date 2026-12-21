@@ -32,7 +32,12 @@ const layerOn = name => { const l = doc.layers.find(x => x.name === name); retur
 
 // ================= three.js =================
 const canvas = $('#c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+let renderer, NOGL = false;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+catch (err) { // tanpa WebGL: antarmuka tetap jalan, gambar 3D tidak tampil
+  NOGL = true; renderer = { shadowMap: {}, toneMappingExposure: 1, _pr: 1, setPixelRatio(p) { this._pr = p; }, getPixelRatio() { return this._pr; }, setSize() { }, render() { }, dispose() { } };
+  setTimeout(() => { const d = document.createElement('div'); d.className = 'glass'; d.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);padding:16px 20px;border-radius:16px;z-index:9;max-width:88vw;text-align:center'; d.textContent = 'Browser ini tidak mendukung WebGL, jadi gambar 3D tidak bisa tampil. Coba buka di Safari atau Chrome terbaru.'; document.body.appendChild(d); }, 0);
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -236,7 +241,7 @@ function applyMode() {
   updateSun(); rebuildAll();
 }
 function updateEnv() {
-  if (st.mode !== 'real' || !envDirty) return;
+  if (st.mode !== 'real' || !envDirty || NOGL) return;
   envDirty = false;
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(skyScene, 0, 0.1, 2000);
@@ -1191,4 +1196,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { try
 // tombol Kembali Android
 window.b3dBack = () => { if (document.querySelector('.sheet.show')) { closeSheets(); return true; } if ($('#help').classList.contains('show')) { $('#help').classList.remove('show'); return true; } if (busy()) { cancelTool(); sync(); ui(); return true; } if (tool !== 'pilih') { setTool('pilih'); return true; } return false; };
 // untuk uji otomatis
-window.__b3d = { G, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };
+window.__b3d = { NOGL, G, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };

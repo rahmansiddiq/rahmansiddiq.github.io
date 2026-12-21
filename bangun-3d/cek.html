@@ -1,5 +1,0 @@
-<!DOCTYPE html><html><body><pre id=o></pre><script>
-var c=document.createElement('canvas'),r=[];
-['webgl2','webgl','experimental-webgl'].forEach(function(k){try{var g=c.getContext(k);r.push(k+': '+(g?'ADA '+g.getParameter(g.VERSION)+' / '+g.getParameter(g.RENDERER):'tidak'));}catch(e){r.push(k+': galat '+e.message)}c=document.createElement('canvas');});
-document.getElementById('o').textContent=r.join('\n')+'\n'+navigator.userAgent;
-</script></body></html>
