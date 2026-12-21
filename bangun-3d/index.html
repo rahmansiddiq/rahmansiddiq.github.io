@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bangun 3D</title>
+<meta name="description" content="Aplikasi pemodelan 3D untuk iPad dan HP: gambar garis dan persegi, dorong/tarik jadi bentuk 3D, mode model dan realistis, posisi matahari per jam dan bayangan. Satuan mm.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bangun 3D">
+<meta name="theme-color" content="#11151b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+:root{--glass:rgba(20,24,31,.78);--glass2:rgba(34,40,50,.86);--line:rgba(255,255,255,.09);--ink:#eef2f6;--mute:#9aa6b2;--acc:#ff7a45;--acc2:#4fd1c5;--ok:#46c37b;--r:16px;
+ --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font:14px/1.35 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#11151b;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+#bg{position:fixed;inset:0;background:linear-gradient(180deg,#c9dff0 0%,#eef3f7 55%,#f6f6f4 100%);transition:background .6s}
+#bg.dusk{background:linear-gradient(180deg,#6d7fa6 0%,#e8a87c 70%,#f1d3b3 100%)}
+#bg.night{background:linear-gradient(180deg,#0b1020 0%,#1b2440 60%,#2a3350 100%)}
+#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none;outline:none}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+/* bilah atas */
+#top{position:fixed;left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:calc(10px + var(--sat));display:flex;gap:8px;align-items:center;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+.pill{display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px}
+.ib{height:40px;min-width:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;color:var(--ink)}
+.ib:active{background:rgba(255,255,255,.12)}
+.ib.on{background:var(--acc);color:#fff}
+.ib svg,.tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ib[disabled]{opacity:.35}
+#brand{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px}
+#brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff7a45,#ffb347 55%,#4fd1c5);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#brand .logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round}
+#brand b{font-size:15px;letter-spacing:.01em;white-space:nowrap}
+#brand small{display:block;color:var(--mute);font-size:11.5px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+#modes{padding:4px;border-radius:14px;display:flex;gap:2px}
+#modes button{height:36px;padding:0 13px;border-radius:10px;color:var(--mute);font-weight:600;font-size:13px;white-space:nowrap}
+#modes button.on{background:#fff;color:#151a21;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* dok alat */
+#dock{position:fixed;left:calc(10px + var(--sal));top:calc(66px + var(--sat));bottom:calc(84px + var(--sab));display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:18px;overflow-y:auto;scrollbar-width:none;z-index:4;width:68px}
+#dock::-webkit-scrollbar{display:none}
+.tool{width:56px;min-height:54px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);font-size:10.5px;flex:none}
+.tool span{color:var(--mute);white-space:nowrap}
+.tool:active{background:rgba(255,255,255,.1)}
+.tool.on{background:linear-gradient(160deg,#ff8a55,#ff6a3a);box-shadow:0 6px 16px rgba(255,106,58,.35)}
+.tool.on span{color:#fff}
+.dsep{height:1px;background:var(--line);margin:3px 8px;flex:none}
+/* bilah nilai (bawah) */
+#vcb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab));display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:18px;z-index:5;max-width:calc(100vw - 24px - var(--sal) - var(--sar))}
+#prompt{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+#valbox{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);cursor:pointer;flex:none}
+#valbox .lab{color:var(--mute);font-size:12px}
+#valbox .val{font:600 15px ui-monospace,Menlo,monospace;color:#ffd2bf;min-width:70px;text-align:right}
+#valbox.typing .val{color:#ffb38f}
+#valbox.typing .val::after{content:"";display:inline-block;width:7px;height:1.05em;background:#ffb38f;vertical-align:-2px;margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#chips{display:flex;gap:6px;flex:none}
+#chips:empty{display:none}
+.chip{height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap}
+.chip.on{background:rgba(79,209,197,.22);border-color:var(--acc2);color:#bff5ee}
+/* papan angka */
+#pad{position:fixed;right:calc(12px + var(--sar));bottom:calc(72px + var(--sab));display:none;grid-template-columns:repeat(4,58px);gap:6px;padding:10px;border-radius:20px;z-index:7}
+#pad.show{display:grid}
+#pad button{height:50px;border-radius:13px;background:rgba(255,255,255,.08);font:600 19px ui-monospace,Menlo,monospace}
+#pad button:active{background:rgba(255,255,255,.2)}
+#pad .ent{background:var(--acc);color:#fff}
+#pad .wide{grid-column:span 2}
+#pad .sm{font-size:14px;font-family:inherit}
+/* navigasi kanan bawah */
+#nav{position:fixed;right:calc(12px + var(--sar));bottom:calc(76px + var(--sab));display:flex;flex-direction:column;gap:8px;align-items:center;z-index:4}
+#orbitpad{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:grab}
+#orbitpad svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.6}
+#nav .ib{width:48px;height:48px;border-radius:50%}
+/* panel */
+.sheet{position:fixed;right:calc(12px + var(--sar));top:calc(66px + var(--sat));width:340px;max-height:calc(100dvh - 160px - var(--sat) - var(--sab));overflow-y:auto;border-radius:20px;padding:14px;z-index:8;display:none;scrollbar-width:thin}
+.sheet.show{display:block;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet.show{animation:none}#valbox.typing .val::after{animation:none}}
+.sheet h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+.sheet h3 button{width:34px;height:34px;border-radius:10px;font-size:18px;color:var(--mute)}
+.sheet h4{margin:14px 0 6px;font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.row label{flex:1;color:var(--mute)}
+.row input[type=number],.row input[type=text],.row select{width:150px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:0 10px;font-size:14px}
+.row select{-webkit-appearance:none;appearance:none}
+.btn{height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:600}
+.btn.pri{background:var(--acc);border-color:transparent;color:#fff}
+.btn.dng{color:#ff9a8a}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.menu button{display:flex;width:100%;align-items:center;gap:12px;height:46px;padding:0 10px;border-radius:12px;text-align:left}
+.menu button:active{background:rgba(255,255,255,.1)}
+.menu svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.menu small{margin-left:auto;color:var(--mute)}
+.hr{height:1px;background:var(--line);margin:6px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{height:36px;padding:0 12px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13px}
+.seg button.on{background:#fff;color:#141820;border-color:#fff}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.timebig{font:700 30px ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.sunfo{color:var(--mute);font-size:12.5px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.4);vertical-align:-4px}
+.toggle{width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.15);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:var(--ok)}.toggle.on::after{left:25px}
+#pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pal button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);padding:4px 0;border-radius:12px}
+#pal button i{width:54px;height:54px;border-radius:12px;border:2px solid transparent;background-size:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+#pal button.on i{border-color:var(--acc)}
+#pal button.on{color:var(--ink)}
+.lay{display:flex;align-items:center;gap:6px;height:44px;border-radius:12px;padding:0 6px}
+.lay.act{background:rgba(255,122,69,.15)}
+.lay .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lay button{width:38px;height:38px;border-radius:10px}
+.lay svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.7}
+.info{color:var(--mute);font-size:12.5px;line-height:1.5}
+/* penanda snap, label dimensi */
+#snap{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #22c55e;background:rgba(255,255,255,.6);pointer-events:none;z-index:3;display:none}
+#snap.mid{border-color:#06b6d4;border-radius:4px;transform:rotate(45deg)}
+#snap.edge{border-color:#e11d48;width:16px;height:16px;margin:-8px 0 0 -8px}
+#snap.face{border-color:#3b82f6;width:12px;height:12px;margin:-6px 0 0 -6px;border-width:2px}
+#snap.axis{border-color:#a855f7}
+#snaptip{position:fixed;padding:3px 8px;border-radius:8px;background:rgba(17,21,27,.88);color:#fff;font-size:12px;pointer-events:none;z-index:3;display:none;white-space:nowrap;transform:translate(14px,-30px)}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.dl{position:absolute;transform:translate(-50%,-50%);padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#16202b;font:600 12px ui-monospace,Menlo,monospace;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dl.live{background:#ff7a45;color:#fff}
+#toast{position:fixed;left:50%;top:calc(70px + var(--sat));transform:translateX(-50%);padding:10px 16px;border-radius:14px;z-index:9;display:none;max-width:min(560px,92vw);text-align:center}
+#toast.show{display:block;animation:pop .15s}
+#axes{position:fixed;left:calc(90px + var(--sal));bottom:calc(16px + var(--sab));width:70px;height:70px;pointer-events:none;z-index:3}
+#help{position:fixed;inset:0;background:rgba(5,8,12,.55);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+#help.show{display:flex}
+#help .card{max-width:560px;max-height:86dvh;overflow:auto;border-radius:22px;padding:20px}
+#help h2{margin:0 0 8px}
+#help ul{padding-left:18px;margin:6px 0 12px;color:#d7dee6}
+#help li{margin:4px 0}
+#fileIn{display:none}
+/* HP potret: dok pindah ke bawah */
+@media (max-width:720px) and (orientation:portrait){
+ #brand small{display:none}#brand b{display:none}
+ #modes button{padding:0 9px;font-size:12px}
+ #top .hide-s{display:none}
+ #dock{top:auto;left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(8px + var(--sab));width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:5px;border-radius:18px}
+ .tool{width:58px;min-height:52px}
+ .dsep{width:1px;height:auto;margin:8px 3px}
+ #vcb{bottom:calc(76px + var(--sab));left:8px;right:8px;transform:none;max-width:none;flex-wrap:wrap;padding:6px 6px 6px 12px}
+ #prompt{flex:1 1 100%;max-width:none;font-size:13px}
+ #chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+ #nav{bottom:calc(178px + var(--sab));right:calc(8px + var(--sar))}
+ #orbitpad{width:56px;height:56px}#nav .ib{width:44px;height:44px}
+ .sheet{left:8px;right:8px;width:auto;top:auto;bottom:calc(8px + var(--sab));max-height:62dvh;border-radius:22px 22px 18px 18px}
+ #pad{left:8px;right:8px;bottom:calc(140px + var(--sab));grid-template-columns:repeat(4,1fr)}
+ #axes{left:calc(10px + var(--sal));bottom:calc(178px + var(--sab))}
+}
+/* HP mendatar */
+@media (max-height:500px){
+ #brand small{display:none}
+ #top{top:calc(6px + var(--sat))}
+ .ib{height:36px;min-width:36px}
+ #modes button{height:32px}
+ #dock{top:calc(54px + var(--sat));bottom:calc(8px + var(--sab));width:auto;display:grid;grid-auto-flow:row;grid-template-columns:52px 52px;align-content:start;gap:3px}
+ .tool{width:52px;min-height:46px;font-size:9.5px}
+ .dsep{grid-column:1/-1}
+ #vcb{bottom:calc(6px + var(--sab));left:calc(130px + var(--sal));right:calc(76px + var(--sar));transform:none;max-width:none}
+ #nav{bottom:calc(8px + var(--sab));flex-direction:column}
+ #orbitpad{width:52px;height:52px}#nav .ib{width:42px;height:42px}
+ .sheet{top:calc(54px + var(--sat));max-height:calc(100dvh - 64px - var(--sat) - var(--sab))}
+ #axes{display:none}
+ #pad{bottom:calc(58px + var(--sab))}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="c" tabindex="0" aria-label="Ruang gambar 3D"></canvas>
+<div id="labels"></div>
+<svg id="axes" viewBox="-35 -35 70 70" aria-hidden="true"></svg>
+<div id="snap"></div><div id="snaptip"></div>
+
+<div id="top">
+  <div class="pill glass" id="brand">
+    <button class="ib" id="bMenu" aria-label="Menu file"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></div>
+    <div><b>Bangun 3D</b><small id="docname">Tanpa judul</small></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="glass" id="modes" role="tablist" aria-label="Mode tampilan">
+    <button data-mode="model" class="on">Model</button>
+    <button data-mode="real">Realistis</button>
+    <button data-mode="xray" class="hide-s">X-Ray</button>
+    <button data-mode="wire" class="hide-s">Garis</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill glass">
+    <button class="ib" id="bUndo" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib hide-s" id="bRedo" aria-label="Ulang"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="ib" id="bSun" aria-label="Waktu dan matahari"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="sunTime" style="font:600 13px ui-monospace,Menlo,monospace">13:00</span></button>
+    <button class="ib on" id="bShadow" aria-label="Bayangan"><svg viewBox="0 0 24 24"><path d="M5 15h8l6 5H11z" fill="currentColor" stroke="none" opacity=".45"/><rect x="5" y="5" width="8" height="10" rx="1"/></svg></button>
+    <button class="ib" id="bLayers" aria-label="Lapisan"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
+    <button class="ib" id="bInfo" aria-label="Info objek"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+  </div>
+</div>
+
+<div id="dock" class="glass" role="toolbar" aria-label="Alat"></div>
+
+<div id="vcb" class="glass">
+  <div id="prompt">Pilih objek</div>
+  <div id="chips"></div>
+  <div id="valbox" role="button" tabindex="0" aria-label="Ketik nilai"><span class="lab" id="vlab">Nilai</span><span class="val" id="vval"></span></div>
+</div>
+
+<div id="pad" class="glass" aria-label="Papan angka">
+  <button>7</button><button>8</button><button>9</button><button data-k="bs" class="sm" aria-label="Hapus angka">⌫</button>
+  <button>4</button><button>5</button><button>6</button><button data-k=";" aria-label="Pemisah">;</button>
+  <button>1</button><button>2</button><button>3</button><button data-k="-">−</button>
+  <button>0</button><button data-k=".">.</button><button data-k="x" class="sm" aria-label="Kali salinan">×</button><button data-k="ent" class="ent sm">OK</button>
+  <button data-k="m" class="sm">m</button><button data-k="cm" class="sm">cm</button><button data-k="close" class="sm wide">Tutup</button>
+</div>
+
+<div id="nav">
+  <button class="ib glass" id="bViews" aria-label="Tampak"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></button>
+  <button class="ib glass" id="bFit" aria-label="Lihat semua"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button class="ib glass" id="bKeys" aria-label="Papan angka"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h.01M11 9h.01M15 9h.01M7 13h.01M11 13h.01M15 13h.01M8 16h8"/></svg></button>
+  <div id="orbitpad" class="glass" role="button" aria-label="Geser untuk memutar pandangan"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18"/><path d="m18 7 2.5 1.5L19 11"/></svg></div>
+</div>
+
+<!-- panel -->
+<div class="sheet glass" id="shMenu"><h3>File <button data-close aria-label="Tutup">✕</button></h3>
+  <div class="menu">
+    <button data-act="new"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Model baru</button>
+    <button data-act="open"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Buka file .b3d</button>
+    <button data-act="save"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Simpan file .b3d</button>
+    <button data-act="rename"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ganti nama model</button>
+    <div class="hr"></div>
+    <button data-act="dxf"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 16V8h4M8 12h3M14 8l4 8M18 8l-4 8"/></svg>Impor denah DXF <small>mm</small></button>
+    <button data-act="glb"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor GLB <small>3D, meter</small></button>
+    <button data-act="obj"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor OBJ <small>mm</small></button>
+    <button data-act="stl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor STL <small>mm</small></button>
+    <button data-act="png"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>Simpan gambar PNG</button>
+    <div class="hr"></div>
+    <button data-act="sample"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>Buka contoh rumah</button>
+    <button data-act="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Cara pakai</button>
+  </div>
+</div>
+
+<div class="sheet glass" id="shSun"><h3>Waktu &amp; matahari <button data-close aria-label="Tutup">✕</button></h3>
+  <div class="row" style="justify-content:space-between"><div class="timebig" id="tBig">13:00</div><button class="btn" id="bPlay">▶ Putar</button></div>
+  <div class="seg" id="tPre">
+    <button data-h="6.5">Subuh</button><button data-h="8">Pagi</button><button data-h="12">Siang</button><button data-h="15.5">Sore</button><button data-h="17.8">Senja</button><button data-h="20">Malam</button>
+  </div>
+  <input type="range" id="tSlide" min="0" max="24" step="0.25" value="13" aria-label="Jam">
+  <div class="sunfo" id="sunInfo"></div>
+  <div class="row"><label>Bayangan</label><button class="toggle on" id="tShadow" aria-label="Bayangan nyala"></button></div>
+  <h4>Tanggal</h4>
+  <div class="row"><label>Bulan</label><select id="tMonth"></select></div>
+  <div class="row"><label>Tanggal</label><input type="number" id="tDay" min="1" max="31" value="21"></div>
+  <h4>Lokasi</h4>
+  <div class="row"><label>Kota</label><select id="tPlace"></select></div>
+  <div class="row"><label>Arah utara (°)</label><input type="number" id="tNorth" min="0" max="359" value="0"></div>
+  <div class="info">Sumbu hijau (Y) menghadap utara bila arah utara 0°. Isi sudut bila denah diputar.</div>
+</div>
+
+<div class="sheet glass" id="shLayers"><h3>Lapisan <button data-close aria-label="Tutup">✕</button></h3>
+  <div id="layList"></div>
+  <div class="btns"><button class="btn" id="bLayAdd">+ Lapisan baru</button><button class="btn" id="bLayMove">Pindahkan pilihan ke sini</button></div>
+  <div class="info" style="margin-top:8px">Tap nama untuk jadikan aktif. Gambar baru masuk ke lapisan aktif.</div>
+</div>
+
+<div class="sheet glass" id="shInfo"><h3>Info objek <button data-close aria-label="Tutup">✕</button></h3><div id="infoBody"></div></div>
+
+<div class="sheet glass" id="shPaint"><h3>Bahan <button data-close aria-label="Tutup">✕</button></h3>
+  <div id="pal"></div>
+  <div class="info" style="margin-top:8px">Pilih bahan, lalu tap sisi objek. Nyalakan "Seluruh objek" untuk mengecat semua sisi.</div>
+</div>
+
+<div class="sheet glass" id="shViews"><h3>Tampak <button data-close aria-label="Tutup">✕</button></h3>
+  <div class="seg" id="viewBtns">
+    <button data-v="iso">Isometri</button><button data-v="top">Atas</button><button data-v="front">Depan</button><button data-v="back">Belakang</button><button data-v="left">Kiri</button><button data-v="right">Kanan</button>
+  </div>
+  <h4>Kamera</h4>
+  <div class="seg" id="projBtns"><button data-p="persp" class="on">Perspektif</button><button data-p="ortho">Paralel</button></div>
+  <h4>Bantuan gambar</h4>
+  <div class="row"><label>Garis grid</label><button class="toggle on" id="tGrid" aria-label="Grid"></button></div>
+  <div class="row"><label>Snap grid (mm)</label><select id="tSnapStep"><option value="0">Mati</option><option value="10">10</option><option value="50">50</option><option value="100">100</option><option value="250">250</option><option value="500">500</option><option value="1000">1000</option></select></div>
+  <div class="row"><label>Garis tepi di realistis</label><button class="toggle" id="tEdgesReal" aria-label="Garis tepi realistis"></button></div>
+</div>
+
+<div id="toast" class="glass"></div>
+
+<div id="help"><div class="card glass">
+  <h2>Cara pakai Bangun 3D</h2>
+  <b>Gerakan jari</b>
+  <ul>
+    <li>Alat Pilih: geser satu jari untuk memutar pandangan, tap untuk memilih.</li>
+    <li>Dua jari: geser untuk menggeser pandangan, cubit untuk zoom, putar dua jari untuk memutar.</li>
+    <li>Tiga jari, atau geser tombol bulat di kanan bawah: memutar pandangan saat memakai alat apa pun.</li>
+    <li>Mouse: klik kanan/tengah untuk memutar, Shift + geser untuk menggeser, roda untuk zoom.</li>
+  </ul>
+  <b>Menggambar</b>
+  <ul>
+    <li>Persegi: tap sudut pertama, lalu tap sudut kedua (atau tekan lalu seret). Ketik <b>4000;3000</b> lalu OK untuk ukuran pas.</li>
+    <li>Dorong/Tarik: tekan sisi lalu seret, atau ketik tingginya, mis. <b>3000</b>. Nyalakan "Salin muka" untuk membuat lantai bertingkat.</li>
+    <li>Garis: tap titik demi titik. Kembali ke titik awal untuk menutup jadi bidang.</li>
+    <li>Pindah dengan "Salin": setelah memindah, ketik <b>x5</b> untuk 5 salinan berjajar.</li>
+    <li>Angka yang diketik setelah menggambar mengubah ukuran gambar terakhir. Satuan mm; bisa juga 3m atau 250cm.</li>
+    <li>Snap: hijau = titik ujung, biru muda = titik tengah, merah = pada tepi, ungu = searah sumbu.</li>
+  </ul>
+  <b>Tampilan</b>
+  <ul>
+    <li>Model: warna polos dengan garis tepi. Realistis: tekstur bahan, langit dan cahaya matahari. X-Ray dan Garis untuk melihat tembus.</li>
+    <li>Tombol jam di atas: atur waktu (pagi, siang, sore, malam), tanggal, kota, dan bayangan.</li>
+    <li>Pasang di layar utama: Safari → Bagikan → Tambahkan ke Layar Utama. Setelah itu bisa dipakai tanpa internet.</li>
+  </ul>
+  <div class="btns"><button class="btn pri" id="bHelpOk">Mengerti</button></div>
+</div></div>
+
+<input type="file" id="fileIn">
+<script type="module" src="app.js"></script>
+</body>
+</html>
