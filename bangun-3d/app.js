@@ -1203,6 +1203,7 @@ requestAnimationFrame(frame);
 try { if (!localStorage.getItem('bangun3d-help')) $('#help').classList.add('show'); } catch (e) { }
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.B3DAndroid) { navigator.serviceWorker.register('sw.js').catch(() => { }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { try { localStorage.setItem('bangun3d-auto', JSON.stringify(doc)); } catch (e) { } } });
+window.b3dMsg = t => toast(String(t)); window.b3dPause = () => { try { localStorage.setItem('bangun3d-auto', JSON.stringify(doc)); } catch (e) { } };
 // tombol Kembali Android
 window.b3dBack = () => { if (document.querySelector('.sheet.show')) { closeSheets(); return true; } if ($('#help').classList.contains('show')) { $('#help').classList.remove('show'); return true; } if (busy()) { cancelTool(); sync(); ui(); return true; } if (tool !== 'pilih') { setTool('pilih'); return true; } return false; };
 // untuk uji otomatis
