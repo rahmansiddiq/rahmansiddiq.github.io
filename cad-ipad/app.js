@@ -587,7 +587,7 @@ const CMDS = {
   SETTINGS() { openPanel('settings'); return null; },
   ORTHO() { toggle('ortho'); return null; },
   OSNAP() { openPanel('snapmenu'); return null; },
-  SAVE() { saveDrawing(false); return null; }, SAVEAS() { saveDrawing(true); return null; },
+  SAVE() { saveDrawing(false); return null; }, DWGOUT() { exportDWG(); return null; }, SIMPANDWG() { exportDWG(); return null; }, SAVEAS() { saveDrawing(true); return null; },
   OPEN() { openPanel('files'); return null; }, NEW() { newDrawing(); return null; },
   GRIP() { return null; },
   LAYOUT() { if (!S.space) { if (doc.layouts.length) switchSpace(doc.layouts[0].name); else newLayout(); } else openPanel('layoutpanel'); return null; },
@@ -967,6 +967,34 @@ $('mExpDXF').onclick = () => {
   if (lo && doc.layouts.length > 1) msg('DXF R12 hanya memuat satu layout: ' + lo + ' ikut tersimpan, layout lain tidak');
   saveFile(baseName() + '.dxf', C.toDXF(doc, { layout: lo }), 'application/dxf');
 };
+let cadwgP = null;
+function loadCADWG() {
+  if (window.CADWG) return Promise.resolve(window.CADWG);
+  if (!cadwgP) cadwgP = new Promise((ok, no) => {
+    window.CADWG_URL = new URL('vendor/cadwg.wasm', document.baseURI).href;
+    const sc = document.createElement('script'); sc.src = 'vendor/cadwg.js';
+    sc.onload = () => window.CADWG ? ok(window.CADWG) : no(new Error('penulis DWG tidak termuat'));
+    sc.onerror = () => { cadwgP = null; no(new Error('penulis DWG tidak termuat')); };
+    document.head.appendChild(sc);
+  });
+  return cadwgP;
+}
+async function exportDWG() {
+  closePanels();
+  const model = [...doc.ents.values()].filter(e => !e.sp);
+  if (!model.length) { msg('Model space masih kosong, belum ada yang disimpan ke DWG'); return; }
+  const hasPaper = [...doc.ents.values()].some(e => e.sp);
+  msg('Menyiapkan DWG…');
+  try {
+    const W = await loadCADWG();
+    const bytes = await W.write(C.toCADWG(doc));
+    await saveFile(baseName() + '.dwg', bytes, 'application/acad');
+    if (hasPaper) toast('DWG berisi model space. Layout simpan lewat DXF atau PDF.');
+  } catch (e) {
+    msg('Gagal menyimpan DWG (' + (e && e.message || e) + '). Pakai Ekspor DXF.');
+  }
+}
+$('mExpDWG').onclick = () => { exportDWG(); };
 $('mExpPNG').onclick = () => { closePanels(); exportPNG(); };
 $('mExpPDF').onclick = () => openPanel('pdfopt');
 $('pdfGo').onclick = () => { if (S.space) { const r = C.toPDF(doc, { layout: S.space, color: $('pdfColor').checked }); closePanels(); msg('PDF layout ' + S.space + ' (skala kertas 1:1)'); saveFile(baseName() + ' ' + S.space + '.pdf', r.bytes, 'application/pdf'); return; } const r = C.toPDF(doc, { paper: $('pdfPaper').value, portrait: $('pdfOri').value === 'P', scale: +$('pdfScale').value || 0, color: $('pdfColor').checked }); closePanels(); msg('PDF skala 1:' + C.fmtNum(r.scaleUsed, 1)); saveFile(baseName() + '.pdf', r.bytes, 'application/pdf'); };

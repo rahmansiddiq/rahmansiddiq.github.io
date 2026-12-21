@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CAD iPad</title>
-<meta name="claude:search" content="Aplikasi CAD 2D seperti AutoCAD untuk iPad yang berjalan di browser. Pengguna menggambar garis, polyline, lingkaran, busur, teks dan dimensi dengan jari atau Apple Pencil, memakai snap, layer, trim, extend, offset, lalu membuka dan menyimpan file DXF dan membuka DWG. Tampilan gelap bergaya program CAD dengan bilah alat di kiri dan kanan serta baris perintah di bawah.">
+<meta name="claude:search" content="Aplikasi CAD 2D seperti AutoCAD untuk iPad yang berjalan di browser. Pengguna menggambar garis, polyline, lingkaran, busur, teks dan dimensi dengan jari atau Apple Pencil, memakai snap, layer, trim, extend, offset, lalu membuka dan menyimpan file DXF dan DWG. Tampilan gelap bergaya program CAD dengan bilah alat di kiri dan kanan serta baris perintah di bawah.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -228,12 +228,13 @@ body.light body.light body.light .dlg input,body.light .dlg textarea,body.light 
   <button class="btn" id="mSaveAs">Simpan sebagai…</button>
   <hr>
   <button class="btn" id="mImport">Buka file DXF / DWG…</button>
+  <button class="btn" id="mExpDWG">Simpan sebagai DWG (AutoCAD 2000, mm)</button>
   <button class="btn" id="mExpDXF">Ekspor DXF (AutoCAD R12, mm)</button>
   <button class="btn" id="mExpPDF">Ekspor PDF…</button>
   <button class="btn" id="mExpPNG">Ekspor gambar PNG</button>
   <hr>
   <button class="btn" id="mDemo">Tambah gambar contoh</button>
-  <p class="muted">Gambar tersimpan otomatis di iPad ini. File DXF bisa dibuka langsung di AutoCAD lalu disimpan sebagai DWG dari sana. Ketuk dengan jari untuk titik cepat, tahan sebentar untuk kursor presisi di atas jari, dua jari untuk geser dan zoom, ketuk dua jari untuk undo. Ketuk baris perintah untuk mengetik dengan keyboard HP atau iPad.</p>
+  <p class="muted">Gambar tersimpan otomatis di iPad ini. Simpan sebagai DWG membuat file AutoCAD 2000 (model space); layout tetap lewat DXF atau PDF. Ketuk dengan jari untuk titik cepat, tahan sebentar untuk kursor presisi di atas jari, dua jari untuk geser dan zoom, ketuk dua jari untuk undo. Ketuk baris perintah untuk mengetik dengan keyboard HP atau iPad.</p>
 </div>
 <div class="panel" id="files"><h2>Gambar tersimpan <button class="close" aria-label="Tutup">×</button></h2><div id="fileList"></div></div>
 <div class="panel" id="layers"><h2>Layer <button class="close" aria-label="Tutup">×</button></h2><div id="layerList"></div>

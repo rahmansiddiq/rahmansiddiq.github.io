@@ -677,6 +677,46 @@ function toDXF(doc, opt) {
   return out.join('\r\n') + '\r\n';
 }
 
+/* ---------- masukan penulis DWG (cadwg.wasm, LibreDWG): teks per baris, kolom TAB ---------- */
+function toCADWG(doc) {
+  const out = [], f = v => (Math.abs(v) < 1e-9 ? 0 : +(+v).toFixed(6)).toString();
+  const esc = s => String(s).replace(/[\t\r]/g, ' ').replace(/\\/g, '\\\\').replace(/\n/g, '\\n');
+  const row = (...a) => out.push(a.join('\t'));
+  const st = doc.settings || {};
+  const layers = doc.layers.slice(); if (!layers.find(l => l.name === '0')) layers.unshift({ name: '0', color: 7, on: true });
+  const seen = new Set();
+  for (const l of layers) { const n = safeName(l.name); if (seen.has(n.toUpperCase())) continue; seen.add(n.toUpperCase()); row('Y', esc(n), l.color || 7, l.on === false ? 0 : 1, l.lock ? 1 : 0); }
+  row('CL', esc(safeName(doc.cur || '0'))); row('H', f(st.textH || 2.5), f(st.scale || 1));
+  const col = c => (c == null ? 256 : c);
+  const put = (e, ly, co) => {
+    ly = esc(safeName(ly || '0')); co = col(co);
+    if (e.t === 'L') row('L', ly, co, f(e.x1), f(e.y1), f(e.x2), f(e.y2));
+    else if (e.t === 'C') row('C', ly, co, f(e.cx), f(e.cy), f(e.r));
+    else if (e.t === 'A') row('A', ly, co, f(e.cx), f(e.cy), f(e.r), f(e.a1), f(e.a2));
+    else if (e.t === 'P') { if (e.pts.length < 2) return; const a = ['P', ly, co, e.closed ? 1 : 0, e.pts.length]; for (const v of e.pts) a.push(f(v.x), f(v.y), f(v.b || 0)); row(...a); }
+    else if (e.t === 'T') {
+      const lines = String(e.s).split('\n'), c = Math.cos(e.rot || 0), s = Math.sin(e.rot || 0);
+      lines.forEach((t, i) => row('T', ly, co, f(e.x + s * i * e.h * 1.66), f(e.y - c * i * e.h * 1.66), f(e.h), f(e.rot || 0), e.ha || 0, e.va || 0, esc(encText(t))));
+    } else if (e.t === 'SOLID') row('S', ly, co, f(e.p[0].x), f(e.p[0].y), f(e.p[1].x), f(e.p[1].y), f(e.p[2].x), f(e.p[2].y));
+  };
+  const ents = [...doc.ents.values()].filter(e => !e.sp);
+  let di = 0;
+  for (const e of ents) {
+    if (e.t === 'V') continue;
+    if (e.t !== 'D') { put(e, e.ly, e.co); continue; }
+    const nm = '*D' + (++di), gm = dimGeom(e);
+    row('B', nm);
+    for (const l of gm.lines) put({ t: 'L', x1: l[0], y1: l[1], x2: l[2], y2: l[3] }, '0', 0);
+    for (const a of gm.arrows) put({ t: 'SOLID', p: arrowPts(a) }, '0', 0);
+    put(gm.text, '0', 0);
+    row('E');
+    const u = dimDir(e);
+    row('D', esc(safeName(e.ly)), col(e.co), e.k === 'A' ? 'A' : 'L', nm, f(e.x1), f(e.y1), f(e.x2), f(e.y2), f(gm.d2.x), f(gm.d2.y), f(gm.text.x), f(gm.text.y),
+      f(e.k === 'A' ? 0 : Math.atan2(u.y, u.x)), esc(e.txt ? encText(e.txt) : ''), f(dimValue(e)));
+  }
+  return out.join('\n') + '\n';
+}
+
 /* ---------- format DXF: baca ---------- */
 function decText(s) {
   return String(s).replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoOkK]/g, '').replace(/%%%/g, '%')
@@ -985,6 +1025,6 @@ class Doc {
   extents(filter) { const b = newBox(); for (const e of this.ents.values()) { if (filter && !filter(e)) continue; const q = bbox(e); if (isFinite(q[0])) { ext(b, q[0], q[1]); ext(b, q[2], q[3]); } } return b; }
 }
 
-const api = { TAU, norm, dist, P, aciColor, prims, primAt, primLen, primParam, primDist, intPP, intLL, bbox, newBox, ext, textCorners, textWidth, dimGeom, dimValue, dimDir, arrowPts, fmtNum, M, xform, flattenPoly, arcToPts, entLength, polyArea, trimEnt, extendEnt, offsetEnt, filletLines, explodeEnt, snapPoints, hitDist, boxInside, boxOverlap, crosses, Grid, toDXF, parseDXF, toPDF, Doc, angInSweep, bulgeArc, PAPERS, paperSize, STD_SCALES, fitScale, titleBlock };
+const api = { TAU, norm, dist, P, aciColor, prims, primAt, primLen, primParam, primDist, intPP, intLL, bbox, newBox, ext, textCorners, textWidth, dimGeom, dimValue, dimDir, arrowPts, fmtNum, M, xform, flattenPoly, arcToPts, entLength, polyArea, trimEnt, extendEnt, offsetEnt, filletLines, explodeEnt, snapPoints, hitDist, boxInside, boxOverlap, crosses, Grid, toDXF, toCADWG, parseDXF, toPDF, Doc, angInSweep, bulgeArc, PAPERS, paperSize, STD_SCALES, fitScale, titleBlock };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CAD = api;
 })(typeof self !== 'undefined' ? self : this);
