@@ -1,15 +1,16 @@
 {
-  "name": "Bangun 3D",
-  "short_name": "Bangun 3D",
+  "name": "R3D Mobile",
+  "short_name": "R3D Mobile",
   "description": "Pemodelan 3D untuk iPad dan HP: dorong/tarik, mode model dan realistis, matahari dan bayangan",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#11151b",
+  "background_color": "#ffffff",
   "theme_color": "#11151b",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

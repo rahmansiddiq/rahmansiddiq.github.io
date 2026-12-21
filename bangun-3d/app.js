@@ -1,4 +1,4 @@
-// Bangun 3D - aplikasi pemodelan 3D untuk iPad dan HP (satuan mm, sumbu Z ke atas)
+// R3D Mobile (dulu Bangun 3D) - aplikasi pemodelan 3D untuk iPad dan HP (satuan mm, sumbu Z ke atas)
 import * as THREE from 'three';
 import { Sky } from './vendor/Sky.js';
 import { LineSegments2 } from './vendor/lines/LineSegments2.js';
@@ -33,12 +33,14 @@ const IDB = {
   async put(k, v) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
   async get(k) { const db = await this.open(); return new Promise((ok, no) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 };
+let touched = false; // halaman awal kosong tidak menimpa model terakhir sebelum ada perubahan
 function saveNow() {
+  if (!touched) return;
   const j = JSON.stringify(doc);
   if (typeof indexedDB !== 'undefined') IDB.put('auto', j).catch(() => { });
   try { localStorage.setItem('bangun3d-auto', j.length < 3e6 ? j : '{}'); } catch (e) { }
 }
-function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { saveNow(); try { localStorage.setItem('bangun3d-pref', JSON.stringify({ mode: st.mode, shadows: st.shadows, grid: st.grid, snapStep: st.snapStep, edgesReal: st.edgesReal })); } catch (e) { } }, 400); }
+function autosave() { touched = true; clearTimeout(saveT); saveT = setTimeout(() => { saveNow(); try { localStorage.setItem('bangun3d-pref', JSON.stringify({ mode: st.mode, shadows: st.shadows, grid: st.grid, snapStep: st.snapStep, edgesReal: st.edgesReal })); } catch (e) { } }, 400); }
 // model 3D hasil impor disimpan terpisah dari dokumen (tidak ikut riwayat batal)
 const assets = new Map();        // id -> ArrayBuffer GLB (Z ke atas, mm)
 const assetObj = new Map();      // id -> Promise<Object3D>
@@ -1187,7 +1189,7 @@ function saveFile() {
   deliver(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(doc.name) + '.b3d');
 }
 function afterDocLoad(resetView = true) {
-  doc = G.validateDoc(doc); st.sel.clear(); cancelTool(); $('#docname').textContent = doc.name; document.title = doc.name + ' · Bangun 3D';
+  doc = G.validateDoc(doc); st.sel.clear(); cancelTool(); $('#docname').textContent = doc.name; document.title = doc.name + ' · R3D Mobile';
   fillSun(); updateSun(); sync(); fillLayers();
   if (resetView) { if (doc.view && doc.view.pos) { camS.pos.set(...doc.view.pos); camS.tgt.set(...doc.view.tgt); applyCam(); } else setView('iso'); }
   ui();
@@ -1363,6 +1365,7 @@ document.querySelectorAll('#shMenu [data-act]').forEach(b => b.onclick = () => {
   if (a === 'rename') { const n = prompt('Nama model', doc.name); if (n) { doc.name = n.replace(/_/g, ' ').trim(); $('#docname').textContent = doc.name; autosave(); } }
   if (a === 'glb' || a === 'obj' || a === 'stl') exportAs(a).catch(e => toast('Ekspor gagal: ' + e.message));
   if (a === 'png') exportPNG();
+  if (a === 'last') openLast();
   if (a === 'sample') { const before = snapshot(); doc = sampleDoc(); undoS.push(before); afterDocLoad(); autosave(); }
   if (a === 'help') $('#help').classList.add('show');
 });
@@ -1370,6 +1373,20 @@ $('#bSkp3d').onclick = () => { closeSheets(); pickFile(EXT3D.map(x => '.' + x).j
 $('#bHelpOk').onclick = () => { $('#help').classList.remove('show'); try { localStorage.setItem('bangun3d-help', '1'); } catch (e) { } };
 
 // ================= contoh rumah =================
+async function keepLast(j) {
+  if (typeof indexedDB !== 'undefined') await IDB.put('prev', j).catch(() => { });
+  try { localStorage.setItem('bangun3d-prev', j.length < 3e6 ? j : '{}'); } catch (e) { }
+}
+async function readLast() {
+  let a = null; try { if (typeof indexedDB !== 'undefined') a = await Promise.race([IDB.get('prev'), new Promise(r => setTimeout(() => r(null), 1500))]); } catch (e) { }
+  if (!a) try { a = localStorage.getItem('bangun3d-prev'); } catch (e) { }
+  try { const d = a && a !== '{}' ? JSON.parse(a) : null; return d && Array.isArray(d.ents) && d.ents.length ? d : null; } catch (e) { return null; }
+}
+async function showLast() { const d = await readLast(); $('#mLast').style.display = d ? '' : 'none'; $('#mLastName').textContent = d ? (d.name || 'Tanpa judul') : ''; }
+async function openLast() {
+  const d = await readLast(); if (!d) { toast('Belum ada model terakhir'); return; }
+  G.validateDoc(d); const before = snapshot(); doc = d; await ensureAssets(); undoS.push(before); afterDocLoad(); autosave(); toast('Dibuka: ' + doc.name);
+}
 function sampleDoc() {
   const d = G.newDoc(); d.name = 'Contoh rumah'; d.layers = [{ name: 'Lapisan 0', on: true }, { name: 'Tapak', on: true }];
   const add = (e, layer = 'Lapisan 0', name = '') => { e.layer = layer; e.name = name; d.ents.push(e); return e; };
@@ -1400,11 +1417,14 @@ function sampleDoc() {
 buildDock(); buildPalette();
 try {
   const p = JSON.parse(localStorage.getItem('bangun3d-pref') || '{}'); Object.assign(st, { mode: p.mode || 'model', shadows: p.shadows !== false, grid: p.grid !== false, snapStep: p.snapStep || 0, edgesReal: !!p.edgesReal });
+  // aplikasi selalu dibuka dengan halaman kosong; model sesi sebelumnya disimpan sebagai "model terakhir"
   let a = null; try { if (typeof indexedDB !== 'undefined') a = await Promise.race([IDB.get('auto'), new Promise(r => setTimeout(() => r(null), 1500))]); } catch (e) { }
   if (!a) a = localStorage.getItem('bangun3d-auto');
-  doc = a && a !== '{}' ? JSON.parse(a) : sampleDoc(); G.validateDoc(doc);
-  await ensureAssets();
-} catch (e) { doc = sampleDoc(); }
+  let d = null; try { d = a && a !== '{}' ? JSON.parse(a) : null; } catch (e) { }
+  if (d && Array.isArray(d.ents) && d.ents.length) await keepLast(a);
+  await showLast();
+} catch (e) { }
+doc = G.newDoc();
 $('#bShadow').classList.toggle('on', st.shadows); $('#tShadow').classList.toggle('on', st.shadows); $('#tGrid').classList.toggle('on', st.grid); $('#tEdgesReal').classList.toggle('on', st.edgesReal); $('#tSnapStep').value = String(st.snapStep);
 resize(); applyMode(); afterDocLoad(true); setTool('pilih'); updUndo();
 requestAnimationFrame(frame);
@@ -1415,4 +1435,4 @@ window.b3dMsg = t => toast(String(t)); window.b3dPause = () => saveNow();
 // tombol Kembali Android
 window.b3dBack = () => { if (document.querySelector('.sheet.show')) { closeSheets(); return true; } if ($('#help').classList.contains('show')) { $('#help').classList.remove('show'); return true; } if (busy()) { cancelTool(); sync(); ui(); return true; } if (tool !== 'pilih') { setTool('pilih'); return true; } return false; };
 // untuk uji otomatis
-window.__b3d = { NOGL, G, openAny, assets, saveNow, IDB, get fileIn() { return $('#fileIn'); }, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };
+window.__b3d = { openLast, readLast, get touched() { return touched; }, NOGL, G, openAny, assets, saveNow, IDB, get fileIn() { return $('#fileIn'); }, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };

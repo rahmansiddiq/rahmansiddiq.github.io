@@ -215,7 +215,7 @@ export function meshCorners(e) {
   return out;
 }
 export function validateDoc(d) {
-  if (!d || d.app !== 'Bangun3D' || !Array.isArray(d.ents)) throw new Error('Bukan file Bangun 3D');
+  if (!d || d.app !== 'Bangun3D' || !Array.isArray(d.ents)) throw new Error('Bukan file R3D Mobile (.b3d)');
   const base = newDoc();
   d.layers = Array.isArray(d.layers) && d.layers.length ? d.layers : base.layers;
   d.sun = Object.assign(base.sun, d.sun || {});

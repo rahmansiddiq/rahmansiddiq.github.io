@@ -1,6 +1,6 @@
-/* Service worker Bangun 3D: simpan semua file supaya bisa dipakai tanpa internet */
-const CACHE = 'bangun3d-v3';
-const FILES = ['./', 'index.html', 'app.js', 'app.js?v=10', 'geom.js', 'materials.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+/* Service worker R3D Mobile: simpan semua file supaya bisa dipakai tanpa internet */
+const CACHE = 'bangun3d-v4';
+const FILES = ['./', 'index.html', 'app.js', 'app.js?v=11', 'geom.js', 'materials.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'logo-r3d-96.png',
   'vendor/three.module.min.js', 'vendor/Sky.js', 'vendor/lines/LineSegments2.js', 'vendor/lines/LineSegmentsGeometry.js', 'vendor/lines/LineMaterial.js',
   'vendor/GLTFExporter.js', 'vendor/OBJExporter.js', 'vendor/STLExporter.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
