@@ -60,18 +60,20 @@ const sky = new Sky(); sky.material.uniforms.up.value.set(0, 0, 1);
 Object.assign(sky.material.uniforms, {}); sky.material.uniforms.turbidity.value = 8; sky.material.uniforms.rayleigh.value = 1.6; sky.material.uniforms.mieCoefficient.value = 0.005; sky.material.uniforms.mieDirectionalG.value = 0.8;
 sky.visible = false; scene.add(sky);
 let stars; { const g = new THREE.BufferGeometry(), p = []; const r = G.round; for (let i = 0; i < 1400; i++) { const z = Math.random() * 0.95 + 0.05, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - z * z); p.push(Math.cos(a) * s, Math.sin(a) * s, z); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false })); stars.visible = false; stars.frustumCulled = false; scene.add(stars); }
+const fogCol = new THREE.Color(0xc8d8e6), fog = new THREE.Fog(fogCol, 50000, 600000); fog.color = fogCol;
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envDirty = true;
 const skyScene = new THREE.Scene(); const sky2 = new Sky(); sky2.material.uniforms.up.value.set(0, 0, 1); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) sky2.material.uniforms[k].value = sky.material.uniforms[k].value; sky2.scale.setScalar(1000); skyScene.add(sky2);
 
 // tanah
 const groundGeo = new THREE.PlaneGeometry(4e6, 4e6); { const uv = groundGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4000, uv.getY(i) * 4000); }
-const groundShadowMat = new THREE.ShadowMaterial({ opacity: 0.22 });
-const groundRealMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, map: null });
-const ground = new THREE.Mesh(groundGeo, groundShadowMat); ground.position.z = -1; ground.receiveShadow = true; scene.add(ground);
+const groundShadowMat = new THREE.ShadowMaterial({ opacity: 0.22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const groundRealMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, map: null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const ground = new THREE.Mesh(groundGeo, groundShadowMat); ground.position.z = -3; ground.renderOrder = -1; ground.receiveShadow = true; scene.add(ground);
 // grid
 const grid = new THREE.Group(); helpers.add(grid);
-{ const g1 = new THREE.GridHelper(100000, 100, 0x8996a3, 0xb4bec8); g1.rotation.x = Math.PI / 2; g1.material.transparent = true; g1.material.opacity = 0.35; g1.material.depthWrite = false; grid.add(g1);
-  const g2 = new THREE.GridHelper(100000, 20, 0x6f7c89, 0x6f7c89); g2.rotation.x = Math.PI / 2; g2.material.transparent = true; g2.material.opacity = 0.35; g2.material.depthWrite = false; grid.add(g2); }
+{ // grid digambar paling dulu tanpa menulis kedalaman, jadi objek selalu menutupinya
+  const g1 = new THREE.GridHelper(100000, 100, 0xc3ccd5, 0xd5dce3); g1.rotation.x = Math.PI / 2; g1.material.depthWrite = false; g1.renderOrder = -5; g1.position.z = -2; grid.add(g1);
+  const g2 = new THREE.GridHelper(100000, 20, 0xa9b4bf, 0xa9b4bf); g2.rotation.x = Math.PI / 2; g2.material.depthWrite = false; g2.renderOrder = -4; g2.position.z = -2; grid.add(g2); }
 const axisLines = []; { const mk = (a, b, col, dash) => { const g = new THREE.BufferGeometry().setFromPoints([T3(a), T3(b)]); const m = dash ? new THREE.LineDashedMaterial({ color: col, dashSize: 300, gapSize: 300, transparent: true, opacity: 0.7 }) : new THREE.LineBasicMaterial({ color: col }); const l = new THREE.Line(g, m); if (dash) l.computeLineDistances(); helpers.add(l); axisLines.push(l); };
   mk([0, 0, 0], [1e5, 0, 0], 0xe5484d); mk([0, 0, 0], [0, 1e5, 0], 0x30a46c); mk([0, 0, 0], [0, 0, 1e5], 0x3e63dd);
   mk([0, 0, 0], [-1e5, 0, 0], 0xe5484d, 1); mk([0, 0, 0], [0, -1e5, 0], 0x30a46c, 1); }
@@ -154,7 +156,7 @@ function buildEnt(e, sel) {
     const showE = st.mode !== 'real' || st.edgesReal || sel;
     const em = sel ? LM.sel : st.mode === 'real' ? LM.edgeReal : st.mode === 'xray' ? LM.edgeX : LM.edge;
     if (showE) {
-      if (cs.length) { const eg = new THREE.EdgesGeometry(mesh.geometry, 20), p = eg.attributes.position.array, segs = []; for (let i = 0; i < p.length; i += 6) segs.push([[p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]]]); eg.dispose(); grp.add(segLines(segs, em)); }
+      if (cs.length) grp.add(segLines([...G.solidEdges(e), ...cs.flatMap(c => G.solidEdges(c))], em));
       else grp.add(segLines(G.solidEdges(e), em));
     }
   } else if (e.t === 'line') grp.add(segLines([[e.a, e.b]], sel ? LM.lineSel : LM.line));
@@ -198,15 +200,16 @@ function updateSun() {
   const sc = new THREE.Color().setRGB(1, 0.62 + 0.38 * warm, 0.38 + 0.6 * warm);
   sun.userData.dir = dir; sun.color.copy(sc);
   const real = st.mode === 'real';
-  sun.intensity = (real ? 3.2 : 0.72) * day * (0.45 + 0.55 * warm);
+  sun.intensity = (real ? 3.2 : 0.5) * day * (0.45 + 0.55 * warm);
   sun.visible = sunInfo.el > -1;
   const md = G.sunDir(42, (sunInfo.az + 180) % 360, s.north); moon.userData.dir = md;
-  moon.intensity = (1 - day) * (real ? 0.35 : 0.25); moon.visible = day < 1; moon.castShadow = false;
-  if (real) { hemi.color.setRGB(0.75 + 0.25 * day, 0.82 + 0.18 * day, 1); hemi.groundColor.setRGB(0.35 * (0.3 + 0.7 * day), 0.33 * (0.3 + 0.7 * day), 0.3 * (0.3 + 0.7 * day)); hemi.intensity = 0.15 + 0.75 * day; }
-  else { hemi.color.set(0xffffff); hemi.groundColor.set(0x9aa0a6); hemi.intensity = 0.2 + 0.36 * day; }
+  moon.intensity = (1 - day) * (real ? 0.7 : 0.3); moon.visible = day < 1; moon.castShadow = false;
+  if (real) { hemi.color.setRGB(0.75 + 0.25 * day, 0.82 + 0.18 * day, 1); hemi.groundColor.setRGB(0.35 * (0.3 + 0.7 * day), 0.33 * (0.3 + 0.7 * day), 0.3 * (0.3 + 0.7 * day)); hemi.intensity = 0.35 + 0.55 * day; }
+  else { hemi.color.set(0xffffff); hemi.groundColor.set(0xc8ccd0); hemi.intensity = 0.25 + 0.47 * day; }
   const sp = new THREE.Vector3(...dir);
   sky.material.uniforms.sunPosition.value.copy(sp); sky2.material.uniforms.sunPosition.value.copy(sp);
-  renderer.toneMappingExposure = real ? (0.42 + 0.33 * day) : 1;
+  renderer.toneMappingExposure = real ? (0.6 + 0.15 * day) : 1;
+  fogCol.setRGB(0.05 + 0.73 * day, 0.08 + 0.76 * day, 0.14 + 0.76 * day).lerp(new THREE.Color(0xe2a57a), day * (1 - warm) * 0.8);
   stars.visible = real && sunInfo.el < -3; stars.material.opacity = Math.min(0.9, (-3 - sunInfo.el) / 6);
   const bg = $('#bg'); bg.classList.toggle('night', sunInfo.el < -4); bg.classList.toggle('dusk', sunInfo.el >= -4 && sunInfo.el < 8);
   envDirty = true; fitShadow();
@@ -219,7 +222,9 @@ function updateSun() {
 }
 function fitShadow() {
   const bb = G.bbox(doc.ents.filter(e => layerOn(e.layer))) || { mn: [-5000, -5000, 0], mx: [5000, 5000, 3000] };
-  const c = V.mul(V.add(bb.mn, bb.mx), 0.5), r = Math.max(4000, V.dist(bb.mn, bb.mx) * 0.6 + 1500);
+  const c = V.mul(V.add(bb.mn, bb.mx), 0.5), r0 = Math.max(4000, V.dist(bb.mn, bb.mx) * 0.6 + 1500);
+  // matahari rendah: bayangan memanjang, jadi cakupan peta bayangan diperlebar
+  const r = r0 + Math.min(r0 * 3, (bb.mx[2] - Math.min(0, bb.mn[2])) / Math.max(0.12, Math.tan(Math.max(0, sunInfo.el) * Math.PI / 180)));
   for (const L of [sun, moon]) {
     const d = L.userData.dir || [0.3, -0.4, 0.8];
     L.position.set(c[0] + d[0] * r * 3, c[1] + d[1] * r * 3, c[2] + d[2] * r * 3); L.target.position.set(...c); L.target.updateMatrixWorld();
@@ -235,7 +240,8 @@ function applyMode() {
   sky.visible = real; ground.material = real ? groundRealMat : groundShadowMat;
   if (real && !groundRealMat.map) { groundRealMat.map = texFor(matById('rumput')); groundRealMat.needsUpdate = true; }
   scene.environment = null;
-  grid.visible = st.grid && !real; axisLines.forEach(l => l.visible = !real || st.grid);
+  grid.visible = st.grid && !real; axisLines.forEach(l => l.visible = !real);
+  scene.fog = real ? fog : null;
   $('#bg').style.opacity = real ? 0 : 1;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === st.mode));
   updateSun(); rebuildAll();
@@ -253,8 +259,8 @@ function viewDir() { return camS.tgt.clone().sub(camS.pos).normalize(); }
 function camDist() { return camS.pos.distanceTo(camS.tgt); }
 function applyCam() {
   const d = camDist();
-  for (const c of [persp, ortho]) { c.position.copy(camS.pos); c.lookAt(camS.tgt); }
-  persp.near = Math.max(5, d / 800); persp.far = Math.max(2e6, d * 400); persp.updateProjectionMatrix();
+  for (const c of [persp, ortho]) { c.position.copy(camS.pos); c.lookAt(camS.tgt); c.updateMatrixWorld(true); }
+  persp.near = Math.max(5, d / 400); fog.near = d * 2.5; fog.far = d * 30; persp.far = Math.max(2e6, d * 400); persp.updateProjectionMatrix();
   const hh = d * Math.tan(persp.fov * Math.PI / 360), ww = hh * persp.aspect;
   ortho.left = -ww; ortho.right = ww; ortho.top = hh; ortho.bottom = -hh; ortho.near = -persp.far; ortho.far = persp.far; ortho.updateProjectionMatrix();
   cam = st.persp ? persp : ortho;
@@ -296,8 +302,8 @@ function zoomAt(f, px, py) {
 function setView(v) {
   const bb = G.bbox(doc.ents.filter(e => layerOn(e.layer))) || { mn: [-4000, -4000, 0], mx: [4000, 4000, 3000] };
   const c = V.mul(V.add(bb.mn, bb.mx), 0.5), r = Math.max(2500, V.dist(bb.mn, bb.mx) * 0.5);
-  const dirs = { iso: [0.62, -0.7, 0.48], top: [0, -0.001, 1], front: [0, -1, 0.0001], back: [0, 1, 0.0001], left: [-1, 0, 0.0001], right: [1, 0, 0.0001] };
-  const d = V.norm(dirs[v] || dirs.iso), dist = r / Math.tan(persp.fov * Math.PI / 360) / Math.min(1, persp.aspect) * 1.25;
+  const dirs = { iso: [0.66, -0.74, 0.36], top: [0, -0.001, 1], front: [0, -1, 0.0001], back: [0, 1, 0.0001], left: [-1, 0, 0.0001], right: [1, 0, 0.0001] };
+  const d = V.norm(dirs[v] || dirs.iso), dist = r / Math.tan(persp.fov * Math.PI / 360) / Math.min(1, persp.aspect) * 0.95;
   camS.tgt.set(...c); camS.pos.set(c[0] + d[0] * dist, c[1] + d[1] * dist, c[2] + d[2] * dist);
   if (v !== 'iso' && v !== undefined && st.persp && v !== 'fit') { /* tampak lurus terlihat baik dengan paralel */ }
   applyCam();
@@ -306,7 +312,7 @@ function fitAll() {
   const vd = viewDir().negate(); const bb = G.bbox(doc.ents.filter(e => layerOn(e.layer)));
   if (!bb) { setView('iso'); return; }
   const c = V.mul(V.add(bb.mn, bb.mx), 0.5), r = Math.max(1500, V.dist(bb.mn, bb.mx) * 0.5);
-  const dist = r / Math.tan(persp.fov * Math.PI / 360) / Math.min(1, persp.aspect) * 1.2;
+  const dist = r / Math.tan(persp.fov * Math.PI / 360) / Math.min(1, persp.aspect) * 0.95;
   camS.tgt.set(...c); camS.pos.set(c[0] + vd.x * dist, c[1] + vd.y * dist, c[2] + vd.z * dist); applyCam();
 }
 
@@ -1164,20 +1170,23 @@ function sampleDoc() {
   const box = (x, y, z, w, l, h, mat, layer, name) => add(G.makeSolid({ o: [x, y, z], u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1] }, [[0, 0], [w, 0], [w, l], [0, l]], h, { mat }), layer, name);
   box(-6000, -7000, -120, 22000, 18000, 120, 'rumput', 'Tapak', 'Halaman');
   box(-600, -600, 0, 9200, 7400, 300, 'beton', 'Lapisan 0', 'Lantai');
-  box(1500, -4800, 0.5, 3000, 4200, 60, 'paving', 'Tapak', 'Carport');
+  box(1500, -4800, -40, 3000, 4200, 60, 'paving', 'Tapak', 'Carport');
   // dinding
-  box(0, 0, 300, 8000, 150, 3000, 'krem', 'Lapisan 0', 'Dinding depan');
+  const front = box(0, 0, 300, 8000, 150, 3000, 'krem', 'Lapisan 0', 'Dinding depan');
+  // lubang jendela & pintu pada dinding depan (sama seperti menggambar persegi di dinding lalu didorong ke dalam)
+  const hole = (x, z, w, h, name) => { const c = G.makeSolid({ o: [x, 150, z], u: [1, 0, 0], v: [0, 0, 1], n: [0, -1, 0] }, [[0, 0], [w, 0], [w, h], [0, h]], 150, { mat: 'krem' }); c.cut = c.host = front.id; add(c, 'Lapisan 0', name); };
+  hole(1000, 1100, 1800, 1300, 'Lubang jendela'); hole(5200, 1100, 1800, 1300, 'Lubang jendela'); hole(3500, 300, 1000, 2200, 'Lubang pintu');
   box(0, 6050, 300, 8000, 150, 3000, 'krem', 'Lapisan 0', 'Dinding belakang');
   box(0, 150, 300, 150, 5900, 3000, 'bata', 'Lapisan 0', 'Dinding kiri');
   box(7850, 150, 300, 150, 5900, 3000, 'krem', 'Lapisan 0', 'Dinding kanan');
   // kusen & kaca di depan
-  box(1000, -20, 1100, 1800, 40, 1300, 'kaca', 'Lapisan 0', 'Jendela'); box(5200, -20, 1100, 1800, 40, 1300, 'kaca', 'Lapisan 0', 'Jendela');
-  box(3500, -30, 300, 1000, 60, 2200, 'kayu', 'Lapisan 0', 'Pintu');
+  box(1000, 60, 1100, 1800, 30, 1300, 'kaca', 'Lapisan 0', 'Kaca jendela'); box(5200, 60, 1100, 1800, 30, 1300, 'kaca', 'Lapisan 0', 'Kaca jendela');
+  box(3500, 50, 300, 1000, 50, 2200, 'kayu', 'Lapisan 0', 'Daun pintu');
   // atap pelana
   const gable = add(G.makeSolid({ o: [-500, 6700, 3300], u: [1, 0, 0], v: [0, 0, 1], n: [0, -1, 0] }, [[0, 0], [9000, 0], [4500, 2200]], 7600, { mat: 'genteng' }), 'Lapisan 0', 'Atap');
   gable.fm.s0 = 'kayu';
   // kolam
-  box(9800, -2000, -119, 4000, 2500, 120, 'air', 'Tapak', 'Kolam');
+  box(9800, -2000, -119, 4000, 2500, 139, 'air', 'Tapak', 'Kolam');
   return d;
 }
 
