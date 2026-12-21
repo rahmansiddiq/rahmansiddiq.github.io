@@ -237,13 +237,13 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <div class="sheet glass" id="shMenu"><h3>File <button data-close aria-label="Tutup">✕</button></h3>
   <div class="menu">
     <button data-act="new"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Model baru</button>
-    <button data-act="open"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Buka file <small>.b3d, DWG, 3D</small></button>
+    <button data-act="open"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Buka file <small>.b3d, SKP, DWG, 3D</small></button>
     <button data-act="save"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Simpan file .b3d</button>
     <button data-act="rename"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ganti nama model</button>
     <div class="hr"></div>
     <button data-act="dxf"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 16V8h4M8 12h3M14 8l4 8M18 8l-4 8"/></svg>Impor denah DWG / DXF <small>mm</small></button>
-    <button data-act="imp3d"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12v9M12 12l8-4.5M12 12 4 7.5"/></svg>Impor model 3D <small>GLB, OBJ, FBX…</small></button>
-    <button data-act="skp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>File SketchUp (.skp)</button>
+    <button data-act="imp3d"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12v9M12 12l8-4.5M12 12 4 7.5"/></svg>Impor model 3D <small>SKP, GLB, OBJ, FBX…</small></button>
+    <button data-act="skp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Buka file SketchUp (.skp)</button>
     <button data-act="glb"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor GLB <small>3D, meter</small></button>
     <button data-act="obj"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor OBJ <small>mm</small></button>
     <button data-act="stl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor STL <small>mm</small></button>
@@ -306,16 +306,16 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 </div>
 
 <div class="sheet glass" id="shSkp"><h3>File SketchUp (.skp) <button data-close aria-label="Tutup">✕</button></h3>
-  <div class="info" style="color:#d7dee6">Format .skp tertutup milik Trimble dan tidak ada pembaca yang bisa jalan di iPad atau HP tanpa program SketchUp, jadi Bangun 3D belum bisa membukanya langsung.</div>
-  <h4>Cara memindahkan model SketchUp</h4>
+  <div class="info" id="skpErr" style="color:#ffb199;display:none"></div>
+  <div class="info" style="color:#d7dee6">File .skp dibuka langsung lewat Impor model 3D atau Buka file. Bentuk, warna, bahan dan tekstur ikut masuk. Pembacanya buatan komunitas (openskp), bukan dari Trimble, jadi sebagian file, terutama dari SketchUp lama, bisa gagal.</div>
+  <h4>Kalau file gagal dibuka</h4>
   <ul class="info" style="padding-left:18px;margin:4px 0">
-    <li>SketchUp di komputer: File → Export → 3D Model, pilih COLLADA (.dae), FBX, OBJ atau STL.</li>
-    <li>SketchUp Make 2017: File → Export → 3D Model, pilih COLLADA (.dae) atau Google Earth (.kmz).</li>
+    <li>Buka di SketchUp, lalu Save As ke versi yang lebih baru, dan coba lagi.</li>
+    <li>Atau di SketchUp: File → Export → 3D Model, pilih COLLADA (.dae), FBX atau OBJ.</li>
     <li>SketchUp versi web (gratis): menu file → Download → STL.</li>
     <li>Denah 2D dari SketchUp: ekspor ke DWG atau DXF, lalu pakai Impor denah DWG / DXF.</li>
   </ul>
-  <div class="info">Lalu buka file hasil ekspor lewat Impor model 3D.</div>
-  <div class="btns"><button class="btn pri" id="bSkp3d">Impor model 3D</button></div>
+  <div class="btns"><button class="btn pri" id="bSkp3d">Pilih file lain</button></div>
 </div>
 
 <div id="toast" class="glass"></div>
@@ -355,6 +355,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 window.addEventListener('error',function(e){show('Galat: '+(e.message||e)+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
 window.addEventListener('unhandledrejection',function(e){show('Galat: '+((e.reason&&e.reason.message)||e.reason));});window.__showErr=show;})();
 </script>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

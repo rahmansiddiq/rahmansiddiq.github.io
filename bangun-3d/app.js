@@ -1192,11 +1192,10 @@ function afterDocLoad(resetView = true) {
   if (resetView) { if (doc.view && doc.view.pos) { camS.pos.set(...doc.view.pos); camS.tgt.set(...doc.view.tgt); applyCam(); } else setView('iso'); }
   ui();
 }
-const EXT3D = ['glb', 'gltf', 'obj', 'stl', 'fbx', 'dae', 'kmz', '3ds', 'ply', '3mf', 'usdz'];
+const EXT3D = ['skp', 'glb', 'gltf', 'obj', 'stl', 'fbx', 'dae', 'kmz', '3ds', 'ply', '3mf', 'usdz'];
 const extOf = n => (n.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
 async function openAny(f) {
   const ext = extOf(f.name);
-  if (ext === 'skp') { showSkp(); return; }
   if (ext === 'dwg') { await importDWG(await f.arrayBuffer(), f.name); return; }
   if (ext === 'dxf') { importDXF(decodeText(await f.arrayBuffer()), f.name); return; }
   if (EXT3D.includes(ext)) { await import3D(f); return; }
@@ -1205,7 +1204,7 @@ async function openAny(f) {
     if (d.assets) { for (const [id, str] of Object.entries(d.assets)) { const buf = unb64(str); assets.set(id, buf); assetObj.delete(id); if (typeof indexedDB !== 'undefined') IDB.put('asset:' + id, buf).catch(() => { }); } delete d.assets; }
     doc = d; doc.name = doc.name || f.name.replace(/\.[^.]+$/, ''); undoS.push(before); afterDocLoad(); autosave(); toast('Dibuka: ' + doc.name); return;
   }
-  toast('Jenis file .' + ext + ' belum bisa dibuka. Yang bisa: .b3d, DWG, DXF, GLB, OBJ, STL, FBX, DAE, KMZ, 3DS, PLY, 3MF, USDZ');
+  toast('Jenis file .' + ext + ' belum bisa dibuka. Yang bisa: .b3d, SKP, DWG, DXF, GLB, OBJ, STL, FBX, DAE, KMZ, 3DS, PLY, 3MF, USDZ');
 }
 function decodeText(buf) { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); } }
 $('#fileIn').onchange = async e => {
@@ -1256,6 +1255,7 @@ async function importDXF(text, name) {
 }
 // ----- impor model 3D -----
 const LOADERS = {
+  skp: async b => { const glb = await skpToGLB(b); return (await new (await import('./vendor/jsm/loaders/GLTFLoader.js')).GLTFLoader().parseAsync(glb, '')).scene; },
   glb: async b => (await new (await import('./vendor/jsm/loaders/GLTFLoader.js')).GLTFLoader().parseAsync(b, '')).scene,
   gltf: async b => (await new (await import('./vendor/jsm/loaders/GLTFLoader.js')).GLTFLoader().parseAsync(decodeText(b), '')).scene,
   obj: async b => new (await import('./vendor/jsm/loaders/OBJLoader.js')).OBJLoader().parse(decodeText(b)),
@@ -1269,12 +1269,12 @@ const LOADERS = {
   usdz: async b => new (await import('./vendor/jsm/loaders/USDZLoader.js')).USDZLoader().parse(b)
 };
 // satuan & sumbu atas yang biasa dipakai tiap format
-const FMT_DEF = { glb: ['m', 'y'], gltf: ['m', 'y'], fbx: ['cm', 'y'], dae: ['m', 'y'], kmz: ['m', 'y'], usdz: ['m', 'y'], obj: ['?', 'y'], stl: ['mm', 'z'], '3mf': ['mm', 'z'], '3ds': ['?', 'z'], ply: ['?', 'z'] };
+const FMT_DEF = { skp: ['m', 'y'], glb: ['m', 'y'], gltf: ['m', 'y'], fbx: ['cm', 'y'], dae: ['m', 'y'], kmz: ['m', 'y'], usdz: ['m', 'y'], obj: ['?', 'y'], stl: ['mm', 'z'], '3mf': ['mm', 'z'], '3ds': ['?', 'z'], ply: ['?', 'z'] };
 const UNIT = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
 async function import3D(f) {
   const ext = extOf(f.name); toast('Membaca ' + f.name + '…', 8000);
   const buf = await f.arrayBuffer();
-  let obj; try { obj = await LOADERS[ext](buf); } catch (err) { throw new Error((ext === 'gltf' ? 'file .gltf harus berisi semua data di dalamnya, atau pakai .glb. ' : ext === 'usdz' ? 'USDZ biner belum didukung, coba ekspor ke GLB atau OBJ. ' : '') + (err.message || err)); }
+  let obj; try { obj = await LOADERS[ext](buf); } catch (err) { if (ext === 'skp') { showSkp(err.message || String(err)); return; } throw new Error((ext === 'gltf' ? 'file .gltf harus berisi semua data di dalamnya, atau pakai .glb. ' : ext === 'usdz' ? 'USDZ biner belum didukung, coba ekspor ke GLB atau OBJ. ' : '') + (err.message || err)); }
   if (!obj) throw new Error('model kosong');
   obj.updateMatrixWorld(true);
   let tris = 0; obj.traverse(c => { if (c.isMesh) tris += (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3; });
@@ -1308,8 +1308,21 @@ async function meshEntFrom(obj, name, upY, k = 1) {
   const o = [G.round(c.x - (mn.x + mx.x) / 2), G.round(c.y - (mn.y + mx.y) / 2), G.round(-mn.z)];
   return { id: G.newId(), t: 'mesh', name, layer: doc.active, asset: id, o, u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1], s: 1, bb: [A3(mn), A3(mx)], mat: '' };
 }
-function showSkp() {
-  closeSheets(); openSheet('shSkp');
+// SKP dibaca dengan openskp (pembaca terbuka, tidak resmi) di Web Worker, hasilnya GLB
+function skpToGLB(buf) {
+  const sig = new TextDecoder('utf-16le').decode(new Uint8Array(buf, 0, Math.min(40, buf.byteLength)));
+  if (!/SketchUp/i.test(sig)) throw new Error('bukan file SketchUp');
+  const direct = async () => { const m = await import('./vendor/openskp.js'); return m.toGLB(m.buildScene(buf), { textures: true }).slice().buffer; };
+  let w; try { w = new Worker(new URL('vendor/skp-worker.js', document.baseURI), { type: 'module' }); } catch (e) { return direct(); }
+  return new Promise((ok, no) => {
+    const tm = setTimeout(() => { w.terminate(); no(new Error('model terlalu berat atau rumit untuk dibaca di perangkat ini')); }, 120000);
+    w.onmessage = e => { clearTimeout(tm); w.terminate(); e.data.ok ? ok(e.data.glb) : no(new Error(e.data.err)); };
+    w.onerror = e => { clearTimeout(tm); w.terminate(); e.preventDefault && e.preventDefault(); direct().then(ok, no); };
+    const cp = buf.slice(0); w.postMessage(cp, [cp]);
+  });
+}
+function showSkp(err) {
+  closeSheets(); $('#skpErr').textContent = err ? 'File ini tidak bisa dibaca: ' + err + '.' : ''; $('#skpErr').style.display = err ? '' : 'none'; openSheet('shSkp');
 }
 async function exportAs(kind) {
   const g = new THREE.Group();
@@ -1344,8 +1357,8 @@ document.querySelectorAll('#shMenu [data-act]').forEach(b => b.onclick = () => {
   if (a === 'new') { if (doc.ents.length && !confirm('Mulai model baru? Model sekarang bisa dikembalikan dengan Batal.')) return; const before = snapshot(); doc = G.newDoc(); undoS.push(before); afterDocLoad(); autosave(); }
   if (a === 'open') pickFile('');
   if (a === 'dxf') pickFile('.dwg,.dxf');
-  if (a === 'imp3d') pickFile(EXT3D.map(x => '.' + x).join(',') + ',.skp');
-  if (a === 'skp') showSkp();
+  if (a === 'imp3d') pickFile(EXT3D.map(x => '.' + x).join(','));
+  if (a === 'skp') pickFile('.skp');
   if (a === 'save') saveFile();
   if (a === 'rename') { const n = prompt('Nama model', doc.name); if (n) { doc.name = n.replace(/_/g, ' ').trim(); $('#docname').textContent = doc.name; autosave(); } }
   if (a === 'glb' || a === 'obj' || a === 'stl') exportAs(a).catch(e => toast('Ekspor gagal: ' + e.message));
