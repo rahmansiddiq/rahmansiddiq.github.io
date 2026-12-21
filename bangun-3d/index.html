@@ -48,7 +48,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* dok alat */
 #dock{position:fixed;left:calc(10px + var(--sal));top:calc(66px + var(--sat));bottom:calc(84px + var(--sab));display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:18px;overflow-y:auto;scrollbar-width:none;z-index:4;width:68px}
 #dock::-webkit-scrollbar{display:none}
-.tool{width:56px;min-height:54px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);font-size:10.5px;flex:none}
+.tool{width:56px;min-height:47px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);font-size:10.5px;flex:none}
 .tool span{color:var(--mute);white-space:nowrap}
 .tool:active{background:rgba(255,255,255,.1)}
 .tool.on{background:linear-gradient(160deg,#ff8a55,#ff6a3a);box-shadow:0 6px 16px rgba(255,106,58,.35)}
@@ -145,8 +145,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 /* HP potret: dok pindah ke bawah */
 @media (max-width:720px) and (orientation:portrait){
  #brand small{display:none}#brand b{display:none}
- #modes button{padding:0 9px;font-size:12px}
- #top .hide-s{display:none}
+ #modes{position:fixed;top:calc(62px + var(--sat));left:50%;transform:translateX(-50%)}
+ #modes button{padding:0 11px;font-size:12.5px;height:32px}
+ #top .hide-s,#sunTime,#brand .logo{display:none}
+ .sheet{z-index:9}
  #dock{top:auto;left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(8px + var(--sab));width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:5px;border-radius:18px}
  .tool{width:58px;min-height:52px}
  .dsep{width:1px;height:auto;margin:8px 3px}
@@ -194,8 +196,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
   <div class="glass" id="modes" role="tablist" aria-label="Mode tampilan">
     <button data-mode="model" class="on">Model</button>
     <button data-mode="real">Realistis</button>
-    <button data-mode="xray" class="hide-s">X-Ray</button>
-    <button data-mode="wire" class="hide-s">Garis</button>
+    <button data-mode="xray">X-Ray</button>
+    <button data-mode="wire">Garis</button>
   </div>
   <div class="spacer"></div>
   <div class="pill glass">
@@ -316,7 +318,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
   <ul>
     <li>Model: warna polos dengan garis tepi. Realistis: tekstur bahan, langit dan cahaya matahari. X-Ray dan Garis untuk melihat tembus.</li>
     <li>Tombol jam di atas: atur waktu (pagi, siang, sore, malam), tanggal, kota, dan bayangan.</li>
-    <li>Pasang di layar utama: Safari → Bagikan → Tambahkan ke Layar Utama. Setelah itu bisa dipakai tanpa internet.</li>
+    <li>Pasang di iPad/iPhone: Safari → Bagikan → Tambahkan ke Layar Utama. Di HP Android: Chrome → menu ⋮ → Tambahkan ke layar utama, atau pasang file APK. Setelah itu bisa dipakai tanpa internet.</li>
   </ul>
   <div class="btns"><button class="btn pri" id="bHelpOk">Mengerti</button></div>
 </div></div>
@@ -328,6 +330,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 window.addEventListener('error',function(e){show('Galat: '+(e.message||e)+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
 window.addEventListener('unhandledrejection',function(e){show('Galat: '+((e.reason&&e.reason.message)||e.reason));});window.__showErr=show;})();
 </script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
