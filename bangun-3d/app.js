@@ -35,7 +35,7 @@ const canvas = $('#c');
 let renderer, NOGL = false;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch (err) { // tanpa WebGL: antarmuka tetap jalan, gambar 3D tidak tampil
-  NOGL = true; renderer = { shadowMap: {}, toneMappingExposure: 1, _pr: 1, setPixelRatio(p) { this._pr = p; }, getPixelRatio() { return this._pr; }, setSize() { }, render() { }, dispose() { } };
+  NOGL = true; renderer = { shadowMap: {}, toneMappingExposure: 1, _pr: 1, setPixelRatio(p) { this._pr = p; }, getPixelRatio() { return this._pr; }, setSize() { }, render() { }, compile() { }, dispose() { } };
   setTimeout(() => { const d = document.createElement('div'); d.className = 'glass'; d.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);padding:16px 20px;border-radius:16px;z-index:9;max-width:88vw;text-align:center'; d.textContent = 'Browser ini tidak mendukung WebGL, jadi gambar 3D tidak bisa tampil. Coba buka di Safari atau Chrome terbaru.'; document.body.appendChild(d); }, 0);
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -61,7 +61,7 @@ Object.assign(sky.material.uniforms, {}); sky.material.uniforms.turbidity.value 
 sky.visible = false; scene.add(sky);
 let stars; { const g = new THREE.BufferGeometry(), p = []; const r = G.round; for (let i = 0; i < 1400; i++) { const z = Math.random() * 0.95 + 0.05, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - z * z); p.push(Math.cos(a) * s, Math.sin(a) * s, z); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false })); stars.visible = false; stars.frustumCulled = false; scene.add(stars); }
 const fogCol = new THREE.Color(0xc8d8e6), fog = new THREE.Fog(fogCol, 50000, 600000); fog.color = fogCol;
-const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envDirty = true;
+let pmrem = null, envRT = null, envDirty = true;
 const skyScene = new THREE.Scene(); const sky2 = new Sky(); sky2.material.uniforms.up.value.set(0, 0, 1); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) sky2.material.uniforms[k].value = sky.material.uniforms[k].value; sky2.scale.setScalar(1000); skyScene.add(sky2);
 
 // tanah
@@ -250,6 +250,7 @@ function updateEnv() {
   if (st.mode !== 'real' || !envDirty || NOGL) return;
   envDirty = false;
   if (envRT) envRT.dispose();
+  if (!pmrem) pmrem = new THREE.PMREMGenerator(renderer);
   envRT = pmrem.fromScene(skyScene, 0, 0.1, 2000);
   scene.environment = envRT.texture; scene.environmentIntensity = 0.15 + 0.85 * Math.max(0, Math.min(1, (sunInfo.el + 2) / 10));
 }
