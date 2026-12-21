@@ -322,6 +322,12 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 </div></div>
 
 <input type="file" id="fileIn">
+<script>
+// tampilkan galat supaya mudah dilaporkan
+(function(){function show(m){var d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;z-index:99;background:#5b1d1d;color:#fff;padding:10px 14px;border-radius:12px;font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d);}d.textContent+=(d.textContent?'\n':'')+m;}
+window.addEventListener('error',function(e){show('Galat: '+(e.message||e)+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
+window.addEventListener('unhandledrejection',function(e){show('Galat: '+((e.reason&&e.reason.message)||e.reason));});window.__showErr=show;})();
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
