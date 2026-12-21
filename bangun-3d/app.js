@@ -26,7 +26,34 @@ function undo() { if (!undoS.length) return; cancelTool(); redoS.push(snapshot()
 function redo() { if (!redoS.length) return; cancelTool(); undoS.push(snapshot()); doc = JSON.parse(redoS.pop()); afterDocLoad(false); updUndo(); autosave(); }
 function updUndo() { $('#bUndo').disabled = !undoS.length; $('#bRedo').disabled = !redoS.length; }
 let saveT = 0;
-function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('bangun3d-auto', JSON.stringify(doc)); localStorage.setItem('bangun3d-pref', JSON.stringify({ mode: st.mode, shadows: st.shadows, grid: st.grid, snapStep: st.snapStep, edgesReal: st.edgesReal })); } catch (e) { } }, 400); }
+// penyimpanan otomatis: IndexedDB (muat model impor besar), cadangan localStorage
+const IDB = {
+  db: null,
+  open() { if (this.db) return this.db; this.db = new Promise((ok, no) => { try { const r = indexedDB.open('bangun3d', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return this.db; },
+  async put(k, v) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
+  async get(k) { const db = await this.open(); return new Promise((ok, no) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+};
+function saveNow() {
+  const j = JSON.stringify(doc);
+  if (typeof indexedDB !== 'undefined') IDB.put('auto', j).catch(() => { });
+  try { localStorage.setItem('bangun3d-auto', j.length < 3e6 ? j : '{}'); } catch (e) { }
+}
+function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { saveNow(); try { localStorage.setItem('bangun3d-pref', JSON.stringify({ mode: st.mode, shadows: st.shadows, grid: st.grid, snapStep: st.snapStep, edgesReal: st.edgesReal })); } catch (e) { } }, 400); }
+// model 3D hasil impor disimpan terpisah dari dokumen (tidak ikut riwayat batal)
+const assets = new Map();        // id -> ArrayBuffer GLB (Z ke atas, mm)
+const assetObj = new Map();      // id -> Promise<Object3D>
+function addAsset(buf) { const id = 'a' + G.newId(); assets.set(id, buf); if (typeof indexedDB !== 'undefined') IDB.put('asset:' + id, buf).catch(() => { }); return id; }
+async function ensureAssets() { for (const e of doc.ents) if (e.t === 'mesh' && !assets.has(e.asset)) { try { const b = typeof indexedDB !== 'undefined' ? await IDB.get('asset:' + e.asset) : null; if (b) assets.set(e.asset, b); } catch (er) { } } }
+function loadAsset(id) {
+  if (!assetObj.has(id)) assetObj.set(id, (async () => {
+    const buf = assets.get(id); if (!buf) throw new Error('data model tidak ada');
+    const { GLTFLoader } = await import('./vendor/jsm/loaders/GLTFLoader.js');
+    const g = await new GLTFLoader().parseAsync(buf, ''); g.scene.updateMatrixWorld(true); return g.scene;
+  })());
+  return assetObj.get(id);
+}
+const b64 = buf => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = str => { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
 const entById = id => doc.ents.find(e => e.id === id);
 const layerOn = name => { const l = doc.layers.find(x => x.name === name); return !l || l.on; };
 
@@ -159,7 +186,9 @@ function buildEnt(e, sel) {
       if (cs.length) grp.add(segLines([...G.solidEdges(e), ...cs.flatMap(c => G.solidEdges(c))], em));
       else grp.add(segLines(G.solidEdges(e), em));
     }
-  } else if (e.t === 'line') grp.add(segLines([[e.a, e.b]], sel ? LM.lineSel : LM.line));
+  } else if (e.t === 'mesh') { return { grp, mesh: null, pending: true }; }
+  else if (e.t === 'lines') { if (e.segs.length) grp.add(segLines(e.segs, sel ? LM.lineSel : LM.line)); }
+  else if (e.t === 'line') grp.add(segLines([[e.a, e.b]], sel ? LM.lineSel : LM.line));
   else if (e.t === 'dim') grp.add(segLines(dimSegs(e), sel ? LM.lineSel : LM.dim));
   return { grp, mesh };
 }
@@ -170,9 +199,9 @@ function sync() {
     seen.add(e.id);
     const vis = layerOn(e.layer), sel = st.sel.has(e.id), key = entKey(e, sel);
     let o = objs.get(e.id);
-    if (!o || o.key !== key) { if (o) disposeGrp(o.grp); const b = buildEnt(e, sel); o = { key, grp: b.grp, mesh: b.mesh }; objs.set(e.id, o); world.add(o.grp); }
+    if (!o || o.key !== key) { if (o) disposeGrp(o.grp); const b = buildEnt(e, sel); o = { key, grp: b.grp, mesh: b.mesh, meshes: [] }; objs.set(e.id, o); world.add(o.grp); if (b.pending) fillMesh(o, e, sel); }
     o.grp.visible = vis;
-    if (o.mesh) o.mesh.castShadow = st.shadows;
+    if (o.mesh) o.mesh.castShadow = st.shadows; for (const m of o.meshes) m.castShadow = st.shadows;
   }
   for (const [id, o] of objs) if (!seen.has(id)) { disposeGrp(o.grp); objs.delete(id); }
   // titik-titik snap
@@ -183,11 +212,49 @@ function sync() {
       const vs = G.solidVerts(e); for (const p of vs) snapPts.push({ p, k: 'end', id: e.id });
       for (const [a, b] of G.solidEdges(e)) { snapSegs.push({ a, b, id: e.id }); if (!e.curved) snapPts.push({ p: V.lerp(a, b, 0.5), k: 'mid', id: e.id }); }
       if (e.curved) { const c = G.centroid2(e.pts); snapPts.push({ p: G.toWorld(e, c[0], c[1], 0), k: 'cen', id: e.id }); if (e.h) snapPts.push({ p: G.toWorld(e, c[0], c[1], e.h), k: 'cen', id: e.id }); }
-    } else if (e.t === 'line' || e.t === 'dim') { snapPts.push({ p: e.a, k: 'end', id: e.id }, { p: e.b, k: 'end', id: e.id }, { p: V.lerp(e.a, e.b, 0.5), k: 'mid', id: e.id }); snapSegs.push({ a: e.a, b: e.b, id: e.id }); }
+    } else if (e.t === 'mesh' && e.bb) { const cs = G.meshCorners(e); cs.forEach(p => snapPts.push({ p, k: 'end', id: e.id })); }
+    else if (e.t === 'lines') { for (const [a, b] of e.segs) { snapPts.push({ p: a, k: 'end', id: e.id }, { p: b, k: 'end', id: e.id }); snapSegs.push({ a, b, id: e.id }); } }
+    else if (e.t === 'line' || e.t === 'dim') { snapPts.push({ p: e.a, k: 'end', id: e.id }, { p: e.b, k: 'end', id: e.id }, { p: V.lerp(e.a, e.b, 0.5), k: 'mid', id: e.id }); snapSegs.push({ a: e.a, b: e.b, id: e.id }); }
   }
   fitShadow(); req();
 }
-function disposeGrp(g) { world.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+function disposeGrp(g) { world.remove(g); g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
+// isi objek model impor (asinkron, setelah data GLB dibaca)
+const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
+async function fillMesh(o, e, sel) {
+  let root; try { root = await loadAsset(e.asset); } catch (err) { toast('Model "' + (e.name || 'impor') + '" tidak bisa dibaca: ' + err.message); return; }
+  if (objs.get(e.id) !== o) return; // sudah diganti
+  const g = o.grp, inner = new THREE.Group();
+  const m = new THREE.Matrix4().makeBasis(T3(e.u), T3(e.v), T3(e.n)).scale(new THREE.Vector3(e.s || 1, e.s || 1, e.s || 1)).setPosition(T3(e.o));
+  inner.matrixAutoUpdate = false; inner.matrix.copy(m);
+  let tris = 0; root.traverse(c => { if (c.isMesh) tris += (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3; });
+  const edges = st.mode !== 'real' || st.edgesReal || sel ? tris < 150000 : false, segs = [];
+  const over = e.mat ? faceMat(e.mat, sel, false) : null;
+  root.traverse(c => {
+    if (!c.isMesh) return;
+    const mm = new THREE.Mesh(c.geometry, null); mm.userData = { id: e.id, shared: true };
+    mm.matrixAutoUpdate = false; mm.matrix.copy(c.matrixWorld);
+    const pick = mat => {
+      if (st.mode === 'wire') return hiddenMat;
+      if (over) return over;
+      if (st.mode === 'xray') { if (!mat.userData.xray) { const x = mat.clone(); x.transparent = true; x.opacity = 0.3; x.depthWrite = false; mat.userData.xray = x; } return mat.userData.xray; }
+      if (sel) { if (!mat.userData.sel) { const x = mat.clone(); if (x.emissive) { x.emissive = new THREE.Color(0x2f6dff); x.emissiveIntensity = 0.35; } mat.userData.sel = x; } return mat.userData.sel; }
+      return mat;
+    };
+    mm.material = Array.isArray(c.material) ? c.material.map(pick) : pick(c.material);
+    mm.castShadow = st.shadows; mm.receiveShadow = true;
+    inner.add(mm); o.meshes.push(mm);
+    if (edges) {
+      if (!c.geometry.userData.edges) { const eg = new THREE.EdgesGeometry(c.geometry, 30); c.geometry.userData.edges = eg.attributes.position.array; eg.dispose(); }
+      const p = c.geometry.userData.edges, v = new THREE.Vector3();
+      for (let i = 0; i < p.length; i += 3) { v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(c.matrixWorld).applyMatrix4(m); segs.push(v.x, v.y, v.z); }
+    }
+  });
+  g.add(inner); inner.updateMatrixWorld(true);
+  if (segs.length) { const lg = new LineSegmentsGeometry(); lg.setPositions(segs); const l = new LineSegments2(lg, sel ? LM.sel : st.mode === 'real' ? LM.edgeReal : st.mode === 'xray' ? LM.edgeX : LM.edge); l.renderOrder = 1; g.add(l); }
+  else if (sel) { const c = G.meshCorners(e), ix = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]; g.add(segLines(ix.map(([a, b]) => [c[a], c[b]]), LM.sel)); }
+  fitShadow(); req();
+}
 function rebuildAll() { for (const [, o] of objs) disposeGrp(o.grp); objs.clear(); for (const [, m] of matCache) m.dispose(); matCache.clear(); sync(); }
 
 // ================= matahari, langit, mode =================
@@ -362,12 +429,12 @@ const raycaster = new THREE.Raycaster();
 function ray(px, py) { raycaster.setFromCamera(new THREE.Vector2(px / CW() * 2 - 1, -(py / CH()) * 2 + 1), cam); return raycaster.ray; }
 function rayHit(px, py) {
   ray(px, py);
-  const meshes = []; for (const [, o] of objs) if (o.mesh && o.grp.visible) meshes.push(o.mesh);
+  const meshes = []; for (const [, o] of objs) if (o.grp.visible) { if (o.mesh) meshes.push(o.mesh); for (const m of o.meshes) meshes.push(m); }
   const hits = raycaster.intersectObjects(meshes, false);
   let first = null;
   for (const h of hits) {
-    const tr = h.object.userData.tri[h.faceIndex]; if (excludeIds.has(h.object.userData.id) || (tr && excludeIds.has(tr[0]))) continue;
-    if (!first) { first = h; const e = tr && entById(tr[0]); if (e && e.h === 0) return h; continue; }
+    const tr = triOf(h); if (excludeIds.has(h.object.userData.id) || (tr && excludeIds.has(tr[0]))) continue;
+    if (!first) { first = h; const e = tr && entById(tr[0]); if (e && e.t === 'solid' && e.h === 0) return h; continue; }
     // muka datar yang menempel di permukaan lain didahulukan
     if (h.distance > first.distance + Math.max(3, first.distance * 2e-4)) break;
     const e = tr && entById(tr[0]); if (e && e.t === 'solid' && e.h === 0) return h;
@@ -375,6 +442,7 @@ function rayHit(px, py) {
   return first;
 }
 let excludeIds = new Set();
+const triOf = h => h.object.userData.tri ? h.object.userData.tri[h.faceIndex] : [h.object.userData.id, 'mesh'];
 const SNAPR = COARSE ? 26 : 14;
 function closestOnSegToRay(a, b, r) {
   const A = T3(a), B = T3(b), u = B.clone().sub(A), L = u.length(); if (L < 1e-6) return { p: a, s: 0 };
@@ -417,8 +485,9 @@ function pick(px, py, opts = {}) {
   }
   let face = null;
   if (hit) {
-    const ud = hit.object.userData, tr = ud.tri[hit.faceIndex], e = tr && entById(tr[0]);
-    if (e) face = { id: e.id, fid: tr[1], p: A3(hit.point), frame: G.faceFrame(e, tr[1], A3(hit.point)), host: ud.id };
+    const ud = hit.object.userData, tr = triOf(hit), e = tr && entById(tr[0]);
+    if (e && e.t === 'mesh') { const nn = hit.face.normal.clone().transformDirection(hit.object.matrixWorld); if (nn.dot(raycaster.ray.direction) > 0) nn.negate(); face = { id: e.id, fid: 'mesh', p: A3(hit.point), frame: G.frameFromNormal(A3(hit.point), A3(nn), Math.abs(nn.z) > 0.9 ? [1, 0, 0] : undefined), host: ud.id }; }
+    else if (e) face = { id: e.id, fid: tr[1], p: A3(hit.point), frame: G.faceFrame(e, tr[1], A3(hit.point)), host: ud.id };
   }
   if (!best && face) best = { p: face.p, kind: 'face', id: face.id };
   if (best && face && best.kind !== 'face') best.face = face;
@@ -654,7 +723,7 @@ const TOOL = {
     click(pk) {
       if (!T.ent) {
         const f = pk && pk.face; arrayFn = null; if (!f) { toast('Tekan tepat di sisi sebuah objek'); return; }
-        const e = entById(f.id); if (!e || e.t !== 'solid') return;
+        const e = entById(f.id); if (e && e.t === 'mesh') { toast('Model impor tidak bisa didorong/ditarik. Pakai Pindah, Putar atau Skala'); return; } if (!e || e.t !== 'solid') return;
         const axis = G.faceNormal(e, f.fid);
         T = { ent: e.id, fid: f.fid, axis, anchor: f.p, orig: JSON.stringify(e), before: snapshot(), copy: st.copyFace, d: 0 };
         if (T.copy) { const n = makeFaceCopy(e, f.fid); T.copyId = n.id; T.ent = n.id; T.fid = 'top'; T.orig = JSON.stringify(n); }
@@ -756,7 +825,7 @@ const TOOL = {
   },
   cat: {
     tap(pk) {
-      const f = pk && pk.face; if (!f) return; const e = entById(f.id); if (!e || e.t !== 'solid') return;
+      const f = pk && pk.face; if (!f) return; const e = entById(f.id); if (e && e.t === 'mesh') { if (st.pickMat) return; const b0 = snapshot(); e.mat = st.mat; pushUndo(b0); sync(); return; } if (!e || e.t !== 'solid') return;
       if (st.pickMat) { st.mat = e.fm[f.fid] || e.mat; st.pickMat = false; buildPalette(); toast('Bahan diambil: ' + matById(st.mat).name); ui(); return; }
       const before = snapshot();
       const targets = st.sel.has(e.id) && st.paintAll ? liveSel().filter(x => x.t === 'solid') : [e];
@@ -1075,6 +1144,23 @@ function fillInfo() {
     $('#iZ').onchange = ch(() => { const dz = +$('#iZ').value - elev; G.translate(e, [0, 0, dz]); });
     $('#iMat').onchange = ch(() => { e.mat = $('#iMat').value; e.fm = {}; });
     $('#iLay').onchange = ch(() => e.layer = $('#iLay').value);
+  } else if (e.t === 'mesh') {
+    const k = e.s || 1, w = (e.bb[1][0] - e.bb[0][0]) * k, d = (e.bb[1][1] - e.bb[0][1]) * k, h = (e.bb[1][2] - e.bb[0][2]) * k;
+    B.innerHTML = `<div class="row"><label>Nama</label><input type="text" id="iName" value="${esc(e.name || '')}"></div>
+      <div class="info">Model impor · ${G.fmt(w)} × ${G.fmt(d)} × tinggi ${G.fmt(h)}</div>
+      <div class="row"><label>Skala</label><input type="number" id="iS" step="0.1" value="${G.round(k)}"></div>
+      <div class="row"><label>Bahan</label><select id="iMat"><option value="">Bahan asli</option>${MATS.map(m => `<option value="${m.id}" ${m.id === e.mat ? 'selected' : ''}>${m.name}</option>`).join('')}</select></div>
+      <div class="row"><label>Lapisan</label><select id="iLay">${doc.layers.map(l => `<option ${l.name === e.layer ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+      <div class="btns"><button class="btn" id="iDup">Duplikat</button><button class="btn dng" id="iDel">Hapus</button></div>`;
+    const ch = fn => () => { const b0 = snapshot(); fn(); pushUndo(b0); sync(); fillInfo(); };
+    $('#iName').onchange = ch(() => e.name = $('#iName').value);
+    $('#iS').onchange = ch(() => { const v = +$('#iS').value; if (v > 0) e.s = v; });
+    $('#iMat').onchange = ch(() => e.mat = $('#iMat').value);
+    $('#iLay').onchange = ch(() => e.layer = $('#iLay').value);
+  } else if (e.t === 'lines') {
+    const L = e.segs.reduce((a, [p, q]) => a + V.dist(p, q), 0);
+    B.innerHTML = `<div class="info">Garis denah · ${e.segs.length.toLocaleString('id-ID')} ruas, total ${G.fmt(L, 'm')}. Tap Hapus untuk membuang garis bantu ini setelah bidangnya didorong.</div><div class="row"><label>Lapisan</label><select id="iLay">${doc.layers.map(l => `<option ${l.name === e.layer ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div><div class="btns"><button class="btn dng" id="iDel">Hapus</button></div>`;
+    $('#iLay').onchange = () => { const b0 = snapshot(); e.layer = $('#iLay').value; pushUndo(b0); sync(); };
   } else {
     B.innerHTML = `<div class="info">${e.t === 'dim' ? 'Dimensi' : 'Garis'} · panjang ${G.fmt(V.dist(e.a, e.b))}</div><div class="row"><label>Lapisan</label><select id="iLay">${doc.layers.map(l => `<option ${l.name === e.layer ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div><div class="btns"><button class="btn dng" id="iDel">Hapus</button></div>`;
     $('#iLay').onchange = () => { const b = snapshot(); e.layer = $('#iLay').value; pushUndo(b); sync(); };
@@ -1094,39 +1180,142 @@ async function deliver(blob, name) {
   if (/iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
 }
-function saveFile() { const v = { pos: A3(camS.pos), tgt: A3(camS.tgt) }; doc.view = v; deliver(new Blob([JSON.stringify(doc)], { type: 'application/json' }), safeName(doc.name) + '.b3d'); }
+function saveFile() {
+  doc.view = { pos: A3(camS.pos), tgt: A3(camS.tgt) };
+  const used = new Set(doc.ents.filter(e => e.t === 'mesh').map(e => e.asset)), out = { ...doc, assets: {} };
+  for (const id of used) if (assets.has(id)) out.assets[id] = b64(assets.get(id));
+  deliver(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(doc.name) + '.b3d');
+}
 function afterDocLoad(resetView = true) {
   doc = G.validateDoc(doc); st.sel.clear(); cancelTool(); $('#docname').textContent = doc.name; document.title = doc.name + ' · Bangun 3D';
   fillSun(); updateSun(); sync(); fillLayers();
   if (resetView) { if (doc.view && doc.view.pos) { camS.pos.set(...doc.view.pos); camS.tgt.set(...doc.view.tgt); applyCam(); } else setView('iso'); }
   ui();
 }
-let fileMode = 'open';
+const EXT3D = ['glb', 'gltf', 'obj', 'stl', 'fbx', 'dae', 'kmz', '3ds', 'ply', '3mf', 'usdz'];
+const extOf = n => (n.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+async function openAny(f) {
+  const ext = extOf(f.name);
+  if (ext === 'skp') { showSkp(); return; }
+  if (ext === 'dwg') { await importDWG(await f.arrayBuffer(), f.name); return; }
+  if (ext === 'dxf') { importDXF(decodeText(await f.arrayBuffer()), f.name); return; }
+  if (EXT3D.includes(ext)) { await import3D(f); return; }
+  if (ext === 'b3d' || ext === 'json') {
+    const before = snapshot(); const d = JSON.parse(await f.text()); G.validateDoc(d);
+    if (d.assets) { for (const [id, str] of Object.entries(d.assets)) { const buf = unb64(str); assets.set(id, buf); assetObj.delete(id); if (typeof indexedDB !== 'undefined') IDB.put('asset:' + id, buf).catch(() => { }); } delete d.assets; }
+    doc = d; doc.name = doc.name || f.name.replace(/\.[^.]+$/, ''); undoS.push(before); afterDocLoad(); autosave(); toast('Dibuka: ' + doc.name); return;
+  }
+  toast('Jenis file .' + ext + ' belum bisa dibuka. Yang bisa: .b3d, DWG, DXF, GLB, OBJ, STL, FBX, DAE, KMZ, 3DS, PLY, 3MF, USDZ');
+}
+function decodeText(buf) { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); } }
 $('#fileIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const text = await f.text();
-  try {
-    if (fileMode === 'dxf') importDXF(text, f.name);
-    else { const before = snapshot(); doc = JSON.parse(text); G.validateDoc(doc); doc.name = doc.name || f.name.replace(/\.[^.]+$/, ''); undoS.push(before); afterDocLoad(); autosave(); toast('Dibuka: ' + doc.name); }
-  } catch (err) { toast('File tidak bisa dibuka: ' + (err.message || err)); }
+  try { await openAny(f); } catch (err) { console.error(err); toast('File tidak bisa dibuka: ' + (err.message || err), 5000); }
 };
-function importDXF(text, name) {
+function pickFile(accept) { $('#fileIn').accept = accept; $('#fileIn').click(); }
+// ----- DWG lewat LibreDWG (WASM), diubah ke DXF lalu dibaca -----
+let dwgMod = null;
+async function importDWG(buf, name) {
+  const sig = new TextDecoder('latin1').decode(new Uint8Array(buf, 0, 6));
+  if (!/^AC10\d\d/.test(sig)) throw new Error('bukan file DWG');
+  toast('Membaca DWG ' + sig + '…', 8000);
+  if (!dwgMod) { const mod = await import(new URL('vendor/libredwg-web.js', document.baseURI).href); dwgMod = await mod.default({ locateFile: f => new URL('vendor/' + f, document.baseURI).href }); }
+  dwgMod.FS.writeFile('in.dwg', new Uint8Array(buf));
+  const err = dwgMod.dwg_write_dxf('in.dwg', 'out.dxf');
+  let out = null; try { out = dwgMod.FS.readFile('out.dxf'); } catch (e) { }
+  try { dwgMod.FS.unlink('in.dwg'); dwgMod.FS.unlink('out.dxf'); } catch (e) { }
+  if (!out) throw new Error('DWG tidak bisa dibaca (kode ' + err + ')');
+  importDXF(decodeText(out.buffer), name);
+}
+async function importDXF(text, name) {
   const d = G.parseDXF(text); const before = snapshot();
-  let nl = 0, nf = 0;
-  const lay = 'Denah ' + name.replace(/\.[^.]+$/, '').slice(0, 24);
+  let nf = 0;
+  const lay = 'Denah ' + name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').slice(0, 24);
   if (!doc.layers.some(l => l.name === lay)) doc.layers.push({ name: lay, on: true });
-  const put = e => { e.layer = lay; doc.ents.push(e); };
-  for (const [a, b] of d.lines) { if (G.V.dist(a, b) < 0.5) continue; put({ id: G.newId(), t: 'line', a: a.map(G.round), b: b.map(G.round) }); nl++; }
-  for (const loop of d.loops) { const f = G.faceFromLoop(loop); if (f && f.pts.length >= 3) { put(G.makeSolid(f.frame, f.pts, 0)); nf++; } }
-  for (const c of d.circles) { if (c.r <= 0) continue; put(G.makeSolid(G.frameFromNormal(c.c, [0, 0, 1], [1, 0, 0]), G.circlePts(c.r, 24), 0, { curved: true })); nf++; }
-  if (!nl && !nf) { toast('Tidak ada garis di DXF ini'); return; }
+  const put = e => { e.layer = lay; doc.ents.push(e); return e; };
+  const segs = d.lines.filter(([a, b]) => G.V.dist(a, b) >= 0.5).map(([a, b]) => [a.map(G.round), b.map(G.round)]);
+  const MAXF = 400;
+  for (const loop of d.loops) {
+    const f = nf < MAXF ? G.faceFromLoop(loop) : null;
+    if (f && f.pts.length >= 3) { put(G.makeSolid(f.frame, f.pts, 0)); nf++; }
+    else for (let i = 0; i < loop.length; i++) segs.push([loop[i].map(G.round), loop[(i + 1) % loop.length].map(G.round)]);
+  }
+  for (const c of d.circles) { if (c.r <= 0) continue; if (nf < MAXF) { put(G.makeSolid(G.frameFromNormal(c.c, [0, 0, 1], [1, 0, 0]), G.circlePts(c.r, 24), 0, { curved: true })); nf++; } else { const p = G.circlePts(c.r, 24, c.c[0], c.c[1]).map(q => [q[0], q[1], c.c[2]]); p.forEach((q, i) => segs.push([q, p[(i + 1) % p.length]])); } }
+  // garis dikumpulkan per 20.000 ruas supaya ringan
+  for (let i = 0; i < segs.length; i += 20000) put({ id: G.newId(), t: 'lines', name: 'Garis denah', segs: segs.slice(i, i + 20000) });
+  let nm = 0;
+  if (d.faces.length) { // 3DFACE -> model impor
+    const pos = []; for (const P of d.faces) { const q = V.dist(P[2], P[3]) < 1e-6 ? [[0, 1, 2]] : [[0, 1, 2], [0, 2, 3]]; for (const t of q) for (const k of t) pos.push(...P[k]); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+    const grp = new THREE.Group(); grp.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.8, side: THREE.DoubleSide })));
+    const e = await meshEntFrom(grp, 'Muka 3D ' + name, false); e.layer = lay; e.o = [0, 0, 0]; doc.ents.push(e); nm = 1;
+  }
+  if (!segs.length && !nf && !nm) { toast('Tidak ada garis yang bisa dibaca di file ini'); return; }
   pushUndo(before); sync(); fitAll(); fillLayers();
-  toast(`Denah masuk: ${nf} bidang tertutup, ${nl} garis, di lapisan "${lay}". Bidang tertutup bisa langsung didorong.`, 5000);
+  toast(`Denah masuk di lapisan "${lay}": ${nf} bidang tertutup, ${segs.length} garis${nm ? ', ' + d.faces.length + ' muka 3D' : ''}${d.blocksMissing ? ', ' + d.blocksMissing + ' blok tidak ditemukan' : ''}. Bidang tertutup bisa langsung didorong.`, 6000);
+}
+// ----- impor model 3D -----
+const LOADERS = {
+  glb: async b => (await new (await import('./vendor/jsm/loaders/GLTFLoader.js')).GLTFLoader().parseAsync(b, '')).scene,
+  gltf: async b => (await new (await import('./vendor/jsm/loaders/GLTFLoader.js')).GLTFLoader().parseAsync(decodeText(b), '')).scene,
+  obj: async b => new (await import('./vendor/jsm/loaders/OBJLoader.js')).OBJLoader().parse(decodeText(b)),
+  stl: async b => { const g = new (await import('./vendor/jsm/loaders/STLLoader.js')).STLLoader().parse(b); if (!g.attributes.normal) g.computeVertexNormals(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: g.hasColors ? 0xffffff : 0xcfd3d8, vertexColors: !!g.hasColors, roughness: 0.6 })); },
+  fbx: async b => new (await import('./vendor/jsm/loaders/FBXLoader.js')).FBXLoader().parse(b, ''),
+  dae: async b => new (await import('./vendor/jsm/loaders/ColladaLoader.js')).ColladaLoader().parse(decodeText(b), '').scene,
+  kmz: async b => new (await import('./vendor/jsm/loaders/KMZLoader.js')).KMZLoader().parse(b).scene,
+  '3ds': async b => new (await import('./vendor/jsm/loaders/TDSLoader.js')).TDSLoader().parse(b, ''),
+  ply: async b => { const g = new (await import('./vendor/jsm/loaders/PLYLoader.js')).PLYLoader().parse(b); if (!g.attributes.normal) g.computeVertexNormals(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xcfd3d8, vertexColors: !!g.attributes.color, roughness: 0.6 })); },
+  '3mf': async b => new (await import('./vendor/jsm/loaders/3MFLoader.js')).ThreeMFLoader().parse(b),
+  usdz: async b => new (await import('./vendor/jsm/loaders/USDZLoader.js')).USDZLoader().parse(b)
+};
+// satuan & sumbu atas yang biasa dipakai tiap format
+const FMT_DEF = { glb: ['m', 'y'], gltf: ['m', 'y'], fbx: ['cm', 'y'], dae: ['m', 'y'], kmz: ['m', 'y'], usdz: ['m', 'y'], obj: ['?', 'y'], stl: ['mm', 'z'], '3mf': ['mm', 'z'], '3ds': ['?', 'z'], ply: ['?', 'z'] };
+const UNIT = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
+async function import3D(f) {
+  const ext = extOf(f.name); toast('Membaca ' + f.name + '…', 8000);
+  const buf = await f.arrayBuffer();
+  let obj; try { obj = await LOADERS[ext](buf); } catch (err) { throw new Error((ext === 'gltf' ? 'file .gltf harus berisi semua data di dalamnya, atau pakai .glb. ' : ext === 'usdz' ? 'USDZ biner belum didukung, coba ekspor ke GLB atau OBJ. ' : '') + (err.message || err)); }
+  if (!obj) throw new Error('model kosong');
+  obj.updateMatrixWorld(true);
+  let tris = 0; obj.traverse(c => { if (c.isMesh) tris += (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3; });
+  if (!tris) throw new Error('tidak ada permukaan 3D di file ini');
+  const box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3()), mx = Math.max(sz.x, sz.y, sz.z);
+  let [u0, up0] = FMT_DEF[ext] || ['?', 'y']; if (u0 === '?') u0 = mx < 300 ? 'm' : 'mm';
+  const name = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+  const sh = $('#shImport'); openSheet('shImport');
+  $('#imName').textContent = f.name + ' · ' + Math.round(tris).toLocaleString('id-ID') + ' segitiga' + (tris > 1.5e6 ? ' (besar, bisa berat di iPad/HP)' : '');
+  $('#imUnit').value = u0; $('#imUp').value = up0;
+  const fmt = x => (Math.round(x * 100) / 100).toLocaleString('id-ID');
+  const upd = () => { const k = UNIT[$('#imUnit').value], upY = $('#imUp').value === 'y'; const w = sz.x * k, d = (upY ? sz.z : sz.y) * k, h = (upY ? sz.y : sz.z) * k; $('#imSize').textContent = `Di file: ${fmt(sz.x)} × ${fmt(sz.y)} × ${fmt(sz.z)}. Hasil: lebar ${G.fmt(w)}, panjang ${G.fmt(d)}, tinggi ${G.fmt(h)}.`; };
+  $('#imUnit').onchange = upd; $('#imUp').onchange = upd; upd();
+  await new Promise(ok => { $('#imGo').onclick = () => ok(true); $('#imCancel').onclick = () => ok(false); sh.querySelector('[data-close]').onclick = () => ok(false); }).then(async go => {
+    sh.classList.remove('show'); if (!go) return;
+    const before = snapshot();
+    const e = await meshEntFrom(obj, name, $('#imUp').value === 'y', UNIT[$('#imUnit').value]);
+    doc.ents.push(e); pushUndo(before); st.sel = new Set([e.id]); sync(); fitAll(); ui();
+    toast('Model masuk. Pakai Pindah, Putar atau Skala untuk menaruhnya, dan Cat untuk mengganti bahan', 5000);
+  });
+}
+// ubah objek three menjadi model Z ke atas dalam mm, simpan sebagai GLB, lalu buat objek dokumen
+async function meshEntFrom(obj, name, upY, k = 1) {
+  const root = new THREE.Group(); root.add(obj);
+  if (upY) root.rotation.x = Math.PI / 2; root.scale.setScalar(k); root.updateMatrixWorld(true);
+  const { GLTFExporter } = await import('./vendor/GLTFExporter.js');
+  const glb = await new GLTFExporter().parseAsync(root, { binary: true });
+  const id = addAsset(glb);
+  const back = await loadAsset(id), box = new THREE.Box3().setFromObject(back);
+  const c = camS.tgt, mn = box.min, mx = box.max;
+  const o = [G.round(c.x - (mn.x + mx.x) / 2), G.round(c.y - (mn.y + mx.y) / 2), G.round(-mn.z)];
+  return { id: G.newId(), t: 'mesh', name, layer: doc.active, asset: id, o, u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1], s: 1, bb: [A3(mn), A3(mx)], mat: '' };
+}
+function showSkp() {
+  closeSheets(); openSheet('shSkp');
 }
 async function exportAs(kind) {
   const g = new THREE.Group();
   const prev = st.mode; if (kind === 'glb' && st.mode !== 'real') { st.mode = 'real'; }
-  for (const e of doc.ents) if (e.t === 'solid' && layerOn(e.layer)) { const m = solidMesh(e, false); m.name = e.name || 'objek'; g.add(m); }
+  for (const e of doc.ents) if (e.t === 'solid' && layerOn(e.layer) && !(e.cut && entById(e.cut))) { const cs = cuttersOf(e.id); const m = cs.length ? csgMesh(e, cs, false) : solidMesh(e, false); m.name = e.name || 'objek'; g.add(m); }
+  for (const e of doc.ents) if (e.t === 'mesh' && layerOn(e.layer) && assets.has(e.asset)) { const r = (await loadAsset(e.asset)).clone(); const w = new THREE.Group(); w.matrixAutoUpdate = false; w.matrix.makeBasis(T3(e.u), T3(e.v), T3(e.n)).scale(new THREE.Vector3(e.s || 1, e.s || 1, e.s || 1)).setPosition(T3(e.o)); w.add(r); w.updateMatrixWorld(true); r.traverse(c => { if (c.isMesh) { const mm = new THREE.Mesh(c.geometry.clone().applyMatrix4(c.matrixWorld), e.mat ? faceMat(e.mat, false, false) : c.material); mm.name = e.name || 'model'; g.add(mm); } }); }
   st.mode = prev;
   if (!g.children.length) { toast('Belum ada bentuk untuk diekspor'); return; }
   const base = safeName(doc.name);
@@ -1153,8 +1342,10 @@ function exportPNG() {
 document.querySelectorAll('#shMenu [data-act]').forEach(b => b.onclick = () => {
   const a = b.dataset.act; closeSheets();
   if (a === 'new') { if (doc.ents.length && !confirm('Mulai model baru? Model sekarang bisa dikembalikan dengan Batal.')) return; const before = snapshot(); doc = G.newDoc(); undoS.push(before); afterDocLoad(); autosave(); }
-  if (a === 'open') { fileMode = 'open'; $('#fileIn').accept = '.b3d,.json,application/json'; $('#fileIn').click(); }
-  if (a === 'dxf') { fileMode = 'dxf'; $('#fileIn').accept = '.dxf'; $('#fileIn').click(); }
+  if (a === 'open') pickFile('');
+  if (a === 'dxf') pickFile('.dwg,.dxf');
+  if (a === 'imp3d') pickFile(EXT3D.map(x => '.' + x).join(',') + ',.skp');
+  if (a === 'skp') showSkp();
   if (a === 'save') saveFile();
   if (a === 'rename') { const n = prompt('Nama model', doc.name); if (n) { doc.name = n.replace(/_/g, ' ').trim(); $('#docname').textContent = doc.name; autosave(); } }
   if (a === 'glb' || a === 'obj' || a === 'stl') exportAs(a).catch(e => toast('Ekspor gagal: ' + e.message));
@@ -1162,6 +1353,7 @@ document.querySelectorAll('#shMenu [data-act]').forEach(b => b.onclick = () => {
   if (a === 'sample') { const before = snapshot(); doc = sampleDoc(); undoS.push(before); afterDocLoad(); autosave(); }
   if (a === 'help') $('#help').classList.add('show');
 });
+$('#bSkp3d').onclick = () => { closeSheets(); pickFile(EXT3D.map(x => '.' + x).join(',')); };
 $('#bHelpOk').onclick = () => { $('#help').classList.remove('show'); try { localStorage.setItem('bangun3d-help', '1'); } catch (e) { } };
 
 // ================= contoh rumah =================
@@ -1195,16 +1387,19 @@ function sampleDoc() {
 buildDock(); buildPalette();
 try {
   const p = JSON.parse(localStorage.getItem('bangun3d-pref') || '{}'); Object.assign(st, { mode: p.mode || 'model', shadows: p.shadows !== false, grid: p.grid !== false, snapStep: p.snapStep || 0, edgesReal: !!p.edgesReal });
-  const a = localStorage.getItem('bangun3d-auto'); doc = a ? JSON.parse(a) : sampleDoc(); G.validateDoc(doc);
+  let a = null; try { if (typeof indexedDB !== 'undefined') a = await Promise.race([IDB.get('auto'), new Promise(r => setTimeout(() => r(null), 1500))]); } catch (e) { }
+  if (!a) a = localStorage.getItem('bangun3d-auto');
+  doc = a && a !== '{}' ? JSON.parse(a) : sampleDoc(); G.validateDoc(doc);
+  await ensureAssets();
 } catch (e) { doc = sampleDoc(); }
 $('#bShadow').classList.toggle('on', st.shadows); $('#tShadow').classList.toggle('on', st.shadows); $('#tGrid').classList.toggle('on', st.grid); $('#tEdgesReal').classList.toggle('on', st.edgesReal); $('#tSnapStep').value = String(st.snapStep);
 resize(); applyMode(); afterDocLoad(true); setTool('pilih'); updUndo();
 requestAnimationFrame(frame);
 try { if (!localStorage.getItem('bangun3d-help')) $('#help').classList.add('show'); } catch (e) { }
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.B3DAndroid) { navigator.serviceWorker.register('sw.js').catch(() => { }); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { try { localStorage.setItem('bangun3d-auto', JSON.stringify(doc)); } catch (e) { } } });
-window.b3dMsg = t => toast(String(t)); window.b3dPause = () => { try { localStorage.setItem('bangun3d-auto', JSON.stringify(doc)); } catch (e) { } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+window.b3dMsg = t => toast(String(t)); window.b3dPause = () => saveNow();
 // tombol Kembali Android
 window.b3dBack = () => { if (document.querySelector('.sheet.show')) { closeSheets(); return true; } if ($('#help').classList.contains('show')) { $('#help').classList.remove('show'); return true; } if (busy()) { cancelTool(); sync(); ui(); return true; } if (tool !== 'pilih') { setTool('pilih'); return true; } return false; };
 // untuk uji otomatis
-window.__b3d = { NOGL, G, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };
+window.__b3d = { NOGL, G, openAny, assets, saveNow, IDB, get fileIn() { return $('#fileIn'); }, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };

@@ -136,6 +136,7 @@ export function pushPull(s, fid, d) {
 export function translate(e, d) {
   if (e.t === 'solid' || e.t === 'mesh') e.o = r3(V.add(e.o, d));
   else if (e.t === 'line' || e.t === 'dim') { e.a = r3(V.add(e.a, d)); e.b = r3(V.add(e.b, d)); }
+  else if (e.t === 'lines') e.segs = e.segs.map(([a, b]) => [r3(V.add(a, d)), r3(V.add(b, d))]);
   return e;
 }
 export function rotateEnt(e, center, axis, ang) {
@@ -143,6 +144,7 @@ export function rotateEnt(e, center, axis, ang) {
   const rp = p => r3(V.add(center, V.rot(V.sub(p, center), axis, ang)));
   if (e.t === 'solid' || e.t === 'mesh') { e.o = rp(e.o); e.u = V.norm(V.rot(e.u, axis, ang)); e.v = V.norm(V.rot(e.v, axis, ang)); e.n = V.norm(V.rot(e.n, axis, ang)); }
   else if (e.t === 'line' || e.t === 'dim') { e.a = rp(e.a); e.b = rp(e.b); if (e.off) e.off = V.rot(e.off, axis, ang); }
+  else if (e.t === 'lines') e.segs = e.segs.map(([a, b]) => [rp(a), rp(b)]);
   return e;
 }
 export function scaleEnt(e, center, k) {
@@ -150,6 +152,7 @@ export function scaleEnt(e, center, k) {
   if (e.t === 'solid') { e.o = sp(e.o); e.pts = e.pts.map(p => [round(p[0] * k), round(p[1] * k)]); e.h = round(e.h * k); }
   else if (e.t === 'mesh') { e.o = sp(e.o); e.s = (e.s || 1) * k; }
   else if (e.t === 'line' || e.t === 'dim') { e.a = sp(e.a); e.b = sp(e.b); if (e.off) e.off = V.mul(e.off, k); }
+  else if (e.t === 'lines') e.segs = e.segs.map(([a, b]) => [sp(a), sp(b)]);
   return e;
 }
 export const clone = e => { const c = JSON.parse(JSON.stringify(e)); c.id = newId(); return c; };
@@ -201,9 +204,15 @@ export function bbox(ents) {
   for (const e of ents) {
     if (e.t === 'solid') solidVerts(e).forEach(add);
     else if (e.t === 'line' || e.t === 'dim') { add(e.a); add(e.b); }
-    else if (e.t === 'mesh' && e.bb) { const s = e.s || 1; add(V.add(e.o, V.mul(e.bb[0], s))); add(V.add(e.o, V.mul(e.bb[1], s))); }
+    else if (e.t === 'lines') for (const [a, b] of e.segs) { add(a); add(b); }
+    else if (e.t === 'mesh' && e.bb) meshCorners(e).forEach(add);
   }
   return any ? { mn, mx } : null;
+}
+export function meshCorners(e) {
+  const [a, b] = e.bb, k = e.s || 1, out = [];
+  for (const x of [a[0], b[0]]) for (const y of [a[1], b[1]]) for (const z of [a[2], b[2]]) out.push(toWorld(e, x * k, y * k, z * k));
+  return out;
 }
 export function validateDoc(d) {
   if (!d || d.app !== 'Bangun3D' || !Array.isArray(d.ents)) throw new Error('Bukan file Bangun 3D');
@@ -211,7 +220,7 @@ export function validateDoc(d) {
   d.layers = Array.isArray(d.layers) && d.layers.length ? d.layers : base.layers;
   d.sun = Object.assign(base.sun, d.sun || {});
   d.active = d.layers.some(l => l.name === d.active) ? d.active : d.layers[0].name;
-  d.ents = d.ents.filter(e => e && ['solid', 'line', 'dim', 'mesh'].includes(e.t));
+  d.ents = d.ents.filter(e => e && ['solid', 'line', 'lines', 'dim', 'mesh'].includes(e.t));
   for (const e of d.ents) { if (!e.id) e.id = newId(); if (!e.layer || !d.layers.some(l => l.name === e.layer)) e.layer = d.layers[0].name; if (e.t === 'solid') { e.fm = e.fm || {}; e.mat = e.mat || 'putih'; } }
   return d;
 }
@@ -247,39 +256,85 @@ export const PLACES = [
   { name: 'Jayapura', lat: -2.53, lon: 140.72, tz: 9 }, { name: 'Singapura', lat: 1.35, lon: 103.82, tz: 8 }
 ];
 
-// ---------- impor DXF sederhana (LINE, LWPOLYLINE, POLYLINE, CIRCLE) ----------
+// ---------- impor DXF (LINE, LWPOLYLINE, POLYLINE, CIRCLE, ARC, 3DFACE, INSERT blok) ----------
 export function parseDXF(text) {
-  const L = text.split(/\r?\n/), pairs = [];
-  for (let i = 0; i + 1 < L.length; i += 2) pairs.push([parseInt(L[i].trim(), 10), L[i + 1].trim()]);
-  let inEnt = false, cur = null; const out = { lines: [], loops: [], circles: [] };
-  let poly = null;
-  const flush = () => {
-    if (!cur) return;
-    const g = cur.g;
-    if (cur.type === 'LINE' && !cur.ps) out.lines.push([[+g[10] || 0, +g[20] || 0, +g[30] || 0], [+g[11] || 0, +g[21] || 0, +g[31] || 0]]);
-    if (cur.type === 'CIRCLE') out.circles.push({ c: [+g[10] || 0, +g[20] || 0, +g[30] || 0], r: +g[40] || 0 });
-    if (cur.type === 'LWPOLYLINE' && !cur.ps) { const pts = cur.xs.map((x, k) => [x, cur.ys[k] || 0, +g[38] || 0]); ((+g[70] || 0) & 1 ? out.loops : out.lines).push(...((+g[70] || 0) & 1 ? [pts] : pts.slice(1).map((p, k) => [pts[k], p]))); }
-    if (cur.type === 'VERTEX' && poly) poly.pts.push([+g[10] || 0, +g[20] || 0, +g[30] || 0]);
-    cur = null;
-  };
-  for (const [c, v] of pairs) {
-    if (c === 2 && v === 'ENTITIES') inEnt = true;
-    if (!inEnt) continue;
+  const L = text.split(/\r?\n/), recs = [], blocks = new Map();
+  let sec = '', cur = null, blk = null, wantSec = false;
+  for (let i = 0; i + 1 < L.length; i += 2) {
+    const c = parseInt(L[i].trim(), 10), v = L[i + 1].trim();
     if (c === 0) {
-      flush();
-      if (v === 'ENDSEC') { inEnt = false; continue; }
-      if (v === 'SEQEND' && poly) { if (poly.closed) out.loops.push(poly.pts); else out.lines.push(...poly.pts.slice(1).map((p, k) => [poly.pts[k], p])); poly = null; continue; }
-      cur = { type: v, g: {}, xs: [], ys: [], ps: false };
-      if (v === 'POLYLINE') poly = { pts: [], closed: false, pending: true };
+      if (v === 'SECTION') { sec = ''; cur = null; wantSec = true; continue; }
+      if (v === 'ENDSEC') { sec = ''; cur = null; blk = null; continue; }
+      cur = { type: v, g: [] };
+      if (sec === 'BLOCKS') {
+        if (v === 'BLOCK') { blk = { name: '', base: [0, 0, 0], ents: [], hdr: cur }; continue; }
+        if (v === 'ENDBLK') { if (blk) blocks.set(blk.name, blk); blk = null; cur = null; continue; }
+        if (blk) blk.ents.push(cur);
+      } else if (sec === 'ENTITIES') recs.push(cur);
       continue;
     }
+    if (wantSec) { if (c === 2) sec = v; wantSec = false; continue; }
     if (!cur) continue;
-    if (c === 67 && v === '1') cur.ps = true;
-    if (cur.type === 'LWPOLYLINE' && c === 10) cur.xs.push(+v); else if (cur.type === 'LWPOLYLINE' && c === 20) cur.ys.push(+v);
-    else cur.g[c] = v;
-    if (cur.type === 'POLYLINE' && c === 70 && poly) poly.closed = !!(+v & 1);
+    if (blk && cur === blk.hdr) { if (c === 2) blk.name = v; if (c === 10) blk.base[0] = +v; if (c === 20) blk.base[1] = +v; if (c === 30) blk.base[2] = +v; continue; }
+    cur.g.push([c, v]);
   }
-  flush();
+  const out = { lines: [], loops: [], circles: [], faces: [], blocksMissing: 0 };
+  const get = (r, c, d = 0) => { const x = r.g.find(q => q[0] === c); return x ? +x[1] : d; };
+  const getS = (r, c) => { const x = r.g.find(q => q[0] === c); return x ? x[1] : ''; };
+  const ID = { m: [1, 0, 0, 1, 0, 0], z: 0, sx: 1, sy: 1, sz: 1 }; // m: a b c d e f -> x' = a x + c y + e
+  const ap = (t, p) => [t.m[0] * p[0] + t.m[2] * p[1] + t.m[4], t.m[1] * p[0] + t.m[3] * p[1] + t.m[5], (p[2] || 0) * t.sz + t.z];
+  const conv = (list, t, depth) => {
+    for (let k = 0; k < list.length; k++) {
+      const r = list[k];
+      if (r.g.some(q => q[0] === 67 && q[1] === '1')) continue; // ruang kertas
+      switch (r.type) {
+        case 'LINE': out.lines.push([ap(t, [get(r, 10), get(r, 20), get(r, 30)]), ap(t, [get(r, 11), get(r, 21), get(r, 31)])]); break;
+        case 'LWPOLYLINE': {
+          const xs = r.g.filter(q => q[0] === 10).map(q => +q[1]), ys = r.g.filter(q => q[0] === 20).map(q => +q[1]), el = get(r, 38);
+          const pts = xs.map((x, j) => ap(t, [x, ys[j] || 0, el]));
+          if (pts.length < 2) break;
+          if (get(r, 70) & 1 && pts.length >= 3) out.loops.push(pts); else for (let j = 1; j < pts.length; j++) out.lines.push([pts[j - 1], pts[j]]);
+          break;
+        }
+        case 'POLYLINE': {
+          const fl = get(r, 70), pts = []; let j = k + 1;
+          for (; j < list.length && list[j].type === 'VERTEX'; j++) { const vr = list[j]; if (get(vr, 70) & 128 && !(get(vr, 70) & 64)) continue; pts.push(ap(t, [get(vr, 10), get(vr, 20), get(vr, 30)])); }
+          k = j; // lewati SEQEND
+          if (fl & 64 || fl & 16) break; // jaring poligon: dilewati
+          if (pts.length < 2) break;
+          if (fl & 1 && pts.length >= 3) out.loops.push(pts); else for (let q = 1; q < pts.length; q++) out.lines.push([pts[q - 1], pts[q]]);
+          break;
+        }
+        case 'CIRCLE': case 'ARC': {
+          const c = [get(r, 10), get(r, 20), get(r, 30)], rr = get(r, 40); if (!(rr > 0)) break;
+          const uni = Math.abs(Math.abs(t.sx) - Math.abs(t.sy)) < 1e-9;
+          if (r.type === 'CIRCLE' && uni) { out.circles.push({ c: ap(t, c), r: rr * Math.abs(t.sx) }); break; }
+          let a0 = r.type === 'ARC' ? get(r, 50) : 0, a1 = r.type === 'ARC' ? get(r, 51) : 360; if (a1 <= a0) a1 += 360;
+          const n = Math.max(4, Math.ceil((a1 - a0) / 10)), pts = [];
+          for (let q = 0; q <= n; q++) { const a = (a0 + (a1 - a0) * q / n) * Math.PI / 180; pts.push(ap(t, [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a), c[2]])); }
+          if (r.type === 'CIRCLE') { pts.pop(); out.loops.push(pts); } else for (let q = 1; q < pts.length; q++) out.lines.push([pts[q - 1], pts[q]]);
+          break;
+        }
+        case '3DFACE': {
+          const P = [0, 1, 2, 3].map(q => ap(t, [get(r, 10 + q), get(r, 20 + q), get(r, 30 + q)]));
+          out.faces.push(P); break;
+        }
+        case 'INSERT': {
+          const b = blocks.get(getS(r, 2)); if (!b) { out.blocksMissing++; break; }
+          if (depth > 6) break;
+          const sx = get(r, 41, 1), sy = get(r, 42, 1), sz = get(r, 43, 1), rot = get(r, 50) * Math.PI / 180, ix = get(r, 10), iy = get(r, 20), iz = get(r, 30);
+          const cs = Math.cos(rot), sn = Math.sin(rot);
+          // lokal: (p - base) * s, putar, geser ke titik sisip; lalu transformasi induk
+          const lm = [cs * sx, sn * sx, -sn * sy, cs * sy, 0, 0];
+          lm[4] = ix - (lm[0] * b.base[0] + lm[2] * b.base[1]); lm[5] = iy - (lm[1] * b.base[0] + lm[3] * b.base[1]);
+          const m = t.m, nm = [m[0] * lm[0] + m[2] * lm[1], m[1] * lm[0] + m[3] * lm[1], m[0] * lm[2] + m[2] * lm[3], m[1] * lm[2] + m[3] * lm[3], m[0] * lm[4] + m[2] * lm[5] + m[4], m[1] * lm[4] + m[3] * lm[5] + m[5]];
+          conv(b.ents, { m: nm, z: t.z + (iz - b.base[2] * sz) * t.sz, sx: t.sx * sx, sy: t.sy * sy, sz: t.sz * sz }, depth + 1);
+          break;
+        }
+      }
+    }
+  };
+  conv(recs, ID, 0);
   return out;
 }
 

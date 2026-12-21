@@ -237,11 +237,13 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <div class="sheet glass" id="shMenu"><h3>File <button data-close aria-label="Tutup">✕</button></h3>
   <div class="menu">
     <button data-act="new"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Model baru</button>
-    <button data-act="open"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Buka file .b3d</button>
+    <button data-act="open"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Buka file <small>.b3d, DWG, 3D</small></button>
     <button data-act="save"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Simpan file .b3d</button>
     <button data-act="rename"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ganti nama model</button>
     <div class="hr"></div>
-    <button data-act="dxf"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 16V8h4M8 12h3M14 8l4 8M18 8l-4 8"/></svg>Impor denah DXF <small>mm</small></button>
+    <button data-act="dxf"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 16V8h4M8 12h3M14 8l4 8M18 8l-4 8"/></svg>Impor denah DWG / DXF <small>mm</small></button>
+    <button data-act="imp3d"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12v9M12 12l8-4.5M12 12 4 7.5"/></svg>Impor model 3D <small>GLB, OBJ, FBX…</small></button>
+    <button data-act="skp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>File SketchUp (.skp)</button>
     <button data-act="glb"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor GLB <small>3D, meter</small></button>
     <button data-act="obj"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor OBJ <small>mm</small></button>
     <button data-act="stl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Ekspor STL <small>mm</small></button>
@@ -294,6 +296,28 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
   <div class="row"><label>Garis tepi di realistis</label><button class="toggle" id="tEdgesReal" aria-label="Garis tepi realistis"></button></div>
 </div>
 
+<div class="sheet glass" id="shImport"><h3>Impor model 3D <button data-close aria-label="Tutup">✕</button></h3>
+  <div class="info" id="imName"></div>
+  <div class="row"><label>Satuan di file</label><select id="imUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">meter</option><option value="in">inci</option><option value="ft">kaki (ft)</option></select></div>
+  <div class="row"><label>Sumbu atas di file</label><select id="imUp"><option value="y">Y ke atas</option><option value="z">Z ke atas</option></select></div>
+  <div class="info" id="imSize"></div>
+  <div class="btns"><button class="btn pri" id="imGo">Impor</button><button class="btn" id="imCancel">Batal</button></div>
+  <div class="info" style="margin-top:8px">Model impor bisa dipindah, diputar, diskala, dicat dan diekspor lagi, tetapi tidak bisa didorong/ditarik.</div>
+</div>
+
+<div class="sheet glass" id="shSkp"><h3>File SketchUp (.skp) <button data-close aria-label="Tutup">✕</button></h3>
+  <div class="info" style="color:#d7dee6">Format .skp tertutup milik Trimble dan tidak ada pembaca yang bisa jalan di iPad atau HP tanpa program SketchUp, jadi Bangun 3D belum bisa membukanya langsung.</div>
+  <h4>Cara memindahkan model SketchUp</h4>
+  <ul class="info" style="padding-left:18px;margin:4px 0">
+    <li>SketchUp di komputer: File → Export → 3D Model, pilih COLLADA (.dae), FBX, OBJ atau STL.</li>
+    <li>SketchUp Make 2017: File → Export → 3D Model, pilih COLLADA (.dae) atau Google Earth (.kmz).</li>
+    <li>SketchUp versi web (gratis): menu file → Download → STL.</li>
+    <li>Denah 2D dari SketchUp: ekspor ke DWG atau DXF, lalu pakai Impor denah DWG / DXF.</li>
+  </ul>
+  <div class="info">Lalu buka file hasil ekspor lewat Impor model 3D.</div>
+  <div class="btns"><button class="btn pri" id="bSkp3d">Impor model 3D</button></div>
+</div>
+
 <div id="toast" class="glass"></div>
 
 <div id="help"><div class="card glass">
@@ -310,6 +334,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
     <li>Persegi: tap sudut pertama, lalu tap sudut kedua (atau tekan lalu seret). Ketik <b>4000;3000</b> lalu OK untuk ukuran pas.</li>
     <li>Dorong/Tarik: tekan sisi lalu seret, atau ketik tingginya, mis. <b>3000</b>. Nyalakan "Salin muka" untuk membuat lantai bertingkat.</li>
     <li>Garis: tap titik demi titik. Kembali ke titik awal untuk menutup jadi bidang.</li>
+    <li>Menu file: buka .b3d, impor denah DWG/DXF, impor model 3D (GLB, OBJ, STL, FBX, DAE, KMZ, 3DS, PLY, 3MF, USDZ).</li>
     <li>Pindah dengan "Salin": setelah memindah, ketik <b>x5</b> untuk 5 salinan berjajar.</li>
     <li>Angka yang diketik setelah menggambar mengubah ukuran gambar terakhir. Satuan mm; bisa juga 3m atau 250cm.</li>
     <li>Snap: hijau = titik ujung, biru muda = titik tengah, merah = pada tepi, ungu = searah sumbu.</li>
@@ -330,6 +355,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 window.addEventListener('error',function(e){show('Galat: '+(e.message||e)+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
 window.addEventListener('unhandledrejection',function(e){show('Galat: '+((e.reason&&e.reason.message)||e.reason));});window.__showErr=show;})();
 </script>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
