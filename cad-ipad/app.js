@@ -1016,15 +1016,31 @@ function exportPNG() {
 }
 $('fileIn').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; closePanels();
-  const nm = f.name.replace(/\.[^.]+$/, '');
+  try { await openFileBuf(await f.arrayBuffer(), f.name); } catch (e) { console.error(e); msg('Gagal membuka file: ' + (e.message || e)); }
+};
+async function openFileBuf(buf, fname) {
+  const nm = String(fname || 'gambar').replace(/\.[^.]+$/, '');
+  const head = new Uint8Array(buf.slice(0, 6)), sig = String.fromCharCode(...head); let text;
+  if (/^AC10\d\d/.test(sig)) { msg('Membaca DWG ' + sig + '…'); text = await dwgToDxf(buf); }
+  else if (/\.json$/i.test(fname || '')) { loadJSON(JSON.parse(new TextDecoder().decode(buf)), nm); return; }
+  else {
+    text = decodeDXF(buf);
+    if (!/\.dxf$/i.test(fname || '') && !/^\s*0\s*[\r\n]+\s*SECTION/.test(text.slice(0, 200))) throw new Error('bukan file DWG atau DXF');
+  }
+  importDXF(text, nm);
+}
+/* CAD HP: file DWG/DXF yang dibuka dari aplikasi lain (WA, File) */
+let appReady = false, incomingBusy = false;
+window.cadOpenIncoming = async () => {
+  if (!appReady || incomingBusy || !window.CADAndroid || !window.CADAndroid.incomingName) return;
+  const name = window.CADAndroid.incomingName(); if (!name) return;
+  incomingBusy = true;
   try {
-    const buf = await f.arrayBuffer(); let text;
-    const head = new Uint8Array(buf.slice(0, 6)), sig = String.fromCharCode(...head);
-    if (/^AC10\d\d/.test(sig)) { msg('Membaca DWG ' + sig + '…'); text = await dwgToDxf(buf); }
-    else if (/\.json$/i.test(f.name)) { loadJSON(JSON.parse(new TextDecoder().decode(buf)), nm); return; }
-    else { text = decodeDXF(buf); }
-    importDXF(text, nm);
-  } catch (e) { console.error(e); msg('Gagal membuka file: ' + (e.message || e)); }
+    closePanels(); msg('Membuka ' + name + '…');
+    const r = await fetch('/_masuk?' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('file tidak terbaca');
+    await openFileBuf(await r.arrayBuffer(), name);
+  } catch (e) { console.error(e); msg('Gagal membuka ' + name + ': ' + (e.message || e)); }
+  finally { incomingBusy = false; }
 };
 function decodeDXF(buf) {
   const u8 = new Uint8Array(buf); let t;
@@ -1137,6 +1153,7 @@ function demo() {
   $('fileName').textContent = S.fileName; renderTabs(); syncLayerBtn(); zoomExt(); if (!doc.ents.size) { view.s = Math.min(W, H) / 12000; }
   refreshPrompt(); msg('Siap. Ketuk alat gambar, atau ketik perintah seperti L, C, REC, TR');
   requestAnimationFrame(loop);
+  appReady = true; window.cadOpenIncoming();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.CADAndroid) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
 /* ---------- tombol Kembali Android ---------- */
