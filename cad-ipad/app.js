@@ -595,7 +595,7 @@ const CMDS = {
   MVIEW() {
     if (!S.space) { msg('Viewport dibuat di tab Layout. Ketuk tab Layout dulu'); return null; }
     let a = null;
-    const mk = (p, q) => { const box = doc.extents(e => !e.sp && layerOn(e)), w = Math.abs(q.x - p.x), h = Math.abs(q.y - p.y); const has = isFinite(box[0]); const n = has ? C.fitScale(box, w * .95, h * .95) : 50; return { t: 'V', x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), cx: has ? (box[0] + box[2]) / 2 : 0, cy: has ? (box[1] + box[3]) / 2 : 0, n }; };
+    const mk = (p, q) => { const box = doc.extents(e => !e.sp && layerOn(e)), w = Math.abs(q.x - p.x), h = Math.abs(q.y - p.y); const has = isFinite(box[0]); const n = has ? C.fitScale(box, w * .95, h * .95) : 50; return { t: 'V', ly: doc.ensureLayer('VIEWPORT', 8).name, x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), cx: has ? (box[0] + box[2]) / 2 : 0, cy: has ? (box[1] + box[3]) / 2 : 0, n }; };
     return { label: 'MVIEW', noOrtho: true, get from() { return a; }, prompt: () => a ? 'Sudut lawan viewport' : 'Sudut pertama viewport, atau F untuk isi kertas',
       opts: () => a ? [] : [['F', 'Isi kertas']],
       opt(k) { if (k === 'F') { const [pw, ph] = C.paperSize(doc.layoutOf(S.space)); const e = doc.add(mk({ x: 10, y: 10 }, { x: pw - 10, y: ph - 10 })); commit('MVIEW'); msg('Viewport skala 1:' + e.n); endCmd(); } },
@@ -1051,7 +1051,7 @@ function newLayout() {
   const L = { name: 'Layout' + i, paper: 'A3', portrait: false }; doc.layouts.push(L);
   const [pw, ph] = C.paperSize(L), box = doc.extents(e => !e.sp && layerOn(e)), has = isFinite(box[0]);
   const keep = doc.space; doc.space = L.name;
-  doc.add({ t: 'V', ly: doc.cur, x1: 10, y1: 10, x2: pw - 10, y2: ph - 10, cx: has ? (box[0] + box[2]) / 2 : 0, cy: has ? (box[1] + box[3]) / 2 : 0, n: has ? C.fitScale(box, (pw - 20) * .95, (ph - 20) * .95) : 50 });
+  doc.add({ t: 'V', ly: doc.ensureLayer('VIEWPORT', 8).name, x1: 10, y1: 10, x2: pw - 10, y2: ph - 10, cx: has ? (box[0] + box[2]) / 2 : 0, cy: has ? (box[1] + box[3]) / 2 : 0, n: has ? C.fitScale(box, (pw - 20) * .95, (ph - 20) * .95) : 50 });
   doc.space = keep; commit('Layout baru');
   switchSpace(L.name); msg(L.name + ' dibuat: kertas A3 lanskap dengan satu viewport'); autosave();
 }
@@ -1074,7 +1074,7 @@ $('loPaper').onchange = $('loOri').onchange = () => { const L = doc.layoutOf(S.s
 $('loRename').onclick = () => { const L = doc.layoutOf(S.space); if (!L) return; askText('Nama layout', L.name, v => { v = (v || '').trim().replace(/[_\/\\]/g, ' '); if (!v || v === L.name) return; if (doc.layoutOf(v) || v.toUpperCase() === 'MODEL') { msg('Nama sudah dipakai'); return; } const old = L.name; for (const e of [...doc.ents.values()]) if (e.sp === old) doc.replace(e.id, Object.assign({}, e, { sp: v })); commit('Ganti nama layout'); L.name = v; views[v] = views[old]; S.space = v; doc.space = v; renderTabs(); renderLayoutPanel(); switchSpace(v); }); };
 $('loFrame').onclick = () => {
   const L = doc.layoutOf(S.space); if (!L) return; const tb = C.titleBlock(L);
-  for (const e of tb.ents) doc.add(Object.assign({}, e, { ly: doc.cur }));
+  const kop = doc.ensureLayer('KOP', 7).name; for (const e of tb.ents) doc.add(Object.assign({}, e, { ly: kop }));
   const vps = doc.inSpace(S.space).filter(e => e.t === 'V');
   if (vps.length === 1) { const v = vps[0], a = tb.area, box = doc.extents(e => !e.sp && layerOn(e)); doc.replace(v.id, Object.assign({}, v, { x1: a[0], y1: a[1], x2: a[2], y2: a[3] }, isFinite(box[0]) ? { n: C.fitScale(box, (a[2] - a[0]) * .95, (a[3] - a[1]) * .95) } : {})); }
   commit('Bingkai dan kop'); closePanels(); redraw(); msg('Bingkai dan kop ditambahkan. Ketuk teks kop lalu Properti untuk mengisi');
