@@ -304,7 +304,7 @@ function refreshPrompt() {
     if (cmd.selecting) setPrompt(`${cmd.label}: pilih objek (${S.sel.size} terpilih), lalu Enter`);
     else setPrompt(cmd.label + ': ' + (typeof cmd.prompt === 'function' ? cmd.prompt() : cmd.prompt));
   } else setPrompt(S.sel.size ? `${S.sel.size} objek terpilih. Ketuk perintah, geser grip biru, atau Esc` : 'Perintah:');
-  $('typed').textContent = S.typed;
+  const ti = $('typed'); if (ti.value !== S.typed) ti.value = S.typed;
   const opts = cmd ? (cmd.selecting ? [['ENTER', 'Selesai pilih']] : (typeof cmd.opts === 'function' ? cmd.opts() : cmd.opts || [])) : [];
   const box = $('opts'); box.innerHTML = '';
   for (const [k, l] of opts) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = l; b.onclick = () => { if (k === 'ENTER') doEnter(); else handleText(k); }; box.appendChild(b); }
@@ -769,15 +769,20 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Delete') { e.preventDefault(); if (S.sel.size && !cmd) startCmd('ERASE'); return; }
   if (e.key.length === 1) { e.preventDefault(); S.typed += e.key.toUpperCase(); refreshPrompt(); }
 });
-$('keypad').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
-  if (k === 'BS') S.typed = S.typed.slice(0, -1); else if (k === 'ENT') { doEnter(); return; } else if (k === 'ESC') { doEsc(); return; } else S.typed += k;
-  refreshPrompt();
+const tIn = $('typed');
+tIn.addEventListener('input', () => {
+  const v = tIn.value;
+  if (/\s$/.test(v) && !(cmd && cmd.textMode)) { S.typed = v.trim(); tIn.value = S.typed; doEnter(); return; }
+  S.typed = v; refreshPrompt();
 });
-$('btnKeypad').onclick = () => { document.body.classList.toggle('kp'); LS.set('kp', document.body.classList.contains('kp')); setTimeout(resize, 50); };
+tIn.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); S.typed = tIn.value; doEnter(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); doEsc(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !tIn.value) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+});
 $('btnEnter').onclick = doEnter; $('btnEsc').onclick = doEsc;
-$('btnType').onclick = () => askText('Ketik perintah atau nilai', S.typed, v => { if (v != null) handleText(v); }, 'mis. L, 1500, @600,300, 45');
-if (LS.get('kp', true)) document.body.classList.add('kp');
+$('btnType').onclick = () => { tIn.focus(); try { tIn.setSelectionRange(tIn.value.length, tIn.value.length); } catch (e) { } };
+
 
 /* ---------- toggle status ---------- */
 function toggle(k) {
@@ -1108,6 +1113,7 @@ function demo() {
 })();
 /* ---------- tombol Kembali Android ---------- */
 function cadBack() {
+  if (document.activeElement === $('typed')) { $('typed').blur(); return true; }
   const cp = $('colorpick'); if (cp.classList.contains('open')) { cp.classList.remove('open'); return true; }
   if ($('tdlg').classList.contains('open')) { $('tdCancel').click(); return true; }
   if ($('dlg').classList.contains('open')) { $('dlgCancel').click(); return true; }

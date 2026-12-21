@@ -16,7 +16,7 @@ Semua objek digambar 1:1 dalam milimeter di model space.
 ## Cara pakai singkat
 - **Jari**: ketuk untuk titik (dengan snap), tahan sebentar untuk kursor presisi di atas jari, geser satu jari untuk pan, cubit dua jari untuk zoom, ketuk dua jari untuk undo, ketuk tiga jari untuk redo.
 - **Apple Pencil**: ketuk untuk titik, seret di area kosong untuk jendela seleksi (kiri ke kanan = window, kanan ke kiri = crossing).
-- **Keyboard / papan angka**: ketik perintah dan nilai seperti di AutoCAD, Enter atau Spasi untuk menjalankan, Enter kosong mengulang perintah terakhir.
+- **Keyboard**: ketuk baris perintah (atau tombol Ketik) untuk membuka keyboard HP/iPad, lalu ketik perintah dan nilai seperti di AutoCAD. Enter atau Spasi menjalankan, Enter kosong mengulang perintah terakhir. Keyboard fisik juga bisa langsung dipakai.
 - Koordinat: `x,y` absolut, `@dx,dy` relatif, `@panjang<sudut` polar, atau ketik angka saja untuk jarak searah kursor.
 
 ## Perintah
