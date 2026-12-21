@@ -1,4 +1,4 @@
-/* CAD iPad - antarmuka, input sentuh/Pencil, perintah ala AutoCAD */
+/* RCAD Mobile (dulu CAD iPad) - antarmuka, input sentuh/Pencil, perintah ala AutoCAD */
 (() => {
 'use strict';
 const C = window.CAD, TAU = Math.PI * 2;
@@ -19,7 +19,7 @@ const redraw = () => { needDraw = true; };
 
 /* ---------- koordinat ---------- */
 const IS_ANDROID = /Android/i.test(navigator.userAgent) || !!window.CADAndroid, DEV = IS_ANDROID ? 'HP' : 'iPad';
-if (IS_ANDROID) { document.title = 'CAD HP'; for (const id of ['mOpen', 'mSave']) { const b = document.getElementById(id); if (b) b.textContent = b.textContent.replace('iPad', 'HP'); } document.querySelectorAll('#filemenu .muted').forEach(p => { p.textContent = p.textContent.replace(/iPad/g, 'HP').replace(' atau Apple Pencil', '').replace('jari atau Apple Pencil', 'jari'); }); }
+if (IS_ANDROID) { document.title = 'RCAD Mobile'; for (const id of ['mOpen', 'mSave']) { const b = document.getElementById(id); if (b) b.textContent = b.textContent.replace('iPad', 'HP'); } document.querySelectorAll('#filemenu .muted').forEach(p => { p.textContent = p.textContent.replace(/iPad/g, 'HP').replace(' atau Apple Pencil', '').replace('jari atau Apple Pencil', 'jari'); }); }
 const toScr = (x, y) => ({ x: (x - view.x) * view.s + W / 2, y: (view.y - y) * view.s + H / 2 });
 const toW = (sx, sy) => ({ x: (sx - W / 2) / view.s + view.x, y: view.y - (sy - H / 2) / view.s });
 const fmt = v => C.fmtNum(v, Math.abs(v) < 100 ? 2 : 1);
@@ -1029,7 +1029,7 @@ async function openFileBuf(buf, fname) {
   }
   importDXF(text, nm);
 }
-/* CAD HP: file DWG/DXF yang dibuka dari aplikasi lain (WA, File) */
+/* RCAD Mobile Android: file DWG/DXF yang dibuka dari aplikasi lain (WA, File) */
 let appReady = false, incomingBusy = false;
 window.cadOpenIncoming = async () => {
   if (!appReady || incomingBusy || !window.CADAndroid || !window.CADAndroid.incomingName) return;

@@ -1,7 +1,7 @@
 {
-  "name": "CAD iPad",
-  "short_name": "CAD iPad",
-  "description": "Aplikasi CAD 2D ala AutoCAD untuk iPad, mm, DXF dan DWG",
+  "name": "RCAD Mobile",
+  "short_name": "RCAD Mobile",
+  "description": "RCAD Mobile, aplikasi CAD 2D ala AutoCAD untuk iPad dan HP, mm, DXF dan DWG",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
