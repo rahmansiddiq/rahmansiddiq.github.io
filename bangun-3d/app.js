@@ -1208,6 +1208,41 @@ async function openAny(f) {
   }
   toast('Jenis file .' + ext + ' belum bisa dibuka. Yang bisa: .b3d, SKP, DWG, DXF, GLB, OBJ, STL, FBX, DAE, KMZ, 3DS, PLY, 3MF, USDZ');
 }
+// R3D Mobile Android: file yang diketuk di aplikasi lain (WA, File) dibuka langsung di sini
+const OPENABLE = ['b3d', 'json', 'dwg', 'dxf', ...EXT3D];
+function guessExt(buf, name) {
+  const e = extOf(name || ''); if (OPENABLE.includes(e)) return name;
+  const u = new Uint8Array(buf, 0, Math.min(64, buf.byteLength)), asc = new TextDecoder('latin1').decode(u);
+  const head = n => new TextDecoder('latin1').decode(new Uint8Array(buf, 0, Math.min(n, buf.byteLength)));
+  let x = '';
+  if (/SketchUp/i.test(new TextDecoder('utf-16le').decode(u.subarray(0, 40)))) x = 'skp';
+  else if (/^AC10\d\d/.test(asc)) x = 'dwg';
+  else if (asc.startsWith('glTF')) x = 'glb';
+  else if (/^\s*\{/.test(asc) && /"app"\s*:\s*"Bangun3D"/.test(head(400))) x = 'b3d';
+  else if (/^\s*0\s*[\r\n]+\s*SECTION/.test(asc)) x = 'dxf';
+  else if (asc.startsWith('Kaydara FBX')) x = 'fbx';
+  else if (asc.startsWith('ply')) x = 'ply';
+  else if (/<COLLADA/i.test(head(1000))) x = 'dae';
+  else if (/^solid\s/.test(asc) || (buf.byteLength > 84 && buf.byteLength === 84 + 50 * new DataView(buf).getUint32(80, true))) x = 'stl';
+  else if (/^(#|v |o |g |mtllib)/m.test(asc)) x = 'obj';
+  if (!x) throw new Error('jenis file tidak dikenali');
+  return (name || 'file').replace(/\.[^.]*$/, '') + '.' + x;
+}
+let appReady = false, incomingBusy = false;
+window.b3dOpenIncoming = async () => {
+  const A = window.B3DAndroid;
+  if (!appReady || incomingBusy || !A || !A.incomingName) return;
+  const raw = A.incomingName(); if (!raw) return;
+  incomingBusy = true;
+  try {
+    closeSheets(); toast('Membuka ' + raw + '…', 6000);
+    const r = await fetch('/_masuk?' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('file tidak terbaca');
+    const buf = await r.arrayBuffer(); try { A.incomingDone && A.incomingDone(); } catch (e) { }
+    const name = guessExt(buf, raw);
+    await openAny({ name, arrayBuffer: async () => buf, text: async () => decodeText(buf) });
+  } catch (e) { console.error(e); toast('Gagal membuka ' + raw + ': ' + (e.message || e), 6000); }
+  finally { incomingBusy = false; }
+};
 function decodeText(buf) { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); } }
 $('#fileIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1428,6 +1463,7 @@ doc = G.newDoc();
 $('#bShadow').classList.toggle('on', st.shadows); $('#tShadow').classList.toggle('on', st.shadows); $('#tGrid').classList.toggle('on', st.grid); $('#tEdgesReal').classList.toggle('on', st.edgesReal); $('#tSnapStep').value = String(st.snapStep);
 resize(); applyMode(); afterDocLoad(true); setTool('pilih'); updUndo();
 requestAnimationFrame(frame);
+appReady = true; window.b3dOpenIncoming();
 try { if (!localStorage.getItem('bangun3d-help')) $('#help').classList.add('show'); } catch (e) { }
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.B3DAndroid) { navigator.serviceWorker.register('sw.js').catch(() => { }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
@@ -1435,4 +1471,4 @@ window.b3dMsg = t => toast(String(t)); window.b3dPause = () => saveNow();
 // tombol Kembali Android
 window.b3dBack = () => { if (document.querySelector('.sheet.show')) { closeSheets(); return true; } if ($('#help').classList.contains('show')) { $('#help').classList.remove('show'); return true; } if (busy()) { cancelTool(); sync(); ui(); return true; } if (tool !== 'pilih') { setTool('pilih'); return true; } return false; };
 // untuk uji otomatis
-window.__b3d = { openLast, readLast, get touched() { return touched; }, NOGL, G, openAny, assets, saveNow, IDB, get fileIn() { return $('#fileIn'); }, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };
+window.__b3d = { guessExt, openLast, readLast, get touched() { return touched; }, NOGL, G, openAny, assets, saveNow, IDB, get fileIn() { return $('#fileIn'); }, get doc() { return doc; }, st, setTool, TOOL, get T() { return T; }, get cam() { return cam; }, proj, sync, pick, camS, applyCam, setView, renderer, scene, objs, commitTyped, setTyped: s => typed = s, sampleDoc, updateSun, importDXF, undo, redo, get undoN() { return undoS.length; }, frame: () => { needR = true; frame(); } };
