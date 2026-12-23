@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=5d06a51e';
-import{Sky,U,ROUNDS}from'./sky.js?v=5d06a51e';import{build,water,ripples,landW as land}from'./world.js?v=5d06a51e';import{birds}from'./models.js?v=5d06a51e';import{rack}from'./weapons.js?v=5d06a51e';import*as D from'./data.js?v=5d06a51e';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=5d06a51e';import*as S from'./audio.js?v=5d06a51e';
-const APK=window.Aplikasi||null;const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>window.__manual?setTimeout(r):requestAnimationFrame(r)),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
+import{Efek,Jauh}from'./gfx.js?v=37e57864';
+import{Sky,U,ROUNDS}from'./sky.js?v=37e57864';import{build,water,ripples,landW as land}from'./world.js?v=37e57864';import{birds}from'./models.js?v=37e57864';import{rack}from'./weapons.js?v=37e57864';import*as D from'./data.js?v=37e57864';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=37e57864';import*as S from'./audio.js?v=37e57864';
+const APK=window.Aplikasi||null;const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>{if(window.__manual){setTimeout(r);return}const t=setTimeout(r,45);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(r)})}),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 // catatan kartu grafis pernah berhenti: 7 hari ke depan game berjalan dalam mode aman
 let putus={n:0,t:0};try{putus={...putus,...JSON.parse(localStorage.getItem('rawa-putus')||'{}')}}catch{}const aman=Date.now()-putus.t<6048e5;
