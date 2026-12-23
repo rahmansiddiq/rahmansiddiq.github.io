@@ -34,7 +34,7 @@ vec3 kabut(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);return kab
 C.fog_fragment = '#ifdef USE_FOG\n#ifdef STANDARD\ngl_FragColor.rgb=kabutJ(gl_FragColor.rgb,-Vd,jrK);\n#else\ngl_FragColor.rgb=kabut(gl_FragColor.rgb,vWP);\n#endif\n#endif';
 C.shadowmap_pars_fragment = `
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
-varying vec4 vDirectionalShadowCoord[NUM_DIR_LIGHT_SHADOWS];uniform highp sampler2DShadow uBy0;uniform vec3 uByN,uByB;
+uniform mat4 directionalShadowMatrix[NUM_DIR_LIGHT_SHADOWS];uniform highp sampler2DShadow uBy0;uniform vec3 uByN,uByB;
 #if NUM_DIR_LIGHT_SHADOWS > 1
 uniform highp sampler2DShadow uBy1;
 #endif
@@ -52,14 +52,14 @@ return(w0.x*w0.y*texture(m,vec3(b+a,z))+w1.x*w0.y*texture(m,vec3(b+vec2(c.x,a.y)
 return texture(m,p);
 #endif
 }
-float bayang(){float r=1.;
-vec3 a=vDirectionalShadowCoord[0].xyz;vec2 q=abs(a.xy-.5);float w=smoothstep(.49,.44,max(q.x,q.y))*step(a.z,1.);
+float bayang(vec3 N){float r=1.;
+vec3 a=(directionalShadowMatrix[0]*vec4(vWP+N*.03,1.)).xyz;vec2 q=abs(a.xy-.5);float w=smoothstep(.49,.44,max(q.x,q.y))*step(a.z,1.);
 #if NUM_DIR_LIGHT_SHADOWS > 1
 if(w<1.){
 #if NUM_DIR_LIGHT_SHADOWS > 2
-vec3 c=vDirectionalShadowCoord[2].xyz;vec2 h=abs(c.xy-.5);float t=smoothstep(.49,.45,max(h.x,h.y))*step(c.z,1.);if(t>0.)r=pcf(uBy2,vec3(c.xy,c.z+uByB.z),uByN.z);if(t<1.){
+vec3 c=(directionalShadowMatrix[2]*vec4(vWP+N*.12,1.)).xyz;vec2 h=abs(c.xy-.5);float t=smoothstep(.49,.45,max(h.x,h.y))*step(c.z,1.);if(t>0.)r=pcf(uBy2,vec3(c.xy,c.z+uByB.z),uByN.z);if(t<1.){
 #endif
-vec3 b=vDirectionalShadowCoord[1].xyz;vec2 g=abs(b.xy-.5);float v=smoothstep(.495,.46,max(g.x,g.y))*step(b.z,1.);float j=v>0.?mix(1.,pcf(uBy1,vec3(b.xy,b.z+uByB.y),uByN.y),v):1.;
+vec3 b=(directionalShadowMatrix[1]*vec4(vWP+N*.35,1.)).xyz;vec2 g=abs(b.xy-.5);float v=smoothstep(.495,.46,max(g.x,g.y))*step(b.z,1.);float j=v>0.?mix(1.,pcf(uBy1,vec3(b.xy,b.z+uByB.y),uByN.y),v):1.;
 #if NUM_DIR_LIGHT_SHADOWS > 2
 r=mix(j,r,t);}
 #else
@@ -112,7 +112,7 @@ float kr=clamp(roughnessFactor,.055,1.);
 vec3 alb_=diffuseColor.rgb*(1.-metalnessFactor),albP=alb_*RECIPROCAL_PI,F0_=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
 float NVs=dot(normal,Vd),NV=clamp(abs(NVs),.004,1.),NL=dot(normal,uArah),LV=dot(uArah,Vd),bygM=1.;
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
-if(NL>AMBANG_B&&receiveShadow)bygM=bayang();
+if(NL>AMBANG_B&&receiveShadow)bygM=bayang(normalize(vNormal));
 #endif
 vec3 Sn=uWM*(max(NL,0.)*bygM);float hq=max(NL+NVs,0.),nh=hq*hq/(2.0002+2.*LV),lh=max(.1,.5+.5*LV)*12.566;
 reflectedLight.directDiffuse=Sn*albP;{float a=kr*kr,b=a*a,d=nh*(b-1.)+1.;reflectedLight.directSpecular=Sn*F0_*min(b/(d*d*lh*(a+.5)),900.);}
@@ -160,7 +160,7 @@ gl_FragColor=vec4(outgoingLight,diffuseColor.a);
 `;
 { // kerangka shader untuk semua material dunia (menggantikan bawaan three.js yang jauh lebih panjang)
   const I = L => L.split(' ').map(n => `#include <${n}>\n`).join(''), S = THREE.ShaderLib.physical;
-  S.vertexShader = '#define STANDARD\n' + I('common uv_pars_vertex color_pars_vertex fog_pars_vertex normal_pars_vertex shadowmap_pars_vertex') + 'void main(){\n' + I('uv_vertex color_vertex beginnormal_vertex defaultnormal_vertex normal_vertex begin_vertex project_vertex worldpos_vertex shadowmap_vertex') + 'vWP=worldPosition.xyz;\n}';
+  S.vertexShader = '#define STANDARD\n' + I('common uv_pars_vertex color_pars_vertex fog_pars_vertex normal_pars_vertex') + 'void main(){\n' + I('uv_vertex color_vertex beginnormal_vertex defaultnormal_vertex normal_vertex begin_vertex project_vertex worldpos_vertex') + 'vWP=worldPosition.xyz;\n}';
   S.fragmentShader = '#define STANDARD\nuniform vec3 diffuse,emissive;uniform float roughness,metalness,opacity;\n' + I('common color_pars_fragment uv_pars_fragment map_pars_fragment alphatest_pars_fragment emissivemap_pars_fragment envmap_common_pars_fragment fog_pars_fragment normal_pars_fragment shadowmap_pars_fragment normalmap_pars_fragment') + CAHAYA_PARS + 'void main(){\nvec4 diffuseColor=vec4(diffuse,opacity);ReflectedLight reflectedLight;vec3 totalEmissiveRadiance=emissive,Vd=cameraPosition-vWP;float jrK=length(Vd);Vd/=jrK;\n' + I('map_fragment color_fragment alphatest_fragment roughnessmap_fragment metalnessmap_fragment normal_fragment_begin normal_fragment_maps emissivemap_fragment') + CAHAYA + I('aomap_fragment') + 'vec3 outgoingLight=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+reflectedLight.directSpecular+reflectedLight.indirectSpecular+totalEmissiveRadiance;\n' + I('opaque_fragment fog_fragment') + '}';
 }
 const asliBC = THREE.Material.prototype.onBeforeCompile;
@@ -170,7 +170,7 @@ export const PASANG = new Set(); // semua material dunia, supaya bisa disusun ul
 export const KUAL = { halus: true };
 // ---------------- langit
 const GL_LANGIT = `${BIT}varying vec3 vD;uniform float uMat,uBintang;uniform vec3 uBulan;
-float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<OKT;i++){s+=a*vn(p);p=p*2.03+vec2(3.1,1.7);a*=.5;}return s;}
+uniform highp sampler2D uGumpal;float fb(vec2 p){return texture2D(uGumpal,p/32.).r;}
 void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 h=cakra(normalize(vec3(d.x,0.,d.z)));vec3 c=mix(h,uZen,1.-exp(-y*4.2));float s=max(dot(d,uSM),0.);c+=uGlo*(pow(s,48.)*.55+pow(s,350.)*1.2)*uMat;
 if(d.y<0.)c=mix(h,uHor*.42+uZen*.12,smoothstep(0.,-.10,d.y));
 if(uBintang>.01&&d.y>0.){vec3 g=floor(d*210.);float r=h3(g);vec3 f=fract(d*210.)-.5;c+=vec3(.9,.95,1.)*step(.9965,r)*smoothstep(.32,.0,length(f))*uBintang*(.5+.5*sin(uT*2.+r*900.))*smoothstep(0.,.25,d.y);float bl=dot(d,uBulan);c+=vec3(1.1,1.12,1.05)*smoothstep(.99955,.9997,bl)*uBintang*1.5*(.75+.25*vn(d.xy*140.))+vec3(.10,.13,.20)*pow(max(bl,0.),90.)*uBintang;}
@@ -187,22 +187,28 @@ if(d.y<0.){vec3 t=(uHor*.5+uZen*.5+uWM*max(uSM.y,0.)*.5)*vec3(.26,.25,.24);c=mix
 #endif
 gl_FragColor=vec4(c,1.);}`;
 const VS = 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}';
+// gumpalan awan: lima lapis gangguan yang bisa diulang tanpa sambungan
+const GL_GUMPAL = `varying vec2 vU;uniform highp sampler2D d;float v(vec2 p,float n){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);
+#define Q(X,Y) texelFetch(d,ivec2(mod(i+vec2(X,Y),n)),0).r
+return mix(mix(Q(0,0),Q(1,0),f.x),mix(Q(0,1),Q(1,1),f.x),f.y);}
+void main(){vec2 p=vU*32.;float a=.5,s=0.,n=32.;for(int i=0;i<5;i++){s+=a*v(p,min(n,256.));p=p*2.+vec2(37.,71.);n*=2.;a*=.5;}gl_FragColor=vec4(s,0.,0.,1.);}`;
 const lerp = (a, b, t) => a + (b - a) * t, KUNCI = [ // tinggi matahari: zenit, cakrawala, pijar, sinar(warna*kuat), langit->bola, ekspos
   [-20, [.013, .022, .054], [.050, .058, .092], [0, 0, 0], [.40, .54, .86], 1.0, 2.3], [-9, [.022, .037, .098], [.100, .084, .115], [.12, .045, .025], [.30, .39, .62], 1., 2.1], [-4, [.045, .078, .19], [.34, .19, .17], [.70, .24, .08], [.10, .08, .10], 1., 1.6],
   [0, [.10, .18, .40], [.74, .40, .25], [1.5, .56, .17], [1.5, .52, .17], 1., 1.40], [5, [.14, .27, .56], [.86, .60, .40], [1.5, .78, .32], [3.6, 1.85, .85], 1., 1.26], [13, [.14, .31, .68], [.76, .74, .72], [1.0, .76, .46], [4.5, 3.2, 2.1], 1., 1.14], [32, [.115, .30, .72], [.58, .74, .92], [.55, .52, .42], [4.7, 4.1, 3.3], 1., 1.02], [90, [.09, .26, .70], [.52, .72, .94], [.45, .45, .40], [4.9, 4.5, 3.9], 1., .96]];
 const GL_IRR = `varying vec2 vU;uniform samplerCube s;uniform float muka,lod;vec3 arah(float f,vec2 q){return f<.5?vec3(1.,-q.y,-q.x):f<1.5?vec3(-1.,-q.y,q.x):f<2.5?vec3(q.x,1.,q.y):f<3.5?vec3(q.x,-1.,-q.y):f<4.5?vec3(q.x,-q.y,1.):vec3(-q.x,-q.y,-1.);}
 void main(){vec3 n=normalize(arah(muka,vU*2.-1.)),a=vec3(0.);float w=0.;for(int f=0;f<6;f++)for(int y=0;y<8;y++)for(int x=0;x<8;x++){vec2 q=(vec2(x,y)+.5)/4.-1.;vec3 d=arah(float(f),q);float l=dot(d,d),k=max(dot(n,d),0.)/(l*l);if(k>0.){a+=min(textureLod(s,d,lod).rgb,vec3(30.))*k;w+=k;}}gl_FragColor=vec4(a/w,1.);}`;
+const kubus = (n, o) => { const t = new THREE.WebGLCubeRenderTarget(n, { type: THREE.HalfFloatType, format: THREE.RGBFormat, ...o }); t.texture.internalFormat = 'R11F_G11F_B10F'; return t; };
 const acakan = () => { const n = 256, d = new Uint8Array(n * n); let a = 1234567; for (let i = 0; i < d.length; i++) { a = Math.imul(a ^ a >>> 15, 2246822519) + 1013904223 | 0; d[i] = (a ^ a >>> 13) >>> 24; } const t = new THREE.DataTexture(d, n, n, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
 export class Langit {
   constructor(R, scene) {
     { const f = R.shadowMap.render, w = R.state.buffers.color; R.shadowMap.render = function (...a) { w.setMask(false); w.setLocked(true); f.apply(this, a); w.setLocked(false); w.setMask(true); }; }
-    this.R = R; this.scene = scene; this.jam = 16.6; U.uDr.value = acakan(); const u = { uMat: { value: 1 }, uBintang: { value: 0 }, uBulan: { value: new THREE.Vector3(-.3, .7, .5).normalize() } }; this.u = u; for (const k in U) u[k] = U[k];
-    const g = new THREE.SphereGeometry(1, 48, 32), m = p => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: `#define OKT ${p ? 3 : 5}\n${p ? '#define PANTUL\n' : ''}` + GL_LANGIT, side: 1, depthWrite: false, fog: false });
+    this.R = R; this.scene = scene; this.jam = 16.6; U.uDr.value = acakan(); { const g = this.gumpal = new THREE.WebGLRenderTarget(1024, 1024, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: GL_GUMPAL, uniforms: { d: U.uDr }, depthTest: false, depthWrite: false })), S = new THREE.Scene(); q.frustumCulled = false; S.add(q); const t = R.getRenderTarget(); R.setRenderTarget(g); R.render(S, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); R.setRenderTarget(t); q.material.dispose(); q.geometry.dispose(); } const u = { uGumpal: { value: this.gumpal.texture }, uMat: { value: 1 }, uBintang: { value: 0 }, uBulan: { value: new THREE.Vector3(-.3, .7, .5).normalize() } }; this.u = u; for (const k in U) u[k] = U[k];
+    const g = new THREE.SphereGeometry(1, 48, 32), m = p => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: (p ? '#define PANTUL\n' : '') + GL_LANGIT, side: 1, depthWrite: false, fog: false });
     // kubah digambar paling akhir: hanya piksel yang benar-benar langit yang dihitung
     this.kubah = new THREE.Mesh(g, m(false)); this.kubah.frustumCulled = false; this.kubah.renderOrder = 6; this.kubah.scale.setScalar(1000); scene.add(this.kubah);
     this.sk = new THREE.Scene(); const k2 = new THREE.Mesh(g, m(true)); k2.frustumCulled = false; this.sk.add(k2); this.tl = -99; this.giliran = 0;
     // peta redam 16 px untuk cahaya sekitar, dihitung dari peta langit
-    this.irr = new THREE.WebGLCubeRenderTarget(16, { type: THREE.HalfFloatType, generateMipmaps: false }); this.irrM = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: GL_IRR, uniforms: { s: { value: null }, muka: { value: 0 }, lod: { value: 3 } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending }); this.irrS = new THREE.Scene(); this.irrS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.irrM)); this.irrS.children[0].frustumCulled = false; this.irrC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); U.uIrr.value = this.irr.texture;
+    this.irr = kubus(16, { depthBuffer: false, generateMipmaps: false }); this.irrM = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: GL_IRR, uniforms: { s: { value: null }, muka: { value: 0 }, lod: { value: 3 } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending }); this.irrS = new THREE.Scene(); this.irrS.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.irrM)); this.irrS.children[0].frustumCulled = false; this.irrC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); U.uIrr.value = this.irr.texture;
     const d = new THREE.DataTexture(new Uint8Array(4 * 16), 1, 16); d.mapping = THREE.CubeUVReflectionMapping; d.needsUpdate = true; scene.environment = d; // penanda saja: menyalakan jalur cahaya sekitar di shader
     this.L = [0, 1, 2].map(i => { const l = new THREE.DirectionalLight(0xffffff, i ? 0 : 1); l.castShadow = true; return l; }); this.atur = { dekat: 42, jauh: 380, tengah: 128 }; const [a, b, c] = this.L; b.shadow.autoUpdate = c.shadow.autoUpdate = false; a.shadow.bias = -.0004; b.shadow.bias = -.0011; c.shadow.bias = -.0006; a.shadow.normalBias = .03; b.shadow.normalBias = .35; c.shadow.normalBias = .12;
     scene.fog = new THREE.FogExp2(0xffffff, .001); this.ekspos = 1; this.arah = new THREE.Vector3(); this.kab = 1; this.pusat = new THREE.Vector3(1e9, 0, 0); this.pusatT = new THREE.Vector3(1e9, 0, 0); this.arahJ = new THREE.Vector3(); this.arahT = new THREE.Vector3(); this.nT = 0; this.warna = { sorot: new THREE.Color(1, 1, 1), teduh: new THREE.Color(1, 1, 1) }; this.terapkan();
@@ -210,7 +216,7 @@ export class Langit {
   // sesuaikan ukuran bayangan dan peta pantulan dengan mutu yang dipilih; aman dipanggil saat bermain
   terapkan() {
     const n = KUAL.kaskade || 2, uk = [KUAL.bay, KUAL.bayJ, KUAL.bayT || 2048], S = this.scene; this.L.forEach((l, i) => { const pakai = i < n; if (pakai && !l.parent) S.add(l, l.target); else if (!pakai && l.parent) S.remove(l, l.target); const s = l.shadow; if (!pakai) { s.map?.depthTexture?.dispose(); s.map?.dispose(); s.map = null; U['uBy' + i].value = null; return; } if (s.map && s.map.width === uk[i]) return; s.map?.depthTexture?.dispose(); s.map?.dispose(); const d = new THREE.DepthTexture(uk[i], uk[i], THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; s.mapSize.setScalar(uk[i]); s.map = new THREE.WebGLRenderTarget(uk[i], uk[i], { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); U['uBy' + i].value = d; s.needsUpdate = true; this.siapB = false; }); U.uByN.value.set(...uk); this.pusat.x = this.pusatT.x = 1e9; this.paksaJ = true;
-    const p = KUAL.pantul || 64; if (this.pk !== p) { this.pk = p; for (const c of this.kb || []) c.dispose(); this.kb = [0, 1].map(() => new THREE.WebGLCubeRenderTarget(p, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })); this.cc = new THREE.CubeCamera(.25, 1400, this.kb[0]); this.cc.coordinateSystem = this.R.coordinateSystem; this.cc.updateCoordinateSystem(); U.uCerL.value.x = Math.log2(p) - 1.6; this.irrM.uniforms.lod.value = Math.log2(p / 8); this.tl = -99; this.muka = 0; }
+    const p = KUAL.pantul || 64; if (this.pk !== p) { this.pk = p; for (const c of this.kb || []) c.dispose(); this.kb = [0, 1].map(() => kubus(p, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })); this.cc = new THREE.CubeCamera(.25, 1400, this.kb[0]); this.cc.coordinateSystem = this.R.coordinateSystem; this.cc.updateCoordinateSystem(); U.uCerL.value.x = Math.log2(p) - 1.6; this.irrM.uniforms.lod.value = Math.log2(p / 8); this.tl = -99; this.muka = 0; }
   }
   waktu(jam, hujan = 0) { // jam 0-24
     this.jam = jam; const t = (jam - 6.05) / 12 * Math.PI, e = Math.sin(t) * 78; const el = e * Math.PI / 180, az = Math.PI * .5 - (jam - 12) / 12 * Math.PI * .92; // terbit timur, terbenam barat (di balik jembatan)

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U, KUAL } from './inti.js';
 const QV = 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const qs = (f, u, d = {}, o = {}) => new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: f, uniforms: u, defines: d, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, ...o });
+const qs = (f, u, d = {}, o = {}) => new THREE.ShaderMaterial({ vertexShader: o.vertexShader || QV, fragmentShader: f, uniforms: u, defines: d, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
 const T1 = () => ({ value: null }), V2 = () => ({ value: new THREE.Vector2() }), F = v => ({ value: v });
 const LIN = 'uniform float nr,fr;float lz(float z){return 2.*nr*fr/(fr+nr-(z*2.-1.)*(fr-nr));}\n', IGN = 'float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n';
 // ---------- teduhan sudut berbasis cakrawala, setengah resolusi
@@ -38,7 +38,7 @@ vec3 c=fc;m1/=NT;vec3 sg=sqrt(max(m2/NT-m1*m1,0.));
 #endif
 vec2 ud=(vec2(pd)+.5)*px;vec4 w=uB*vec4((ud*2.-1.)-jit*2.*px,zd*2.-1.,1.);vec4 q=uL*vec4(w.xyz/w.w,1.);vec2 gr=mk<.5?vec2(0.):q.xy/q.w*.5+.5-ud,hu=vU+gr;
 float cp=length(gr/px),al=mula>.5||hu.x<0.||hu.y<0.||hu.x>1.||hu.y>1.?1.:mix(.07,.16,clamp(cp*.04,0.,1.));
-if(al<1.){vec3 h=Y(K(lalu(hu))),v=h-m1,e=abs(v)/max(sg*mix(1.35,.95,clamp(cp*.12,0.,1.)),vec3(.0025));float k=max(e.x,max(e.y,e.z));if(k>1.)h=m1+v/k;c=mix(h,c,al);}
+if(al<1.){vec3 h=Y(K(cp<.01?texelFetch(tH,p,0).rgb:lalu(hu))),v=h-m1,e=abs(v)/max(sg*mix(1.35,.95,clamp(cp*.12,0.,1.)),vec3(.0025));float k=max(e.x,max(e.y,e.z));if(k>1.)h=m1+v/k;c=mix(h,c,al);}
 gl_FragColor=vec4(iK(max(iY(c),vec3(0.))),mk);}`;
 // ---------- bingkai lalu untuk pantulan jalan basah dan air: warna setengah resolusi + jarak
 const SAL = `varying vec2 vU;uniform sampler2D t,d;${LIN}void main(){vec3 c=min(texture2D(t,vU).rgb,vec3(24.));gl_FragColor=vec4(c.r<1e6?c:vec3(0.),lz(texture2D(d,vU).r));}`;
@@ -52,18 +52,29 @@ const FOKUS = `varying vec2 vU;uniform sampler2D t,d;uniform vec2 px;uniform flo
 void main(){float z=lz(textureLod(d,vU,0.).r),c=coc(z);vec3 a=min(texture2D(t,vU).rgb,vec3(12.));float n=1.,r0=ign(gl_FragCoord.xy)*6.2831;for(int i=0;i<22;i++){float r=sqrt((float(i)+.5)/22.),g=r0+float(i)*2.39996;vec2 u=vU+vec2(cos(g),sin(g))*r*px*13.;float q=coc(lz(textureLod(d,u,0.).r)),k=q<0.?-q:min(q,abs(c)+.02);k=smoothstep(r-.12,r+.02,k);a+=min(texture2D(t,u).rgb,vec3(12.))*k;n+=k;}gl_FragColor=vec4(a/n,smoothstep(.04,.30,max(abs(c),(n-1.)/22.*.9)));}`;
 // ---------- terang rata-rata: mata menyesuaikan diri
 const TERANG = `varying vec2 vU;uniform sampler2D t,h;uniform float ek,al;void main(){float s=0.,w=0.;for(int y=0;y<7;y++)for(int x=0;x<9;x++){vec2 u=(vec2(x,y)+.5)/vec2(9.,7.);float k=1.-.55*length(u-.5);s+=log(max(dot(min(textureLod(t,u,0.).rgb,vec3(20.)),vec3(.25,.6,.15))*ek,.004))*k;w+=k;}float l=exp(s/w),p=texelFetch(h,ivec2(0),0).r;gl_FragColor=vec4(p>0.&&p<99.?mix(p,l,al):l,0.,0.,1.);}`;
-// ---------- warna akhir
-const AKHIR = `varying vec2 vU;uniform sampler2D t,b,ao,sn,fk,te;uniform vec2 px;uniform float ek,kb,waktu,cepat,sakit,gelap,jenuh,ks,adaptasi,tajam;uniform vec3 tir,sorot,teduh;
-vec3 am(vec2 u){return texture2D(t,u).rgb;}float lu(vec3 c){return dot(c,vec3(.2627,.678,.0593));}vec3 kc(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 ikc(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.002);}
+// ---------- warna akhir. Kurva film, rona, dan gamma dihitung ke tabel 3D kecil; tiap piksel layar cukup membaca tabelnya
+const TB = 32, TBA = '.9';
+const TABEL = `varying vec2 vU;uniform float jenuh,lapis;uniform vec3 tir,sorot,teduh;float lu(vec3 c){return dot(c,vec3(.2627,.678,.0593));}
 vec3 kurva(vec3 x){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),c=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(c*x,0.,1.);}
+void main(){vec3 y=min(vec3((vU*${TB}.-.5)/${TB - 1}.,lapis/${TB - 1}.),.9995);y*=y;vec3 c=${TBA}*y/(1.-y);c*=tir;c=kurva(c*.86);float l=lu(c);
+c=mix(vec3(l),c,jenuh+.16*(1.-smoothstep(0.,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))));c*=mix(teduh,sorot,smoothstep(.02,.72,l));c=mix(c,c*c*(3.-2.*c),.16);c+=vec3(.003,.004,.009)*(1.-l)*(1.-l);c=clamp(c,0.,1.);
+gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.);}`;
+const AKHIR_V = 'varying vec2 vU;varying float vEk;uniform highp sampler2D te;uniform float ek,adaptasi;void main(){vU=uv;vEk=ek*clamp(pow(.30/max(texelFetch(te,ivec2(0),0).r,.01),adaptasi),.72,1.55);gl_Position=vec4(position.xy,0.,1.);}';
+const AKHIR = `varying vec2 vU;varying float vEk;uniform sampler2D t,b,ao,sn,fk;uniform highp sampler3D lut;uniform vec2 px;uniform float kb,waktu,cepat,sakit,gelap,ks,tajam;
+vec3 am(vec2 u){return texture2D(t,u).rgb;}float lu(vec3 c){return dot(c,vec3(.2627,.678,.0593));}vec3 kc(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 ikc(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.002);}
 void main(){vec2 u=vU,q=u-.5;vec3 c=am(u);
 #ifdef FXAA
-{vec3 nw=am(u+px*vec2(-1,-1)),ne=am(u+px*vec2(1,-1)),sw=am(u+px*vec2(-1,1)),se=am(u+px);float L=lu(kc(c)),a=lu(kc(nw)),e=lu(kc(ne)),f=lu(kc(sw)),g=lu(kc(se)),mi=min(L,min(min(a,e),min(f,g))),ma=max(L,max(max(a,e),max(f,g)));if(ma-mi>max(.012,ma*.10)){vec2 d=vec2(-((a+e)-(f+g)),(a+f)-(e+g));float r=max((a+e+f+g)*.03125,.0078);d=clamp(d/(min(abs(d.x),abs(d.y))+r),-8.,8.)*px;vec3 A=.5*(am(u+d*(1./3.-.5))+am(u+d*(2./3.-.5))),B=A*.5+.25*(am(u-d*.5)+am(u+d*.5));float lB=lu(kc(B));c=(lB<mi||lB>ma)?A:B;}}
-#endif
+{vec3 e=kc(c),nw=kc(am(u-px)),ne=kc(am(u+vec2(px.x,-px.y))),sw=kc(am(u+vec2(-px.x,px.y))),se=kc(am(u+px)),mn=min(min(nw,ne),min(sw,se)),mx=max(max(nw,ne),max(sw,se));float L=lu(e),a=lu(nw),h=lu(ne),f=lu(sw),g=lu(se),mi=min(L,min(min(a,h),min(f,g))),ma=max(L,max(max(a,h),max(f,g)));
+if(ma-mi>max(.012,ma*.10)){vec2 d=vec2(-((a+h)-(f+g)),(a+f)-(h+g));float r=max((a+h+f+g)*.03125,.0078);d=clamp(d/(min(abs(d.x),abs(d.y))+r),-8.,8.)*px;vec3 A=.5*(kc(am(u-d*.16667))+kc(am(u+d*.16667))),B=A*.5+.25*(kc(am(u-d*.5))+kc(am(u+d*.5)));float lB=lu(B);e=lB<mi||lB>ma?A:B;}
 #ifdef TAJAM
-{vec3 e=kc(c),n=kc(am(u-vec2(0.,px.y))),s=kc(am(u+vec2(0.,px.y))),w=kc(am(u-vec2(px.x,0.))),r=kc(am(u+vec2(px.x,0.))),mi=min(min(n,s),min(w,r)),ma=max(max(n,s),max(w,r)),h0=min(mi,e)/(4.*ma+1e-4),h1=(1.-max(ma,e))/(4.*mi-4.),l3=max(-h0,h1);float lb=max(-.1875,min(max(l3.r,max(l3.g,l3.b)),0.))*tajam;c=ikc(clamp((lb*(n+s+w+r)+e)/(4.*lb+1.),0.,.995));}
+else{vec3 w=(mx-mn)*.1;e=clamp(e+(e-(nw+ne+sw+se)*.25)*tajam,min(mn,e)-w,max(mx,e)+w);}
 #endif
-if(cepat>.01){float w=smoothstep(.14,.66,length(q))*cepat,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+waktu*37.,vec2(.06711056,.00583715))));if(w>.02){for(int i=0;i<6;i++)c+=am(u-q*w*(float(i)+j)*.0125);c/=7.;}}
+c=ikc(clamp(e,0.,.995));}
+#elif defined(TAJAM)
+{vec3 e=kc(c),n=kc(am(u-vec2(0.,px.y))),s=kc(am(u+vec2(0.,px.y))),w=kc(am(u-vec2(px.x,0.))),r=kc(am(u+vec2(px.x,0.))),mi=min(min(n,s),min(w,r)),ma=max(max(n,s),max(w,r)),v=(ma-mi)*.14;c=ikc(clamp(e+(e-(n+s+w+r)*.25)*tajam*1.5,max(min(mi,e)-v,vec3(0.)),min(max(ma,e)+v,vec3(.995))));}
+#endif
+float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(waktu*60.)*5.588,vec2(.06711056,.00583715))));
+if(cepat>.01){float w=smoothstep(.14,.66,length(q))*cepat;if(w>.02){for(int i=0;i<6;i++)c+=am(u-q*w*(float(i)+j)*.0125);c/=7.;}}
 #ifdef FOKUS_
 vec4 bk=texture2D(fk,u);c=mix(c,bk.rgb,bk.a);
 #endif
@@ -74,9 +85,8 @@ c+=texture2D(b,u).rgb*kb;
 #ifdef SINAR
 c+=texture2D(sn,u).rgb*ks;
 #endif
-float et=texelFetch(te,ivec2(0),0).r;c*=ek*clamp(pow(.30/max(et,.01),adaptasi),.72,1.55);c*=tir;c=kurva(c*.86);float l=lu(c);
-c=mix(vec3(l),c,jenuh+.16*(1.-smoothstep(0.,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))));c*=mix(teduh,sorot,smoothstep(.02,.72,l));c=mix(c,c*c*(3.-2.*c),.16);c+=vec3(.003,.004,.009)*(1.-l)*(1.-l);c*=1.-dot(q,q)*.40;c=mix(c,vec3(.45,.02,.01)*(.4+l),sakit*smoothstep(.2,.75,length(q)));c*=1.-gelap;
-c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+waktu,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c,1.);}`;
+c=max(c*vEk,0.)+1e-5;c*=inversesqrt(c*(c+${TBA}));c=texture(lut,c*${((TB - 1) / TB).toFixed(6)}+${(.5 / TB).toFixed(6)}).rgb;
+c*=(1.-dot(q,q)*.19)*gelap;if(sakit>0.)c=mix(c,vec3(.70,.15,.10)*(.63+.5*c.g),sakit*smoothstep(.2,.75,length(q)));gl_FragColor=vec4(c+(j-.5)*.012,1.);}`;
 // ---------- pembesaran mengikuti arah tepi lalu penajaman (menurut AMD FidelityFX Super Resolution 1.0, lisensi MIT)
 const BESAR = `varying vec2 vU;uniform sampler2D t;uniform vec2 uk;vec3 A(ivec2 p){return texelFetch(t,clamp(p,ivec2(0),ivec2(uk)-1),0).rgb;}float L(vec3 c){return c.b*.5+(c.r*.5+c.g);}
 void S(inout vec2 d,inout float n,float w,float a,float b,float c,float e,float f){float x=max(abs(e-c),abs(c-b)),g=e-b;d.x+=g*w;x=clamp(abs(g)/max(x,1e-5),0.,1.);n+=x*x*w;float y=max(abs(f-c),abs(c-a)),h=f-a;d.y+=h*w;y=clamp(abs(h)/max(y,1e-5),0.,1.);n+=y*y*w;}
@@ -95,7 +105,8 @@ export class Pasca {
     this.taa = qs(TAA, { tC: T1(), tD: T1(), tH: T1(), tA: T1(), uB: { value: this.inv }, uL: { value: this.vpL }, px: V2(), jit: V2(), mula: F(1), bw: { value: new Float32Array(9) } }); this.sal = qs(SAL, { t: T1(), d: T1(), ...NF() });
     this.turun = qs(TURUN, { t: T1(), px: V2(), amb: F(0) }); this.naik = qs(NAIK, { t: T1(), b: T1(), px: V2(), k: F(.9) }); this.sn0 = qs(SINAR0, { t: T1(), d: T1(), pm: V2(), asp: F(1) }); this.sn1 = qs(SINAR1, { t: T1(), pm: V2(), pj: F(.5), fase: F(0) });
     this.fk = qs(FOKUS, { t: T1(), d: T1(), px: V2(), jf: F(4), kuat: F(1), ...NF() }); this.tr = qs(TERANG, { t: T1(), h: T1(), ek: F(1), al: F(1) });
-    this.akhir = qs(AKHIR, { t: T1(), b: T1(), ao: T1(), sn: T1(), fk: T1(), te: T1(), px: V2(), ek: F(1), kb: F(.075), ks: F(0), waktu: F(0), cepat: F(0), sakit: F(0), gelap: F(0), jenuh: F(1.06), adaptasi: F(.30), tajam: F(.5), tir: { value: new THREE.Color(1, 1, 1) }, sorot: { value: this.warna.sorot }, teduh: { value: this.warna.teduh } });
+    this.akhir = qs(AKHIR, { t: T1(), b: T1(), ao: T1(), sn: T1(), fk: T1(), te: T1(), lut: T1(), px: V2(), ek: F(1), kb: F(.075), ks: F(0), waktu: F(0), cepat: F(0), sakit: F(0), gelap: F(1), adaptasi: F(.30), tajam: F(.5) }, {}, { vertexShader: AKHIR_V });
+    this.tabel = qs(TABEL, { lapis: F(0), jenuh: F(1.06), tir: { value: new THREE.Color(1, 1, 1) }, sorot: { value: this.warna.sorot }, teduh: { value: this.warna.teduh } }); this.lut = new THREE.WebGL3DRenderTarget(TB, TB, TB, { depthBuffer: false }); { const x = this.lut.texture; x.minFilter = x.magFilter = THREE.LinearFilter; x.wrapS = x.wrapT = x.wrapR = THREE.ClampToEdgeWrapping; x.generateMipmaps = false; } this.akhir.uniforms.lut.value = this.lut.texture; this.iT = 0; this.penuhT = true;
     this.besar = qs(BESAR, { t: T1(), uk: V2() }); this.rcas = qs(RCAS, { t: T1(), tajam: F(.6) }); this.te = [0, 1].map(() => this.rt1(1, 1, { r: 1 }));
   }
   rt1(w, h, o = {}) { // o.a: butuh kanal alfa, o.r: satu kanal, o.b: 8 bit, o.d: tekstur kedalaman, o.s: sampel
@@ -113,7 +124,9 @@ export class Pasca {
     const d = {}; if (!taa && !s && o.aa === 'fxaa') d.FXAA = 1; if (o.ao && !taa) d.PAKAI_AO = 1; if (!this.kecil && o.tajam > 0) d.TAJAM = 1; if (o.sinar) d.SINAR = 1; this.dasar = d; this.pasangD(false); { const e = {}; if (o.bagus) e.PENUH_ = 1; if (o.ao) e.AO_ = 1; const k = Object.keys(e).join(); if (this.kT !== k) { this.kT = k; this.taa.defines = e; this.taa.needsUpdate = true; } } this.baru = true;
   }
   pasangD(fokus) { const d = fokus ? { ...this.dasar, FOKUS_: 1 } : this.dasar, k = Object.keys(d).join(); if (k === this.kD) return; this.kD = k; this.akhir.defines = { ...d }; this.akhir.needsUpdate = true; }
-  jalan(m, rt) { this.q.material = m; this.R.setRenderTarget(rt); this.R.render(this.s, this.cam); }
+  jalan(m, rt, l = 0) { this.q.material = m; this.R.setRenderTarget(rt, l); this.R.render(this.s, this.cam); }
+  // tabel warna disegarkan sedikit demi sedikit; penuh sekaligus saat adegan berganti
+  isiTabel(n) { const u = this.tabel.uniforms; for (let i = 0; i < n; i++) { u.lapis.value = this.iT; this.jalan(this.tabel, this.lut, this.iT); this.iT = (this.iT + 1) % TB; } }
   gambar(scene, cam, ek, dt = .016) {
     const R = this.R, w = this.w, h = this.h, o = this.o, P = cam.projectionMatrix.elements; this.bk = (this.bk + 1) % 4096; const fase = this.pakaiTaa ? this.bk % 64 : 0; U.uFase.value = fase; cam.updateMatrixWorld(); this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); let jx = 0, jy = 0; const a8 = P[8], a9 = P[9]; if (this.pakaiTaa) { [jx, jy] = HALTON[this.bk % 8]; P[8] -= jx * 2 / w; P[9] -= jy * 2 / h; }
     U.uSSR.value.x = o.ssr && this.adaLalu ? o.ssr : 0; if (o.ssr) { U.uLaluC.value = this.lalu.texture; U.uLaluM.value.copy(this.vpS || this.vp); }
@@ -125,7 +138,7 @@ export class Pasca {
     const pf = o.fokus && this.fokus > .02; if (pf) { const u = this.fk.uniforms; NF(u); u.t.value = src; u.d.value = D; u.px.value.set(h / 900 / w, 1 / 900); u.jf.value = this.jarakFokus; u.kuat.value = this.fokus; this.jalan(this.fk, this.rf); this.akhir.uniforms.fk.value = this.rf.texture; } this.pasangD(!!pf);
     let s = src, a = w, b = h; const T = this.turun.uniforms; for (let i = 0; i < this.n; i++) { T.t.value = s; T.px.value.set(1 / a, 1 / b); T.amb.value = i === 0 ? 1.1 / ek : 0; this.jalan(this.turun, this.tk[i]); s = this.tk[i].texture; a = this.tk[i].width; b = this.tk[i].height; }
     const N = this.naik.uniforms; for (let i = this.n - 2; i >= 0; i--) { N.t.value = s; N.b.value = this.tk[i].texture; N.px.value.set(1.4 / a, 1.4 / b); this.jalan(this.naik, this.tn[i]); s = this.tn[i].texture; a = this.tn[i].width; b = this.tn[i].height; }
-    const u = this.akhir.uniforms; u.ks.value = 0; if (o.sinar) { const m = this._m ||= new THREE.Vector4(), S = this.sinar; m.set(S.arah.value.x, S.arah.value.y, S.arah.value.z, 0).applyMatrix4(this.vp); if (m.w > 0 && S.kuat > .01) { const x = m.x / m.w * .5 + .5, y = m.y / m.w * .5 + .5, lu = Math.max(Math.abs(x - .5), Math.abs(y - .5)), k = S.kuat * Math.max(0, Math.min(1, (1.15 - lu) / .5)); if (k > .01) { const p = this.sn0.uniforms; p.t.value = src; p.d.value = D; p.pm.value.set(x, y); p.asp.value = w / h; this.jalan(this.sn0, this.rs0); const v = this.sn1.uniforms; v.pm.value.set(x, y); v.fase.value = fase; v.t.value = this.rs0.texture; v.pj.value = .22; this.jalan(this.sn1, this.rs1); v.t.value = this.rs1.texture; v.pj.value = .75; this.jalan(this.sn1, this.rs0); u.sn.value = this.rs0.texture; u.ks.value = k; } } }
+    this.isiTabel(this.baru || this.penuhT ? TB : 2); this.penuhT = false; const u = this.akhir.uniforms; u.ks.value = 0; if (o.sinar) { const m = this._m ||= new THREE.Vector4(), S = this.sinar; m.set(S.arah.value.x, S.arah.value.y, S.arah.value.z, 0).applyMatrix4(this.vp); if (m.w > 0 && S.kuat > .01) { const x = m.x / m.w * .5 + .5, y = m.y / m.w * .5 + .5, lu = Math.max(Math.abs(x - .5), Math.abs(y - .5)), k = S.kuat * Math.max(0, Math.min(1, (1.15 - lu) / .5)); if (k > .01) { const p = this.sn0.uniforms; p.t.value = src; p.d.value = D; p.pm.value.set(x, y); p.asp.value = w / h; this.jalan(this.sn0, this.rs0); const v = this.sn1.uniforms; v.pm.value.set(x, y); v.fase.value = fase; v.t.value = this.rs0.texture; v.pj.value = .22; this.jalan(this.sn1, this.rs1); v.t.value = this.rs1.texture; v.pj.value = .75; this.jalan(this.sn1, this.rs0); u.sn.value = this.rs0.texture; u.ks.value = k; } } }
     u.t.value = src; u.b.value = s; u.px.value.set(1 / w, 1 / h); u.ek.value = ek; u.tajam.value = o.tajam || 0; if (!this.kecil) this.jalan(this.akhir, null); else { this.jalan(this.akhir, this.ldr); let t = this.ldr.texture; if (this.ldr2) { const e = this.besar.uniforms; e.t.value = t; e.uk.value.set(w, h); this.jalan(this.besar, this.ldr2); t = this.ldr2.texture; } this.rcas.uniforms.t.value = t; this.rcas.uniforms.tajam.value = Math.max(.35, o.tajam || 0); this.jalan(this.ldr2 ? this.rcas : this.lurus(t), null); }
     this.baru = false; R.autoClear = ac; R.shadowMap.autoUpdate = sa;
   }
