@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { U, KUAL } from './inti.js';
 import { ambil, gambar, geo, mat } from './bumi.js';
 import * as Fs from './fisika.js';
-export const Wl = { R: [], kini: null, macet: null, dekat: 0, t: 0 };
+export const Wl = { R: [], kini: null, macet: null, dekat: 0, t: 0, segera: true };
 const UK = 200, unit = new Map(), JH = []; let scene, D, sembunyi, kotor = true, tk = 0, tR = 0; const akhir = new THREE.Vector3(1e9, 0, 0), M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), V1 = new THREE.Vector3(), S1 = new THREE.Vector3(), Y1 = new THREE.Vector3(0, 1, 0), Z1 = new THREE.Vector3(0, 0, 1);
 const jangkau = () => 330 + 470 * (KUAL.jarak || 1), kunci = (nm, x, z) => nm + '|' + Math.floor(x / UK) + ',' + Math.floor(z / UK);
 const ambilUnit = k => { let u = unit.get(k); if (!u) { const [i, j] = k.slice(k.indexOf('|') + 1).split(',').map(Number); unit.set(k, u = { k, x: (i + .5) * UK, z: (j + .5) * UK, m: [], j: [], siap: false, on: false, gpu: false }); } return u; };
@@ -36,7 +36,7 @@ function fisikR(R, x, z, semua) { // potongan tanah 400 m di sekitar pemain; pal
 }
 function pasangF(R, F) { const [ox, oz, off, nv, ni, big] = F.f, p = new Int16Array(R.B, off, nv * 3), V = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) { V[i * 3] = p[i * 3] / 64; V[i * 3 + 1] = p[i * 3 + 1] / 128; V[i * 3 + 2] = p[i * 3 + 2] / 64; } const o = off + nv * 6 + (nv % 2 ? 2 : 0), I = big ? new Uint32Array(R.B.slice(o, o + ni * 4)) : Uint32Array.from(new Uint16Array(R.B, o, ni)); F.c = Fs.potongan(ox, oz, V, I); }
 // pastikan tempat tujuan siap diinjak (memuat simpanan, bangun di klinik, pindah tempat)
-export async function siapkan(x, z, r = 260) { for (const R of Wl.R) if (jarakR(R, x, z) < r) { while (R.st !== 2) { await muatR(R); if (R.st !== 2) { if (R.st === 0 && R.gagal) { const e = new Error('Gagal memuat ' + R.nama); e.wilayah = R.nama; throw e; } await new Promise(q => setTimeout(q, 60)); } } fisikR(R, x, z, true); } akhir.x = 1e9; const t = Fs.W.timestep; Fs.W.timestep = 1e-6; Fs.W.step(); Fs.W.timestep = t; } // langkah sekejap supaya tanah baru langsung terbaca sinar
+export async function siapkan(x, z, r = 260) { for (const R of Wl.R) if (jarakR(R, x, z) < r) { while (R.st !== 2) { await muatR(R); if (R.st !== 2) { if (R.st === 0 && R.gagal) { const e = new Error('Gagal memuat ' + R.nama); e.wilayah = R.nama; throw e; } await new Promise(q => setTimeout(q, 60)); } } fisikR(R, x, z, true); } akhir.x = 1e9; Wl.segera = true; const t = Fs.W.timestep; Fs.W.timestep = 1e-6; Fs.W.step(); Fs.W.timestep = t; } // langkah sekejap supaya tanah baru langsung terbaca sinar
 // ---------- cahaya lampu wilayah yang sedang dikunjungi
 async function lampuR(R) { if (R.lampu || R.lj) return; R.lj = true; try { const [x0, z0, w, h] = R.w.lampu, k = KUAL.tek > 512 ? 1 : .5, W = Math.round(w * k), H = Math.round(h * k), g = await gambar('lampu_' + R.id + '.webp', W * 2, H), d = g.data(), o = new Uint8Array(W * H * 4); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = (j * W + i) * 4, b = (j * W * 2 + i) * 4; o[a] = d[b]; o[a + 1] = d[b + 1]; o[a + 2] = d[b + 2]; o[a + 3] = d[b + W * 4]; } g.c.width = 0; const t = new THREE.DataTexture(o, W, H); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; R.lampu = t; } catch (e) { console.warn(e); } R.lj = false; }
 export function pulihkan() { const R = Wl.kini; U.uWB2.value.set(1.6 * (R?.k ?? 1), 0, 0, 0); if (R?.lampu) { const [x0, z0, w, h] = R.w.lampu; U.uLampuB.value = R.lampu; U.uWB.value.set(x0, z0, 1 / w, 1 / h); } else U.uWB.value.set(1e7, 1e7, 1, 1); }
@@ -45,9 +45,12 @@ function pilihLampu(x, z, dt) {
 }
 // ---------- per gambar: pilih petak rinci atau ringan
 export function update(cam, dt, paksa) {
-  const p = cam.position, RN = jangkau(); tk -= dt; Wl.t += dt; if (!paksa && tk > 0 && !kotor && akhir.distanceToSquared(p) < 64) return; tk = .35; akhir.copy(p); const t2 = Math.max(0, p.y - 60) * .7; let ubah = kotor;
-  for (const u of unit.values()) { const dx = Math.max(Math.abs(u.x - p.x) - UK / 2, 0), dz = Math.max(Math.abs(u.z - p.z) - UK / 2, 0), d = Math.hypot(dx, dz, t2), on = u.siap && (!u.j.length && u.R ? d < RN : d < (u.on ? RN + 30 : RN)); if (on !== u.on) { u.on = on; ubah = true; for (const m of u.m) m.visible = on; if (on) u.gpu = true; } if (u.gpu && !u.on && d > RN + 420) { u.gpu = false; for (const m of u.m) m.geometry.dispose(); } }
+  const p = cam.position, RN = jangkau(); tk -= dt; Wl.t += dt; if (!paksa && tk > 0 && !kotor && akhir.distanceToSquared(p) < 64) return; tk = .35; akhir.copy(p); const t2 = Math.max(0, p.y - 60) * .7; let ubah = kotor, jatah = Wl.segera || paksa ? 1e9 : KUAL.jarak < .7 ? 2 : 3, sisa = false; Wl.segera = false; const baru = [];
+  for (const u of unit.values()) { const dx = Math.max(Math.abs(u.x - p.x) - UK / 2, 0), dz = Math.max(Math.abs(u.z - p.z) - UK / 2, 0), d = Math.hypot(dx, dz, t2), on = u.siap && (!u.j.length && u.R ? d < RN : d < (u.on ? RN + 30 : RN)); if (on && !u.on && !u.gpu && jatah < 1e9) { baru.push([d, u]); continue; } if (on !== u.on) { u.on = on; ubah = true; for (const m of u.m) m.visible = on; if (on) u.gpu = true; } if (u.gpu && !u.on && d > RN + 420) { u.gpu = false; for (const m of u.m) m.geometry.dispose(); } }
+  // petak yang baru masuk dinyalakan beberapa saja tiap gambar, yang terdekat dulu, supaya pengiriman ke kartu grafis tidak menumpuk
+  baru.sort((a, b) => a[0] - b[0]); for (const [, u] of baru.slice(0, jatah)) { u.on = u.gpu = true; ubah = true; for (const m of u.m) m.visible = true; } sisa = baru.length > jatah;
   if (ubah) { kotor = false; for (let g = 0; g < JH.length; g++) { const J = JH[g], A = J.a.array; let n = 0; for (const u of unit.values()) if (!u.on) for (const [h, s, c] of u.j) if (h === g) { A.set(J.I.subarray(s, s + c), n); n += c; } J.m.geometry.setDrawRange(0, n); J.a.clearUpdateRanges(); J.a.addUpdateRange(0, n); J.a.needsUpdate = true; J.m.visible = n > 0; } }
+  if (sisa) akhir.x = 1e9;
 }
 // ---------- per langkah permainan: muat yang didekati, lepas yang ditinggalkan. Mengembalikan wilayah yang belum siap tetapi sudah harus diinjak
 export function langkah(pos, vx, vz, dt) {

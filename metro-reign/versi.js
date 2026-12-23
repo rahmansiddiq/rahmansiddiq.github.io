@@ -1,6 +1,13 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.4', KODE = 24;
+export const VERSI = '2.4.1', KODE = 25;
 export const CATATAN = [
+  { versi: '2.4.1', tanggal: '24 Desember 2026', isi: [
+    'Game tidak lagi berhenti total. Kalau gambar atau permainan macet, game pulih sendiri dan lanjut dari tempat terakhir.',
+    'Kualitas gambar otomatis tidak lagi menyusun ulang gambar di tengah permainan, penyebab game tersendat lama.',
+    'Kota baru dimuat di belakang layar dan digambar bertahap, jadi perjalanan antarkota lebih mulus.',
+    'Unduhan yang macet dicoba lagi sendiri.',
+    'Perbaikan: warga yang kabur dari perkelahian bisa hilang dari dunia.',
+    'Catatan gangguan di Pengaturan bisa disalin dan dikirim kalau masih ada masalah.' ] },
   { versi: '2.4', tanggal: '24 Desember 2026', isi: [
     'Peta jauh lebih luas: tiga kota baru yang bisa dicapai dengan kendaraan, semuanya tersambung jalan dan jembatan.',
     'Kota Karang, kota pantai: hotel tinggi, deretan toko lampu neon, marina, dan Dermaga Ria dengan bianglala.',
