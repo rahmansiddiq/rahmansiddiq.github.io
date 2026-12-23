@@ -9,7 +9,7 @@ export const BAGIAN = {
   kota: { sepi: { mobil: 14, motor: 4, parkir: 14, warga: 10, fisikMobil: 27, polisi: 4 }, sedang: { mobil: 24, motor: 7, parkir: 22, warga: 18, fisikMobil: 32, polisi: 5 }, ramai: { mobil: 36, motor: 10, parkir: 34, warga: 28, fisikMobil: 36, polisi: 5 }, padat: { mobil: 46, motor: 13, parkir: 44, warga: 40, fisikMobil: 40, polisi: 5 } },
   pantulan: { rendah: { pantul: 32, sekitar: 0, ssr: 0 }, sedang: { pantul: 64, sekitar: 4, ssr: 0 }, tinggi: { pantul: 128, sekitar: 2, ssr: 1 }, ultra: { pantul: 256, sekitar: 1, ssr: 2 } },
   rumput: { mati: { rumput: 0 }, sedang: { rumput: 1 }, tinggi: { rumput: 2 }, ultra: { rumput: 3 } },
-  efek: { rendah: { ao: 0, sinar: 0, fokus: 0, halus: false, mekar: 4, besar: 0 }, sedang: { ao: 1, sinar: 1, fokus: 1, halus: false, mekar: 5, besar: 1 }, tinggi: { ao: 1, sinar: 1, fokus: 1, halus: true, mekar: 5, besar: 1 }, ultra: { ao: 2, sinar: 1, fokus: 1, halus: true, mekar: 6, besar: 1 } } };
+  efek: { rendah: { ao: 0, sinar: 0, fokus: 0, halus: false, mekar: 4, besar: 0 }, sedang: { ao: 1, sinar: 1, fokus: 1, halus: true, mekar: 5, besar: 1 }, tinggi: { ao: 1, sinar: 1, fokus: 1, halus: true, mekar: 5, besar: 1 }, ultra: { ao: 2, sinar: 1, fokus: 1, halus: true, mekar: 6, besar: 1 } } };
 export const TINGKAT = {
   hemat: { aa: 'fxaa', bayangan: 'rendah', detail: 'rendah', kota: 'sepi', pantulan: 'rendah', rumput: 'mati', efek: 'rendah', dpr: 1, min: .6, tek: 512, orang: .5 },
   rendah: { aa: 'fxaa', bayangan: 'sedang', detail: 'sedang', kota: 'sedang', pantulan: 'rendah', rumput: 'mati', efek: 'rendah', dpr: 1.25, min: .6, tek: 512, orang: .5 },

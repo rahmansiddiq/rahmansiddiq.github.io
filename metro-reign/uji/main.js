@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { U, KUAL, Langit, pasang, PASANG } from './inti.js';
 import { Pasca } from './pasca.js';
 import * as Mt from './mutu.js';
+import { Ir, target, giliran, catat, catatSelesai, ulang, timbang } from './irama.js';
 import * as Bm from './bumi.js';
 import * as Rg from './rig.js';
 import * as Fs from './fisika.js';
@@ -24,10 +25,10 @@ import * as Rm from './rumput.js';
 const arg = new URLSearchParams(location.search), UJI = arg.has('uji');
 export const G = { st: 'muat', jam: 16.7, hari: 1, hujan: 0, hujanT: 0, cuaca: 500, padat: 1, fps: 60, lambat: 1 };
 // ---------- laju layar (60, 90, atau 120 Hz), dirasakan selama layar muat
-G.hz = 60; { let l = 0; const D = [], f = t => { if (l) D.push(t - l); l = t; if (G.st === 'muat' || D.length < 40) requestAnimationFrame(f); else { D.sort((a, b) => a - b); const m = D[D.length * .15 | 0]; G.hz = m < 9.2 ? 120 : m < 12.4 ? 90 : 60; } }; requestAnimationFrame(f); }
+G.hz = 60; G.iv = 0; { let l = 0; const D = [], f = t => { if (l) D.push(t - l); l = t; if (G.st === 'muat' || D.length < 40) requestAnimationFrame(f); else { D.sort((a, b) => a - b); const m = D[D.length * .15 | 0], S = D.filter(x => Math.abs(x - m) < m * .12); G.hz = m < 9.2 ? 120 : m < 12.4 ? 90 : 60; if (S.length > 15) G.iv = S.reduce((a, b) => a + b, 0) / S.length; } }; requestAnimationFrame(f); }
 // ---------- mutu gambar
 const { hp, tablet } = Mt; const MUTU_UJI = arg.get('mutu'), A_ = Ms.simpanan.atur; Mt.rapikan(A_); if (MUTU_UJI) A_.mutu = Mt.TINGKAT[MUTU_UJI] ? MUTU_UJI : 'sedang'; let otomatis = 'sedang'; G.kartu = ''; G.ukurGPU = 0;
-const kanvas = document.getElementById('k'); let R, scene, cam, L, PP, D, PB, sembunyi = [], tanpa = [], eq, skala = 1, tahan = 0;
+const kanvas = document.getElementById('k'); let R, scene, cam, L, PP, D, PB, sembunyi = [], tanpa = [], eq;
 const terapkanTingkat = () => { const { tingkat, pilih } = Mt.susun(A_, otomatis); G.mutu = tingkat; G.pilih = pilih; };
 function renderer() {
   R = new THREE.WebGLRenderer({ canvas: kanvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: UJI, stencil: false, depth: false }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.LinearSRGBColorSpace; R.info.autoReset = false;
@@ -36,19 +37,19 @@ function renderer() {
 }
 // ukuran kanvas mengikuti layar; gambar 3D bisa lebih kecil lalu dibesarkan kembali dengan tajam
 function ukur(paksa) {
-  const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, KUAL.dpr), W = Math.max(320, Math.round(w * d)), H = Math.max(200, Math.round(h * d)), s = arg.has('skala') ? +arg.get('skala') : A_.resolusi ? A_.resolusi / 100 : skala, a = Math.max(240, Math.round(W * s / 2) * 2), b = Math.max(150, Math.round(H * s / 2) * 2);
+  const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, KUAL.dpr), W = Math.max(320, Math.round(w * d)), H = Math.max(200, Math.round(h * d)), s = arg.has('skala') ? +arg.get('skala') : A_.resolusi ? A_.resolusi / 100 : Ir.skala, a = Math.max(240, Math.round(W * s / 2) * 2), b = Math.max(150, Math.round(H * s / 2) * 2);
   if (!paksa && a === G.lw && b === G.lh && W === G.kw && H === G.kh) return; if (W !== G.kw || H !== G.kh) { R.setPixelRatio(1); R.setSize(W, H, false); G.kw = W; G.kh = H; } G.lw = a; G.lh = b; cam.aspect = w / h; cam.updateProjectionMatrix(); PP.ukur(a, b, { aa: KUAL.aa, ao: KUAL.ao, ssr: KUAL.ssr, sinar: KUAL.sinar, fokus: KUAL.fokus, mekar: KUAL.mekar, besar: KUAL.besar, tajam: KUAL.tajam, bagus: KUAL.bagus }, W, H);
 }
 // ganti kualitas saat bermain; tekstur yang lebih besar menyusul di belakang layar
 export async function gantiMutu(simpan = true) {
-  const tek = KUAL.tek, or = KUAL.orang, hal = KUAL.halus, kunci = () => [KUAL.tap, KUAL.ssr, KUAL.halus].join(), k0 = kunci(); terapkanTingkat(); if (simpan) Ms.simpanAtur(); if (!L) return; if (!A_.resolusi) skala = Math.max(KUAL.min, Math.min(1, skala)); L.terapkan(); if (hal !== KUAL.halus) Kd.gantiMaterial(); if (k0 !== kunci()) for (const m of PASANG) m.needsUpdate = true; Bm.aturAniso(R); Rm.terapkan(); PB.last.x = 1e9; ukur(true); tahan = -1; waktuGPU.bersih();
+  const tek = KUAL.tek, or = KUAL.orang, hal = KUAL.halus, kunci = () => [KUAL.tap, KUAL.ssr, KUAL.halus].join(), k0 = kunci(); terapkanTingkat(); if (simpan) Ms.simpanAtur(); if (!L) return; ulang(A_.fps, -1); L.terapkan(); if (hal !== KUAL.halus) Kd.gantiMaterial(); if (k0 !== kunci()) for (const m of PASANG) m.needsUpdate = true; Bm.aturAniso(R); Rm.terapkan(); PB.last.x = 1e9; ukur(true); waktuGPU.bersih();
   if (tek !== KUAL.tek) await Bm.muatTekstur(R, true); if (or !== KUAL.orang) for (const [nm, m] of buatMat.m) await muatOrang(nm, m);
 }
-export const kualitas = () => ({ kartu: G.kartu, tingkat: G.mutu, pilih: G.pilih, ukuran: [G.lw, G.lh], kanvas: [G.kw, G.kh], fps: G.fps, gpu: G.ukurGPU });
-export const gantiResolusi = v => { A_.resolusi = v; Ms.simpanAtur(); if (!v) skala = 1; ukur(true); tahan = 0; waktuGPU.bersih(); };
-const gantiFps = () => { mode60 = A_.fps !== 30; if (!A_.resolusi) skala = 1; ukur(true); tahan = 0; naikT = 0; waktuGPU.bersih(); if (A_.mutu === 'otomatis' && A_.hasilUkur?.ms) { const t = tingkatCocok(A_.hasilUkur); if (t !== G.mutu) { otomatis = A_.hasilUkur.tingkat = t; gantiMutu(); } } };
+export const kualitas = () => ({ kartu: G.kartu, tingkat: G.mutu, pilih: G.pilih, ukuran: [G.lw, G.lh], kanvas: [G.kw, G.kh], fps: G.fps, gpu: G.ukurGPU, kejar: target(A_.fps) });
+export const gantiResolusi = v => { A_.resolusi = v; Ms.simpanAtur(); ulang(A_.fps); ukur(true); waktuGPU.bersih(); };
+const gantiFps = () => { ulang(A_.fps); ukur(true); waktuGPU.bersih(); if (A_.mutu === 'otomatis' && A_.hasilUkur?.ms) { const t = tingkatCocok(A_.hasilUkur); if (t !== G.mutu) { otomatis = A_.hasilUkur.tingkat = t; gantiMutu(); } } };
 // waktu kerja kartu grafis per bingkai (kalau perangkat bisa mengukurnya)
-const waktuGPU = { x: null, q: [], bebas: [], n: 0, rata: 0, jml: 0, bersih() { this.rata = 0; this.jml = 0; }, mulai() { if (!this.x || this.q.length > 3 || ++this.n % 4) return null; const gl = R.getContext(), q = this.bebas.pop() || gl.createQuery(); gl.beginQuery(this.x.TIME_ELAPSED_EXT, q); return q; }, akhir(q) { if (!q) return; R.getContext().endQuery(this.x.TIME_ELAPSED_EXT); this.q.push(q); }, baca() { const gl = R.getContext(); while (this.q.length && gl.getQueryParameter(this.q[0], gl.QUERY_RESULT_AVAILABLE)) { const q = this.q.shift(), g = gl.getParameter(this.x.GPU_DISJOINT_EXT), v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; this.bebas.push(q); if (!g && v > .2 && v < 400) { this.jml++; this.rata = this.rata ? this.rata + (v - this.rata) * .12 : v; } } G.ukurGPU = this.rata; } };
+const waktuGPU = { x: null, q: [], bebas: [], n: 0, rata: 0, jml: 0, bersih() { this.rata = 0; this.jml = 0; }, mulai() { if (!this.x || this.q.length > 3 || ++this.n % 5) return null; const gl = R.getContext(), q = this.bebas.pop() || gl.createQuery(); gl.beginQuery(this.x.TIME_ELAPSED_EXT, q); return q; }, akhir(q) { if (!q) return; R.getContext().endQuery(this.x.TIME_ELAPSED_EXT); this.q.push(q); }, baca() { const gl = R.getContext(); while (this.q.length && gl.getQueryParameter(this.q[0], gl.QUERY_RESULT_AVAILABLE)) { const q = this.q.shift(), g = gl.getParameter(this.x.GPU_DISJOINT_EXT), v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; this.bebas.push(q); if (!g && v > .2 && v < 400) { this.jml++; this.rata = this.rata ? this.rata + (v - this.rata) * .12 : v; } } G.ukurGPU = this.rata; } };
 const muatOrang = (nm, mat) => { const s = KUAL.orang, w = nm === 'raka' ? 3072 : ['mira', 'darma', 'laras', 'bara'].includes(nm) ? 2304 : 1536, f = hp ? .67 : 1, o = { w: Math.round(w * s * f), h: Math.round(w * 2 / 3 * s * f) }, nw = Math.round((w > 1536 ? 1536 : 768) * s), n = { w: nw, h: Math.round(nw * 2 / 3) }; return Promise.all([Bm.tekstur(`o_${nm}.webp`, { ...o, srgb: true }), Bm.tekstur(`n_${nm}.webp`, n)]).then(([a, b]) => { mat.map.dispose(); mat.normalMap.dispose(); mat.map = a; mat.normalMap = b; mat.needsUpdate = true; mat.userData.siap = true; }).catch(() => { mat.userData.siap = true; }); };
 const buatMat = nm => {
   const kos = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; }; const mat = pasang(new THREE.MeshStandardMaterial({ map: kos(120, 100, 90), normalMap: kos(128, 128, 255), normalScale: new THREE.Vector2(1, -1), roughness: .74, alphaTest: .45, side: THREE.DoubleSide }), nm === 'raka' ? s => { s.fragmentShader = '#define LENGKUNG\n#define MILIK 0.\n' + s.fragmentShader; } : s => { s.fragmentShader = '#define LENGKUNG\n' + s.fragmentShader; }, nm === 'raka' ? 'og0' : 'og'); mat.userData.tanpaSSR = true; const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -65,9 +66,9 @@ export async function muatSemua() {
 function hangatkan() { const L = ['geng1', 'geng2', 'geng3', 'polisi', 'satpam', 'w2', 'p3', 'w5', 'p4', 'w6', 'p5', 'brigade', 'w4', 'w7', 'bara']; const f = () => { const n = L.shift(); if (!n) return; Rg.initRig.siap(n); Promise.all(buatMat.t).then(() => setTimeout(f, 350)); }; setTimeout(f, 900); }
 // ---------- buka permainan: menu lalu main
 export async function buka() {
-  await muatSemua(); G.st = 'menu'; lalu = performance.now(); const m = document.getElementById('muat'); await new Promise(r => setTimeout(r, 350)); m.classList.add('pergi'); setTimeout(() => m.hidden = true, 950); UI.menuUtama(masuk);
+  await muatSemua(); G.st = 'menu'; Ir.lalu = performance.now(); const m = document.getElementById('muat'); await new Promise(r => setTimeout(r, 350)); m.classList.add('pergi'); setTimeout(() => m.hidden = true, 950); UI.menuUtama(masuk);
 }
-async function masuk(baru, slot) { if (G.mulai) return; G.mulai = true; const dulu = G.st !== 'menu'; await UI.gelap(1, .5); if (slot && !Ms.muatSlot(slot)) { UI.gelap(0, .4); G.mulai = false; return; } UI.sembunyiMenu(); K.aktif = true; K.baru = {}; if (dulu) Sr.jeda(false); await Ms.mulaiPermainan(baru); if (!dulu) hangatkan(); PP.baru = true; UI.mode(K.sentuh); UI.kunciTetikus(); G.mulai = false; }
+async function masuk(baru, slot) { if (G.mulai) return; G.mulai = true; const dulu = G.st !== 'menu'; await UI.gelap(1, .5); if (slot && !Ms.muatSlot(slot)) { UI.gelap(0, .4); G.mulai = false; return; } UI.sembunyiMenu(); K.aktif = true; K.baru = {}; Ir.tahan = waktuGPU.x ? -1 : -7; if (dulu) Sr.jeda(false); await Ms.mulaiPermainan(baru); if (!dulu) hangatkan(); PP.baru = true; UI.mode(K.sentuh); UI.kunciTetikus(); G.mulai = false; }
 // memuat simpanan dari menu utama atau di tengah permainan, tanpa memuat ulang halaman; slot 0 = simpanan otomatis
 const muatSimpanan = slot => masuk(false, slot);
 // potret kecil untuk kartu simpanan
@@ -96,11 +97,12 @@ function waktu(dt) {
 let lampuS = false; // lampu lembut di sisi kamera saat adegan malam
 const letakL = new THREE.Vector3(), arahL = new THREE.Vector3();
 export function gambar(dt) {
+  const q = waktuGPU.mulai();
   L.waktu(G.jam, G.hujan); { const k = U.uKab.value; k.z = k.x * Math.exp(-Math.max(cam.position.y, 0) * k.y); } L.pantulan(!L.siapP); E.aturHujan(G.hujan, cam); PB.update(cam); Rm.gambar(cam, dt, P); Kd.tempelan.length = 0; Bd.gambar(cam, dt); Kr.gambar(cam); Kd.gambarKendaraan(cam, dt, P.mobil); cam.getWorldDirection(v); Rg.updateRig(dt, cam.position, KUAL.jarak < .7 ? 85 : 120, KUAL.jarak, v.x, v.z); Lg.mulaiAlat(); for (const o of Rg.orang) if (o.bidik) Lg.gambarSenjata(o); Ms.gambar?.(dt); Lg.selesaiAlat(); cam.getWorldDirection(v); if (arahL.dot(v) < .78 || letakL.distanceToSquared(cam.position) > (P.v2 > 30 ? 60 : 16)) PP.baru = true; arahL.copy(v); letakL.copy(cam.position); v.setY(0).normalize(); const ls = kam.sinema ? U.uMalam.value : 0; if (ls > .05 && !E.adaPijar()) { U.uPijar.value.set(cam.position.x - v.z * .8, cam.position.y + .5, cam.position.z + v.x * .8, 2.2 * ls); U.uPijarW.value.set(0xffd9b4); lampuS = true; } else if (lampuS && !E.adaPijar()) { U.uPijar.value.w = 0; lampuS = false; }
   const mb = !!P.mobil || cam.position.y > 14, t3 = KUAL.kaskade > 2, r = L.atur.dekat = P.mobil?.S.pesawat ? Math.max(t3 ? 34 : 46, P.mobil.D.L * 1.7) : mb ? (t3 ? 30 : KUAL.bay > 1900 ? 46 : 40) : t3 ? 22 : KUAL.bay > 1900 ? 34 : KUAL.bay > 1500 ? 30 : 26; L.atur.tengah = mb ? 150 : 110; fokus.copy(cam.position).addScaledVector(v, r * .62); fokus.y = Math.max(0, Math.min(cam.position.y, 90)) * (cam.position.y > 14 ? .6 : 1); const og = scene.children.filter(o => o.name.startsWith('o_')); R.info.reset(); L.bayangan(fokus, [...sembunyi, ...og]);
   if (KUAL.sekitar) { const pb = PB.semua(); letakS.copy(cam.position); if (P.mobil || P.mode === 'kaki') letakS.lerp(P.pos, .6).setY(Math.max(cam.position.y, P.pos.y + 1.4)); L.sekitar(letakS, [...tanpa, ...og, ...pb]); }
   const u = PP.akhir.uniforms; u.cepat.value = P.mobil && !P.mobil.S.pesawat && !kam.sinema && KUAL.sinar ? Math.max(0, Math.min(1, (Math.abs(P.mobil.laju) - 21) / 34)) : 0; u.sakit.value = Math.min(1, P.sakit * .8 + (P.nyawa < 25 && !P.mati ? .28 + .12 * Math.sin(U.uT.value * 5) : 0)); u.waktu.value = U.uT.value % 7; PP.sinar.kuat = L.u.uMat.value * Math.max(0, Math.min(1, (L.elev + 2) / 5)) * (.10 + .16 * Math.max(0, 1 - Math.abs(L.elev - 6) / 24)); if (kam.sinema) { const S = kam.sinema, q = Math.min(1, (S.t || 0) / Math.max(.01, S.dur || .01)); v.copy(S.la); if (S.lb) v.lerp(S.lb, q); PP.jarakFokus = Math.max(.6, v.distanceTo(cam.position)); PP.fokus = PP.jarakFokus < 14 ? 1 : 0; } else { const f = P.bidik && P.mode === 'kaki' && !P.mobil ? .55 : 0; PP.fokus += (f - PP.fokus) * Math.min(1, dt * 8); if (f) PP.jarakFokus = 9; }
-  const q = waktuGPU.mulai(); PP.gambar(scene, cam, L.ekspos, dt); waktuGPU.akhir(q); L.siapB = true;
+  PP.gambar(scene, cam, L.ekspos, dt); waktuGPU.akhir(q); L.siapB = true;
 }
 const letakS = new THREE.Vector3();
 // ukur kekuatan kartu grafis sekali di balik layar muat, lalu pilih kualitas yang sanggup dijalankan dengan lancar
@@ -111,26 +113,27 @@ function tingkatCocok(h) { const dasar = h.ms / (BEBAN[h.dengan] || 1), B = BATA
 async function ujiKartu() {
   try { const gl = R.getContext(), px = new Uint8Array(4), s0 = G.jam; G.jam = 16.4; cam.position.set(-14, 5.2, -9.5); cam.lookAt(60, 5, -4); cam.fov = 60; cam.updateProjectionMatrix(); const bc = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0, t = performance.now(); i < 12 && performance.now() - t < 1500; i++) { gambar(.016); bc(); await new Promise(r => setTimeout(r, 0)); } const T = []; for (let k = 0; k < 5; k++) { const t = performance.now(); gambar(.016); gambar(.016); bc(); T.push((performance.now() - t) / 2); await new Promise(r => setTimeout(r, 0)); } G.jam = s0; T.sort((a, b) => a - b); const h = { kartu: G.kartu, ms: +T[1].toFixed(1), dengan: G.mutu }; h.tingkat = tingkatCocok(h); A_.hasilUkur = h; G.belumUkur = false; if (h.tingkat !== G.mutu) { otomatis = h.tingkat; await gantiMutu(); } else Ms.simpanAtur(); } catch (e) { console.warn('ukur kartu', e); }
 }
-// ---------- putaran utama: batas FPS, resolusi yang menyesuaikan diri, dan penurunan kualitas otomatis
-let lalu = 0, rata = 16, naikT = 0, berat = 0, hitungF = 0, mulaiF = 0; function putar(t) {
-  requestAnimationFrame(putar); if (A_.fps && t - lalu < 1000 / A_.fps - 3) return; const dt = Math.min(.1, (t - lalu) / 1000 || .016); lalu = t; if (document.hidden || G.st === 'muat') return; if (G.st === 'main') maju(dt * G.lambat); else if (G.st === 'menu') { UI.gerakMenu(dt, cam, G); Kr.gerakMenu(dt); Sr.updateSuara(dt, cam, G); U.uT.value += dt; } else { bacaKendali(); if (K.pad && G.st === 'hp' && (tekan('hp') || tekan('jongkok') || tekan('jeda'))) UI.tutupHp(); else if (K.pad && G.st === 'toko' && tekan('jongkok')) UI.tutupToko(); K.baru = {}; } if (G.st !== 'henti') gambar(G.st === 'main' ? dt * G.lambat : G.st === 'menu' ? dt : 0); UI.update(dt, G);
-  hitungF++; if (t - mulaiF > 500) { G.fps = Math.round(hitungF * 1000 / (t - mulaiF)); hitungF = 0; mulaiF = t; } if (waktuGPU.x) waktuGPU.baca(); rata += (Math.min(90, dt * 1000) - rata) * .04; tahan += dt; if (tahan > 2.4 && G.st === 'main' && !arg.has('skala')) atur();
+// ---------- putaran utama
+let hitungF = 0, mulaiF = 0, pagar = null, nPagar = 0;
+// kapan gambar benar-benar selesai di kartu grafis: pagar WebGL yang diintip tiap beberapa milidetik
+function pasangPagar(t) {
+  if (pagar || !G.iv || ++nPagar % 3) return; const gl = R.getContext(), p = pagar = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!p) return; gl.flush(); let l = performance.now();
+  const f = () => { const n = performance.now(), s = gl.getSyncParameter(p, gl.SYNC_STATUS) === gl.SIGNALED; if (s) catatSelesai((l + n) / 2 - t); if (s || n - t > 140) { gl.deleteSync(p); pagar = null; } else { l = n; setTimeout(f, 1); } }; setTimeout(f, 1);
 }
-// Layar 60 Hz hanya bisa 60 atau 30 bingkai: kejar 60 kalau sanggup tanpa mengecilkan gambar terlalu jauh, kalau tidak pilih gambar penuh dengan 30 yang mantap
+function putar(t) {
+  requestAnimationFrame(putar); if (!giliran(t, A_.fps, G.hz)) return; const d = t - Ir.lalu; Ir.lalu = t; if (document.hidden || G.st === 'muat') return; if (Ir.tunda) setTimeout(langkah, Ir.tunda, t, d); else langkah(t, d);
+}
+function langkah(t, d) {
+  const m0 = performance.now(), dt = Math.min(.1, d / 1000 || .016); if (G.st === 'muat') return; if (G.st === 'main') maju(dt * G.lambat); else if (G.st === 'menu') { UI.gerakMenu(dt, cam, G); Kr.gerakMenu(dt); Sr.updateSuara(dt, cam, G); U.uT.value += dt; } else { bacaKendali(); if (K.pad && G.st === 'hp' && (tekan('hp') || tekan('jongkok') || tekan('jeda'))) UI.tutupHp(); else if (K.pad && G.st === 'toko' && tekan('jongkok')) UI.tutupToko(); K.baru = {}; } if (G.st !== 'henti') gambar(G.st === 'main' ? dt * G.lambat : G.st === 'menu' ? dt : 0); UI.update(dt, G); if (G.st === 'main') pasangPagar(t);
+  hitungF++; if (t - mulaiF > 500) { G.fps = Math.round(hitungF * 1000 / (t - mulaiF)); hitungF = 0; mulaiF = t; } if (waktuGPU.x) waktuGPU.baca(); catat(d, performance.now() - m0); Ir.tahan += dt; if (Ir.tahan > 2.4 && G.st === 'main' && !arg.has('skala')) atur();
+}
 function atur() {
-  const ada = waktuGPU.jml > 6, s = skala; tahan = 1.2; let sesak;
-  if (ada) {
-    const ms = waktuGPU.rata, tetap = Math.min(ms * .4, 6.5), kira = k => tetap + (ms - tetap) * (k / s) ** 2; let m = 1; if (!A_.resolusi) { const cari = t => { for (let k = 1; k >= KUAL.min - .001; k -= .05) if (kira(k) <= t) return k; return 0; }; const kejar = A_.fps >= 60, c60 = A_.fps === 30 ? 0 : cari(A_.fps > 60 ? 920 / A_.fps : mode60 ? 15.6 : 14.2); if (c60 >= .74 || kejar) { m = c60 || KUAL.min; mode60 = true; } else { mode60 = false; m = cari(27.5) || KUAL.min; } m = Math.max(KUAL.min, Math.min(1, m)); if (Math.abs(m - s) > .045 && (m < s || ++naikT > 2)) { skala = m; naikT = 0; ukur(); waktuGPU.bersih(); tahan = -.6; } else if (m <= s) naikT = 0; }
-    sesak = ms > (A_.fps >= 60 ? 19 : 33) && (A_.resolusi || s <= KUAL.min + .02);
-  } else { // tanpa pengukur: raba dari jarak antarbingkai
-    const hi = A_.fps === 30 ? 37 : s > .86 ? 20.5 : s > .74 ? 25 : 34; if (!A_.resolusi) { if (rata > hi && s > KUAL.min) { skala = Math.max(KUAL.min, s * .9); naikT = 0; ukur(); tahan = 0; } else if (rata < 17.6 && s < 1 && ++naikT > 5) { skala = Math.min(1, s * 1.07); naikT = 0; ukur(); tahan = 0; } } sesak = rata > 38 && (A_.resolusi || s <= KUAL.min + .02);
-  }
-  // masih sesak pada resolusi terkecil: turunkan satu tingkat (hanya mode otomatis)
-  berat = sesak ? berat + 1 : Math.max(0, berat - 2); if (berat > 6 && A_.mutu === 'otomatis') { berat = 0; const i = Mt.URUTAN.indexOf(G.mutu); if (i > 0) { otomatis = Mt.URUTAN[i - 1]; A_.hasilUkur = { ...A_.hasilUkur, kartu: G.kartu, tingkat: otomatis }; skala = 1; gantiMutu(); UI.pesan(`Kualitas gambar disesuaikan ke ${Mt.NAMA[otomatis]} supaya lancar.`, 'atur'); } }
+  const r = timbang({ gpu: waktuGPU.rata, jml: waktuGPU.jml, fps: A_.fps, res: A_.resolusi, min: KUAL.min, t: G.t, iv: G.iv }); if (r.ubah && !A_.resolusi) { ukur(); waktuGPU.bersih(); }
+  // tetap sesak pada ketajaman terkecil: turunkan satu tingkat, hanya kalau kualitasnya otomatis
+  const i = Mt.URUTAN.indexOf(G.mutu); if (r.turun && A_.mutu === 'otomatis' && i > 0) { otomatis = Mt.URUTAN[i - 1]; A_.hasilUkur = { ...A_.hasilUkur, kartu: G.kartu, tingkat: otomatis }; gantiMutu(); UI.pesan(`Kualitas gambar disesuaikan ke ${Mt.NAMA[otomatis]} supaya lancar.`, 'atur'); }
 }
-let mode60 = true;
 // ---------- pingsan / tertangkap
 export async function akhiri(jenis) { if (G.akhir) return; G.akhir = true; G.lambat = .35; Sr.bunyi(jenis === 'tangkap' ? 'borgol' : 'pingsan'); UI.kabar(jenis); await jeda(2.6); await UI.gelap(1, .6); G.lambat = 1; Ms.gagalkan(jenis === 'tangkap' ? 'Raka diamankan polisi' : 'Raka pingsan'); Pl.hapusSemua(); Pl.S.sudah = false; Pl.S.tangkap = 0; const M = D.K.misi, T = jenis === 'tangkap' ? M.polisi : M.klinik; const d = Math.min(P.uang * .08, 2500) | 0; P.uang -= d; P.mati = false; P.nyawa = 100; P.sakit = 0; if (jenis === 'tangkap') { P.zirah = 0; for (const n in P.punya) P.punya[n].cad = Math.floor(P.punya[n].cad / 2); } Ms.titikBangun(T, jenis); Fs.segarkan(P.pos.x, P.pos.z, true); G.jam = (G.jam + 3) % 24; Ll.ulangAwal(); G.akhir = false; UI.pesan(jenis === 'tangkap' ? `Kamu dibebaskan. Denda Rp ${UI.uang(d)}.` : `Kamu dirawat di klinik. Biaya Rp ${UI.uang(d)}.`); await UI.gelap(0, .8); }
 const jeda = s => new Promise(r => setTimeout(r, s * 1000));
 export { R, scene, cam, L, PP, D, PB, ukur, pindah, eq };
-requestAnimationFrame(t => { lalu = t; if (!arg.has('henti')) requestAnimationFrame(putar); });
+requestAnimationFrame(t => { Ir.lalu = t; if (!arg.has('henti')) requestAnimationFrame(putar); });
