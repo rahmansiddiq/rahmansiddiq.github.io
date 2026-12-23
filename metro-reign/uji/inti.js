@@ -117,7 +117,11 @@ if(NL>AMBANG_B&&receiveShadow)bygM=bayang(normalize(vNormal));
 vec3 Sn=uWM*(max(NL,0.)*bygM);float hq=max(NL+NVs,0.),nh=hq*hq/(2.0002+2.*LV),lh=max(.1,.5+.5*LV)*12.566;
 reflectedLight.directDiffuse=Sn*albP;{float a=kr*kr,b=a*a,d=nh*(b-1.)+1.;reflectedLight.directSpecular=Sn*F0_*min(b/(d*d*lh*(a+.5)),900.);}
 {vec4 r=kr*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(r.x*r.x,exp2(-9.28*NV))*r.x+r.y;vec2 AB=vec2(-1.04,1.04)*a+r.zw;vec3 Fs=F0_*AB.x+AB.y;
-reflectedLight.indirectSpecular=cerminan(reflect(-Vd,normal),normal,kr)*Fs;reflectedLight.indirectDiffuse=textureLod(uIrr,normal,0.).rgb*envMapIntensity*alb_*(1.-max(Fs.x,max(Fs.y,Fs.z)));}
+vec3 ir=textureLod(uIrr,normal,0.).rgb*envMapIntensity,sp=ir;
+#ifndef KASAR
+if(kr<.64)sp=mix(cerminan(reflect(-Vd,normal),normal,kr),ir,smoothstep(.50,.64,kr));
+#endif
+reflectedLight.indirectSpecular=sp*Fs;reflectedLight.indirectDiffuse=ir*alb_*(1.-max(Fs.x,max(Fs.y,Fs.z)));}
 `;
 C.aomap_fragment = `
 #ifdef STANDARD
