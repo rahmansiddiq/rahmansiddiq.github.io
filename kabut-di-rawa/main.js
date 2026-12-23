@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js';
-import{Sky,U,ROUNDS}from'./sky.js';import{build,water,ripples,landW as land}from'./world.js';import{birds}from'./models.js';import{rack}from'./weapons.js';import*as D from'./data.js';import{rr,cl,lerp,ss,setKasar}from'./util.js';import*as S from'./audio.js';
+import{Efek,Jauh}from'./gfx.js?v=647cef7e';
+import{Sky,U,ROUNDS}from'./sky.js?v=647cef7e';import{build,water,ripples,landW as land}from'./world.js?v=647cef7e';import{birds}from'./models.js?v=647cef7e';import{rack}from'./weapons.js?v=647cef7e';import*as D from'./data.js?v=647cef7e';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=647cef7e';import*as S from'./audio.js?v=647cef7e';
 const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>window.__manual?setTimeout(r):requestAnimationFrame(r)),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;

@@ -1,6 +1,6 @@
 // Menyimpan semua berkas game supaya bisa dimainkan tanpa internet.
 // Kalau ada berkas yang diubah, ganti juga V supaya HP mengambil versi baru.
-const V='kabut-3b47e5ce23',F=["./", "audio.js", "data.js", "fonts/barlow-500.woff2", "fonts/barlow-600.woff2", "fonts/barlow-700.woff2", "gfx.js", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "index.html", "lib/three.module.min.js", "main.js", "manifest.webmanifest", "models.js", "sky.js", "util.js", "weapons.js", "world.js"];
+const V='kabut-2ffa8fef84',F=["./", "audio.js", "data.js", "fonts/barlow-500.woff2", "fonts/barlow-600.woff2", "fonts/barlow-700.woff2", "gfx.js", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "index.html", "lib/three.module.min.js", "main.js", "manifest.webmanifest", "models.js", "sky.js", "util.js", "weapons.js", "world.js"];
 const isi=()=>caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'}))));
 self.addEventListener('install',e=>e.waitUntil(isi().then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('kabut-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

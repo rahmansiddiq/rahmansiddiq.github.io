@@ -1,6 +1,6 @@
 // Mesin gambar ringan: tanaman dihitung per titik sudut, pemandangan jauh dipanggang jadi satu lapisan, efek cahaya hemat
 import * as THREE from 'three';
-import{U,ATMO}from'./sky.js';
+import{U,ATMO}from'./sky.js?v=647cef7e';
 U.uTor={value:new THREE.Vector4(0,0,-1,0)};
 // Bahan tanaman: cahaya & kabut dihitung di vertex, pixelnya nyaris gratis
 export function veg(o={}){const tint=new THREE.Color(1,1,1);const m=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...U,uTint:{value:tint},uMap:{value:o.map||null}},
