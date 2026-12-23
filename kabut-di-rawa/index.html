@@ -49,6 +49,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #it button,#zm{pointer-events:auto;position:relative;width:52px;height:52px;border-radius:50%;background:#1a1820b0;border:2px solid #fff6e655;padding:11px;touch-action:none}#it svg,#zm svg,.ik svg{width:100%;height:100%;display:block;fill:none;stroke:#fff6e6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #it b{position:absolute;right:-5px;top:-6px;min-width:21px;height:21px;border-radius:11px;background:var(--gold);color:#2a1a10;font-size:14px;line-height:21px;text-shadow:none}#it button.z{opacity:.4}
 #zm{position:absolute;right:128px;bottom:50px}body:not(.tch) #zm{right:216px;bottom:30px}#zm.on{background:var(--gold)}#zm.on svg{stroke:#2a1a10}
+#joy{position:absolute;left:20px;bottom:20px;width:138px;height:138px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle,#1a182066 0 55%,#1a1820a6 56%);border:2px solid #fff6e659;margin-left:env(safe-area-inset-left,0px);margin-bottom:env(safe-area-inset-bottom,0px)}
+#joy::before{content:"";position:absolute;inset:-22px;border-radius:50%}#joy::after{content:"";position:absolute;inset:9px;border-radius:50%;pointer-events:none;background:conic-gradient(from -8deg,#fff6e6cc 16deg,#0000 0 90deg,#fff6e6cc 0 106deg,#0000 0 180deg,#fff6e6cc 0 196deg,#0000 0 270deg,#fff6e6cc 0 286deg,#0000 0);-webkit-mask:radial-gradient(circle,#0000 91%,#000 92%);mask:radial-gradient(circle,#0000 91%,#000 92%)}
+#joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff6e6,#cdbfa6 60%,#93866f);box-shadow:0 3px 9px #0008;pointer-events:none}#joy.on{border-color:var(--gold)}#joy.on i{background:radial-gradient(circle at 38% 32%,#fff0cf,#ffc873 55%,#c98a34)}
+.roda #am{bottom:182px}@media(max-height:460px){#joy{width:124px;height:124px;left:16px;bottom:14px}.roda #am{bottom:156px}}
 body.main #c,body.main #am{cursor:none}#sp{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 min(39vh,44vw),#000 calc(min(39vh,44vw) + 3px))}#sp svg{position:absolute;left:50%;top:50%;width:min(78vh,88vw);aspect-ratio:1;transform:translate(-50%,-50%);stroke:#000;stroke-width:.5;fill:none}
 #tk{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:clamp(24px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;white-space:nowrap}#tk.on{opacity:1}
 @media(max-width:640px){#rd{font-size:14px}#kn{font-size:16px}}@media(max-height:460px){.tch #it{flex-direction:row;bottom:112px}#ic svg{width:22px;height:14px}#zm{right:112px;bottom:26px}}
@@ -61,7 +65,7 @@ body.main #c,body.main #am{cursor:none}#sp{position:fixed;inset:0;opacity:0;poin
  <div id="btns"><button id="snd" aria-label="Suara"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M17 8.5a5 5 0 010 7"/></svg></button><button id="pz" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
  <div id="tk"></div>
  <div id="x"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="17"/><path d="M26 3v9M26 40v9M3 26h9M40 26h9"/><circle cx="26" cy="26" r="1.2" fill="#fff"/></svg></div>
- <div id="am"></div><div id="it"></div>
+ <div id="joy" hidden role="application" aria-label="Roda untuk mengarahkan target"><i></i></div><div id="am"></div><div id="it"></div>
  <button id="zm" hidden aria-label="Teropong"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
  <button id="fire" hidden>Tembak</button>
 </div>
@@ -108,6 +112,7 @@ body.main #c,body.main #am{cursor:none}#sp{position:fixed;inset:0;opacity:0;poin
 <h3>Batas FPS</h3><div class="sg" id="af"></div><p id="ft"></p>
 <h3>Tampilkan FPS</h3><div class="sg k" id="as"></div>
 <h3>Suara</h3><div class="sg k" id="ax"></div>
+<div id="asn"><h3>Roda pengarah</h3><div class="sg k" id="ar"></div><h3>Kecepatan bidik</h3><div class="sg" id="ap" style="max-width:380px"></div></div>
 <p id="gp" style="opacity:.7;margin-top:26px"></p><p id="ga" hidden>Mode aman sedang aktif karena kartu grafis sempat berhenti. Mode ini mati sendiri setelah 7 hari.</p><p id="gl" hidden>Kartu grafis sanggup, tetapi browser membatasi FPS. Biasanya karena Penghemat Energi Chrome saat laptop tidak dicas, atau program lain sedang berat.</p><p id="gw" hidden>Akselerasi grafis di browser ini mati, jadi game akan berat. Nyalakan di setelan Chrome: Sistem > Gunakan akselerasi grafis.</p></div></div>
 <div id="dt" class="sc gone"><div class="tb"><button class="bt" data-a="home">Kembali</button><h2>Simpan &amp; muat</h2></div><div class="in"><p id="dk" role="status"></p>
 <h3>Progres sekarang</h3><p id="dn"></p><p>Game menyimpan otomatis setiap selesai level dan setiap belanja.</p>
@@ -118,6 +123,6 @@ body.main #c,body.main #am{cursor:none}#sp{position:fixed;inset:0;opacity:0;poin
 <h3>Mulai dari awal</h3><button class="bt" data-d="hapus" data-y="Yakin hapus?">Hapus progres</button></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{const p=document.getElementById('op');if(p&&!window.game)p.textContent='Game gagal dimuat: '+(e.message||'cek koneksi internet, lalu buka lagi.')},true)</script>
-<script type="module" src="main.js?v=d6923d64"></script>
+<script type="module" src="main.js?v=121a56a9"></script>
 <script>if('serviceWorker' in navigator){const ada=navigator.serviceWorker.controller;let u=0;const c=()=>{if(u&&(!window.game||!['play','pause','load'].includes(game.g.st)))location.reload()};navigator.serviceWorker.addEventListener('controllerchange',()=>{if(ada&&!u){u=1;c();setInterval(c,1000)}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
