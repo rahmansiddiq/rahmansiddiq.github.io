@@ -20,6 +20,14 @@ export function pasangRig(m) {
   };
   const k = m.customProgramCacheKey?.bind(m); m.customProgramCacheKey = () => 'rig' + (k ? k() : ''); return m;
 }
+// bentuk ringkas untuk orang yang jauh: titik dalam sel s meter digabung selama arah permukaan dan letak teksturnya mirip
+function ringkas(g, s) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, T = g.attributes.uv.array, SI = g.attributes.sI.array, SW = g.attributes.sW.array, I = g.index.array, n = P.length / 3, sel = new Map(), ti = new Map(), cs = new Uint32Array(n), vb = new Uint32Array(n), C = [], V = [], kc = v => Math.floor(v / s + .5) + 512;
+  for (let i = 0; i < n; i++) { const k = kc(P[i * 3]) | kc(P[i * 3 + 1]) << 10 | kc(P[i * 3 + 2]) << 20; let c = sel.get(k); if (c === undefined) { sel.set(k, c = C.length); C.push([0, 0, 0, 0, i]); } const j = C[c]; for (let e = 0; e < 3; e++) j[e] += P[i * 3 + e]; j[3]++; cs[i] = c; const x = N[i * 3], y = N[i * 3 + 1], z = N[i * 3 + 2], ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z), ar = ax > ay && ax > az ? (x > 0 ? 0 : 1) : ay > az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5, k2 = c + ':' + ar + ':' + (T[i * 2] >> 13) + ':' + (T[i * 2 + 1] >> 13); let v = ti.get(k2); if (v === undefined) { ti.set(k2, v = V.length); V.push([c, 0, 0, 0, i]); } const w = V[v]; w[1] += x; w[2] += y; w[3] += z; vb[i] = v; }
+  const X = [], ada = new Set(); for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (cs[a] === cs[b] || cs[b] === cs[c] || cs[a] === cs[c]) continue; const t = [vb[a], vb[b], vb[c]], m = t.indexOf(Math.min(...t)), u = [t[m], t[(m + 1) % 3], t[(m + 2) % 3]], k = u.join(); if (ada.has(k)) continue; ada.add(k); X.push(...u); }
+  const m = V.length, h = new THREE.InstancedBufferGeometry(), p = new Float32Array(m * 3), u = new Uint16Array(m * 2), nn = new Int8Array(m * 3), si = new Uint8Array(m * 4), sw = new Uint8Array(m * 4); V.forEach((w, i) => { const j = C[w[0]], l = Math.hypot(w[1], w[2], w[3]) || 1, r = w[4], r0 = j[4]; for (let k = 0; k < 3; k++) { p[i * 3 + k] = j[k] / j[3]; nn[i * 3 + k] = Math.round(w[k + 1] / l * 127); } u[i * 2] = T[r * 2]; u[i * 2 + 1] = T[r * 2 + 1]; for (let k = 0; k < 4; k++) { si[i * 4 + k] = SI[r0 * 4 + k]; sw[i * 4 + k] = SW[r0 * 4 + k]; } });
+  h.setAttribute('position', new THREE.BufferAttribute(p, 3)); h.setAttribute('uv', new THREE.BufferAttribute(u, 2, true)); h.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); h.setAttribute('sI', new THREE.BufferAttribute(si, 4)); h.setAttribute('sW', new THREE.BufferAttribute(sw, 4, true)); h.setIndex(new THREE.BufferAttribute(new Uint16Array(X), 1)); return h;
+}
 export function initRig(info, gerak, mesh, scene, buatMat) {
   INFO = info; NB = info.tulang.length; IND = info.induk; info.tulang.forEach((n, i) => TB[n] = i);
   KB = new Int16Array(gerak); texArr = new Float32Array(MAX * NB * 3 * 4); tex = new THREE.DataTexture(texArr, NB * 3, MAX, THREE.RGBAFormat, THREE.FloatType);
@@ -36,7 +44,7 @@ export function initRig(info, gerak, mesh, scene, buatMat) {
     model[nm] = { d, g, b, nm, m: null };
   }
   // tekstur dan material dibuat saat model pertama kali dipakai
-  initRig.siap = nm => { const M = model[nm]; if (M.m) return M; const { mat, depth } = buatMat(nm); pasangRig(mat); pasangRig(depth); M.m = new THREE.Mesh(M.g, mat); M.m.customDepthMaterial = depth; M.m.castShadow = M.m.receiveShadow = true; M.m.frustumCulled = false; M.m.name = 'o_' + nm; scene.add(M.m); return M; };
+  initRig.siap = nm => { const M = model[nm]; if (M.m) return M; const { mat, depth } = buatMat(nm); pasangRig(mat); pasangRig(depth); M.m = new THREE.Mesh(M.g, mat); M.m.customDepthMaterial = depth; M.m.castShadow = M.m.receiveShadow = true; M.m.frustumCulled = false; M.m.name = 'o_' + nm; scene.add(M.m); M.T = [{ m: M.m, g: M.g, b: M.b }]; for (const [i, s] of [[1, .030], [2, .062]]) { const g = ringkas(M.g, s), b = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aBaris', b); g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = i < 2; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.name = 'o_' + nm; scene.add(m); M.T.push({ m, g, b }); } return M; };
 }
 // kuaternion di array datar
 const qm = (o, i, a, j, b, k) => { const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3]; o[i] = ax * bw + aw * bx + ay * bz - az * by; o[i + 1] = ay * bw + aw * by + az * bx - ax * bz; o[i + 2] = az * bw + aw * bz + ax * by - ay * bx; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz; };
@@ -104,15 +112,15 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
   duniaQ(j, out) { out.fromArray(this.G, j * 4); if (this.miring) out.premultiply(this.miring); else out.premultiply(q0.setFromAxisAngle(YY, this.arah)); return out; }
 }
 const RY = [1, 0, 0, 0, 1, 0, 0, 0, 1], YY = new THREE.Vector3(0, 1, 0);
-export function updateRig(dt, cam, jauh = 120) {
-  for (const n in model) model[n].g.instanceCount = 0;
+export function updateRig(dt, cam, jauh = 120, jk = 1, fx = 0, fz = 0) {
+  for (const n in model) model[n].T?.forEach(t => t.g.instanceCount = 0); const j1 = (11 * jk) ** 2, j2 = Math.max(30, 32 * jk) ** 2;
   for (const o of orang) {
     if (!o.tampil || o.baris < 0) continue; if (o.k_) o.pos.copy(o.k_.pos); const dx = (o.bebas ? o.T[0] * o.skala : o.pos.x) - cam.x, dz = (o.bebas ? o.T[2] * o.skala : o.pos.z) - cam.z, d2 = dx * dx + dz * dz; if (d2 > jauh * jauh) continue;
     o.lewat += dt; const langkah = d2 > 3600 ? 3 : d2 > 900 ? 2 : 1; o.fr = (o.fr || 0) + 1;
     if (o.fr % langkah === 0 || !o.pernah) { if (!o.bebas) { o.hitung(o.lewat); o.fk(); o.mod && o.mod(o, o.lewat); } o.lewat = 0; o.pernah = true; o.tulis(); }
-    const M = o.M; M.b.array[M.g.instanceCount++] = o.baris;
+    if (d2 > 60 && dx * fx + dz * fz < -3) continue; const M = o.M.T[o.nm === 'raka' || d2 < j1 ? 0 : d2 < j2 ? 1 : 2]; M.b.array[M.g.instanceCount++] = o.baris;
   }
-  for (const n in model) { const M = model[n]; if (M.m) { M.m.visible = M.g.instanceCount > 0 && M.m.material.userData.siap !== false; if (M.m.visible) { M.b.clearUpdateRanges(); M.b.addUpdateRange(0, M.g.instanceCount); M.b.needsUpdate = true; } } }
+  for (const n in model) for (const M of model[n].T || []) { M.m.visible = M.g.instanceCount > 0 && M.m.material.userData.siap !== false; if (M.m.visible) { M.b.clearUpdateRanges(); M.b.addUpdateRange(0, M.g.instanceCount); M.b.needsUpdate = true; } }
   tex.needsUpdate = true;
 }
 export const klip = () => INFO.klip;
