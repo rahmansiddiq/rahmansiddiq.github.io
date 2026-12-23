@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=37e57864';
-import{Sky,U,ROUNDS}from'./sky.js?v=37e57864';import{build,water,ripples,landW as land}from'./world.js?v=37e57864';import{birds}from'./models.js?v=37e57864';import{rack}from'./weapons.js?v=37e57864';import*as D from'./data.js?v=37e57864';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=37e57864';import*as S from'./audio.js?v=37e57864';
+import{Efek,Jauh}from'./gfx.js?v=d6923d64';
+import{Sky,U,ROUNDS}from'./sky.js?v=d6923d64';import{build,water,ripples,landW as land}from'./world.js?v=d6923d64';import{birds}from'./models.js?v=d6923d64';import{rack}from'./weapons.js?v=d6923d64';import*as D from'./data.js?v=d6923d64';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=d6923d64';import*as S from'./audio.js?v=d6923d64';
 const APK=window.Aplikasi||null;const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>{if(window.__manual){setTimeout(r);return}const t=setTimeout(r,45);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(r)})}),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 // catatan kartu grafis pernah berhenti: 7 hari ke depan game berjalan dalam mode aman
@@ -155,6 +155,9 @@ const lanjut=()=>{g.st='play';layar(null)};
 function kilat(){g.kl=1;S.thunder(rr(.3,1.1));const p=[],x=rr(-500,500);let a=new V3(x,620,-1500);const seg=(a,k,w)=>{for(let i=0;i<k&&a.y>0;i++){const b=a.clone().add(new V3(rr(-55,55),-rr(35,70),0));p.push(a.x-w,a.y,a.z,a.x+w,a.y,a.z,b.x+w,b.y,b.z,a.x-w,a.y,a.z,b.x+w,b.y,b.z,b.x-w,b.y,b.z);if(w>1.6&&Math.random()<.3)seg(b,5,w*.45);a=b}};seg(a,20,3.2);petir.geometry.dispose();petir.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p,3));petir.visible=true}
 const petir=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:new THREE.Color(9,10,13),side:THREE.DoubleSide,transparent:true}));petir.visible=false;petir.frustumCulled=false;sc.add(petir);
 
+// target digambar terpisah dari frame 3D, supaya menempel di mouse tanpa jeda
+const gX=$('x').style;gX.left=gX.top='0';
+function letakX(){gX.transform=`translate(${((g.aim.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-g.aim.y*.5)*innerHeight).toFixed(1)}px) scale(${((.75+w.spread*8)+g.rec*.5+(g.rel>0?.25:0)).toFixed(3)})`;gX.opacity=g.rel>0?.5:1}
 function step(rdt){const play=g.st==='play';if(play&&g.slow>0)g.slow-=rdt;const dt=rdt*(play&&g.slow>0?.4:1);U.uT.value+=dt;g.t+=dt;const T=U.uT.value,por=innerWidth<innerHeight,toko=g.st==='shop';
  if(g.st==='menu'&&g.birds.length<4&&Math.random()<dt*.6){const c=g.c;g.c=null;spawn(Math.random()<.5?'itik':'belibis',{cnt:0});g.c=c}
  for(const e of g.ev)e.t-=dt;const ev=g.ev.filter(e=>e.t<=0);g.ev=g.ev.filter(e=>e.t>0);ev.forEach(e=>e.f());
@@ -192,7 +195,7 @@ function step(rdt){const play=g.st==='play';if(play&&g.slow>0)g.slow-=rdt;const 
   if(b.x)sc.remove(b.g)}g.birds=g.birds.filter(b=>!b.x);
  if(play)aturan(dt,rdt);
  parts(dt);
- const x=$('x').style;x.left=x.top='0';x.transform=`translate(${((g.aim.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-g.aim.y*.5)*innerHeight).toFixed(1)}px) scale(${(.75+w.spread*8)+g.rec*.5+(g.rel>0?.25:0)})`;x.opacity=g.rel>0?.5:1;
+ letakX();document.body.classList.toggle('main',play);
  const s=U.uSun.value;sun.position.copy(cam.position).addScaledVector(s,6);sun.target.position.copy(cam.position).add(tmp.set(0,-.2,-.7).applyQuaternion(cam.quaternion));sun.position.add(sun.target.position).sub(cam.position);
  const p=tmp.copy(s).multiplyScalar(1000).add(cam.position).project(cam);cam.getWorldDirection(fwd);const vf=fwd.dot(s);F.uS.value.set(p.x*.5+.5,p.y*.5+.5,vf>0&&!U.uRain.value?ss(.3,.8,vf)*(U.uNight.value||U.uLava.value?.5:1):0);F.uT.value=T}
 function aturan(dt,rdt){const c=g.c,k=hitN(),hid=g.birds.some(b=>b.cnt&&b.alive),jatuh=g.birds.some(b=>!b.alive),tunda=ok=>{g.wait+=rdt;if(g.wait>.9)end(ok)};
@@ -223,9 +226,9 @@ pakaiMutu(at.mutu==='auto'?(touch?'rendah':'sedang'):at.mutu);
 addEventListener('resize',size);
 // ---- kendali
 const C=$('c');let pid=null,mv=0,t0=0,lx,ly,mx=null,my;document.body.classList.toggle('tch',touch);
-const setA=(x,y)=>g.aim.set(cl(x/innerWidth*2-1,-.98,.98),cl(1-y/innerHeight*2,-.75,.95)),geser=(dx,dy)=>{const k=cam.fov*Math.PI/180/innerHeight;g.zx=cl(g.zx-dx*k*1.4,-.85,.85);g.zy=cl(g.zy-dy*k*1.4,-.12,.75)};
+const setA=(x,y)=>{g.aim.set(cl(x/innerWidth*2-1,-1,1),cl(1-y/innerHeight*2,-1,1));letakX()},geser=(dx,dy)=>{const k=cam.fov*Math.PI/180/innerHeight;g.zx=cl(g.zx-dx*k*1.4,-.85,.85);g.zy=cl(g.zy-dy*k*1.4,-.12,.75)};
 C.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(!g.zoom)setA(e.clientX,e.clientY);if(e.button===0)shoot();else if(w.zoom)teropong(!g.zoom);else reload();return}if(pid!=null)return;pid=e.pointerId;mv=0;t0=performance.now();lx=e.clientX;ly=e.clientY});
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(g.zoom&&mx!=null)geser((e.clientX-mx)*3,(e.clientY-my)*3);else if(g.st!=='shop')setA(e.clientX,e.clientY);mx=e.clientX;my=e.clientY;return}if(e.pointerId!==pid)return;const dx=e.clientX-lx,dy=e.clientY-ly;mv+=Math.hypot(dx,dy);lx=e.clientX;ly=e.clientY;if(g.zoom){geser(dx*1.5,dy*1.5);return}g.aim.x=cl(g.aim.x+dx/innerWidth*2.7,-.96,.96);g.aim.y=cl(g.aim.y-dy/innerHeight*2.7,-.7,.92)});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(g.zoom&&mx!=null)geser((e.clientX-mx)*3,(e.clientY-my)*3);else if(g.st!=='shop')setA(e.clientX,e.clientY);mx=e.clientX;my=e.clientY;return}if(e.pointerId!==pid)return;const dx=e.clientX-lx,dy=e.clientY-ly;mv+=Math.hypot(dx,dy);lx=e.clientX;ly=e.clientY;if(g.zoom){geser(dx*1.5,dy*1.5);return}g.aim.x=cl(g.aim.x+dx/innerWidth*2.7,-.96,.96);g.aim.y=cl(g.aim.y-dy/innerHeight*2.7,-.85,.95);letakX()});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;if(n==='pointerup'&&mv<10&&performance.now()-t0<260&&g.st==='play'){if(!g.zoom)setA(e.clientX,e.clientY);shoot()}});
 C.addEventListener('contextmenu',e=>e.preventDefault());$('fire').hidden=!touch;$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('am').style.pointerEvents='auto';$('am').addEventListener('pointerdown',reload);$('zm').addEventListener('pointerdown',e=>{e.preventDefault();teropong(!g.zoom)});$('it').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pakaiBarang(b.dataset.i)}});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='r')reload();else if(k==='f'){at.tampil=!at.tampil;$('fp').hidden=!at.tampil;simpanAt()}else if(k===' '&&g.st==='play'){e.preventDefault();shoot()}else if(k==='escape'||k==='p')pause();else if(k==='z')teropong(!g.zoom);else for(const b in D.BARANG)if(D.BARANG[b].k===k)pakaiBarang(b)});
