@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kabut di Rawa</title>
+
+<meta name="theme-color" content="#17101c"><meta name="description" content="Game berburu bebek 3D di rawa tropis.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kabut di Rawa">
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+
+:root{--ink:#fff6e6;--gold:#ffc873;--red:#d8342c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2433;color:var(--ink);font:600 16px/1.35 "Barlow Semi Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;min-width:44px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c"></canvas>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #0009,0 0 14px #0005}
+#hud.off{opacity:0}
+#sc{position:absolute;left:20px;top:14px}#sc b{display:block;font-size:42px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#st{color:var(--gold);font-size:18px;min-height:24px}
+#rd{position:absolute;right:122px;top:14px;text-align:right}#rd b{display:block;font-size:24px;line-height:1.1}
+#btns{position:absolute;right:16px;top:14px;display:flex;gap:8px}#btns button{pointer-events:auto;width:44px;border-radius:50%;background:#1a1820a0;padding:10px}
+#btns svg{width:24px;height:24px;display:block;fill:none;stroke:#fff6e6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#tg{position:absolute;left:50%;top:16px;transform:translateX(-50%);text-align:center;font-size:15px}
+#ic{display:flex;gap:3px;justify-content:center;margin-bottom:2px}#ic svg{width:30px;height:18px;fill:#15131a80;stroke:#fff6e6;stroke-width:1.5}
+#ic .k{fill:var(--gold);stroke:var(--gold)}#ic .m{opacity:.35}#ic i{width:2px;background:var(--gold);margin:0 3px}
+#x{position:absolute;width:52px;height:52px;margin:-26px;left:50%;top:50%}#x svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px #000a)}
+#am{position:absolute;left:22px;bottom:22px;display:flex;gap:7px;align-items:flex-end}
+#am i{width:17px;height:52px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#8d1512,#ef4a3d 40%,#a51b17) top/100% 74% no-repeat,linear-gradient(90deg,#8a6220,#ffe09a 40%,#94691f) bottom/100% 26% no-repeat;box-shadow:0 2px 6px #0007;transition:opacity .15s,transform .15s}
+#am i.e{opacity:.18;transform:translateY(6px)}#am span{margin-left:6px;font-size:18px}
+#fire{position:absolute;right:22px;bottom:34px;width:92px;height:92px;border-radius:50%;pointer-events:auto;background:#d8342cc0;border:3px solid #fff6e6cc;font-size:17px;padding:0;touch-action:none}
+.pop{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:28px;font-weight:700;line-height:1.05;animation:p 1.5s ease-out forwards;white-space:nowrap}.pop small{display:block;font-size:16px;font-weight:600;color:var(--gold)}.pop.bad{color:#ff9d8a}
+@keyframes p{0%{opacity:0;margin-top:14px}12%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-46px}}
+@media(max-width:640px){#sc b{font-size:34px}#sc{left:14px}#tg{top:104px;width:100%}#ic svg{width:24px;height:15px}#rd{right:116px}#rd b{font-size:20px}#btns{right:10px}}
+@media(max-height:460px){#fire{width:78px;height:78px;bottom:18px}#am{bottom:14px}}
+
+#am{flex-wrap:nowrap;gap:5px}#am i{width:15px;height:46px;flex:none}#am.b i{width:12px;height:38px}#am span{white-space:nowrap}
+#kn{color:var(--gold);font-size:18px;display:flex;align-items:center;gap:6px}.kn::before{content:"";display:inline-block;width:.82em;height:.82em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b03c 45%,#9c6414);vertical-align:-.06em;margin-right:.3em}
+#bb{width:min(440px,72vw);height:12px;border-radius:6px;background:#0008;overflow:hidden;margin:4px auto 3px}#bb i{display:block;height:100%;background:linear-gradient(90deg,#b3201a,#ff7a45)}
+#tm{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#tm.low{color:#ff9d8a}
+#it{position:absolute;right:22px;bottom:30px;display:flex;gap:9px}.tch #it{bottom:142px;flex-direction:column}
+#it button,#zm{pointer-events:auto;position:relative;width:52px;height:52px;border-radius:50%;background:#1a1820b0;border:2px solid #fff6e655;padding:11px;touch-action:none}#it svg,#zm svg,.ik svg{width:100%;height:100%;display:block;fill:none;stroke:#fff6e6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#it b{position:absolute;right:-5px;top:-6px;min-width:21px;height:21px;border-radius:11px;background:var(--gold);color:#2a1a10;font-size:14px;line-height:21px;text-shadow:none}#it button.z{opacity:.4}
+#zm{position:absolute;right:128px;bottom:50px}body:not(.tch) #zm{right:216px;bottom:30px}#zm.on{background:var(--gold)}#zm.on svg{stroke:#2a1a10}
+#sp{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 min(39vh,44vw),#000 calc(min(39vh,44vw) + 3px))}#sp svg{position:absolute;left:50%;top:50%;width:min(78vh,88vw);aspect-ratio:1;transform:translate(-50%,-50%);stroke:#000;stroke-width:.5;fill:none}
+#tk{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:clamp(24px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;white-space:nowrap}#tk.on{opacity:1}
+@media(max-width:640px){#rd{font-size:14px}#kn{font-size:16px}}@media(max-height:460px){.tch #it{flex-direction:row;bottom:112px}#ic svg{width:22px;height:14px}#zm{right:112px;bottom:26px}}
+</style>
+<div id="sp"><svg viewBox="0 0 100 100"><path d="M0 50h46M54 50h46M50 0v46M50 54v46M42 48v4M34 48v4M26 48v4M58 48v4M66 48v4M74 48v4M48 58h4M48 66h4M48 74h4"/><circle cx="50" cy="50" r=".5" fill="#d8342c" stroke="none"/></svg></div>
+<div id="hud" class="off">
+ <div id="sc">Skor<b id="score">0</b><div id="kn"><span class="kn" id="kv">0</span></div><div id="st"></div></div>
+ <div id="tg"><div id="tm" hidden></div><div id="bb" hidden><i></i></div><div id="ic"></div><span id="tt"></span></div>
+ <div id="rd"><span id="rn"></span><b id="rr"></b></div>
+ <div id="btns"><button id="snd" aria-label="Suara"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M17 8.5a5 5 0 010 7"/></svg></button><button id="pz" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <div id="tk"></div>
+ <div id="x"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="17"/><path d="M26 3v9M26 40v9M3 26h9M40 26h9"/><circle cx="26" cy="26" r="1.2" fill="#fff"/></svg></div>
+ <div id="am"></div><div id="it"></div>
+ <button id="zm" hidden aria-label="Teropong"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+ <button id="fire" hidden>Tembak</button>
+</div>
+<style>
+.sc{position:fixed;inset:0;transition:opacity .35s}.sc.gone{opacity:0;pointer-events:none;visibility:hidden}
+#ov{display:flex;align-items:flex-end;padding:clamp(22px,6vw,64px);background:linear-gradient(8deg,#17101cee,#17101c66 45%,#17101c00 78%)}
+#ov.solid{background:#17101c}#ov>div{width:min(560px,100%)}#ov h1{font-size:clamp(42px,9vw,80px);line-height:.95;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+#ov p{margin:0 0 18px;font-size:18px;font-weight:500;white-space:pre-line}
+.rw{display:flex;flex-wrap:wrap;gap:10px}.bt{background:#fff6e61f;font-size:19px;font-weight:700;padding:11px 24px;border-radius:6px}.bt.g{background:var(--gold);color:#2a1a10}.bt:disabled{opacity:.45;cursor:default}
+#ld{height:5px;width:220px;background:#fff3;border-radius:3px;overflow:hidden}#ld i{display:block;height:100%;width:0;background:var(--gold)}
+.str{color:var(--gold);letter-spacing:.06em}.str s{color:#fff6e633;text-decoration:none}
+#ov .str{font-size:52px;line-height:1;margin-bottom:8px}
+/* bilah atas peta & toko */
+.tb{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,34px);flex-wrap:wrap}.tb h2{font-size:clamp(26px,4vw,38px);line-height:1;margin:0;flex:1}.tb .kn{font-size:21px;font-weight:700}
+.pk{font-size:15px;min-width:118px}.pk div{height:5px;border-radius:3px;background:#fff3;margin-top:3px;overflow:hidden}.pk i{display:block;height:100%;background:var(--gold)}
+#map{background:#17101cd9;display:flex;flex-direction:column}
+#cs{flex:1;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px clamp(14px,3vw,34px) 26px;align-items:center;touch-action:pan-x}
+.cd{flex:0 0 min(330px,82vw);height:min(500px,100%);min-height:270px;scroll-snap-align:center;border-radius:10px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;isolation:isolate}
+.cd>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.cd h3{font-size:32px;line-height:1;margin:0 0 5px}.cd p{margin:0 0 13px;font-weight:500;text-shadow:0 1px 3px #000a}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.lv button{background:#120d18b8;border-radius:7px;padding:7px 0 5px;font-size:23px;font-weight:700;line-height:1.05}.lv button.n{background:var(--gold);color:#2a1a10}.lv small{display:block;font-size:13px;height:15px}.lv .n small{color:#2a1a10}.lv button:disabled{opacity:.42;cursor:default}
+.cd.lk{filter:saturate(.25) brightness(.62)}
+#shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(520px,48vw));grid-template-rows:auto minmax(0,1fr);pointer-events:none}#shop>*{pointer-events:auto}
+#shop .tb{grid-column:1/-1;background:linear-gradient(#17101ccc,#17101c00)}#sh{grid-column:2;overflow-y:auto;background:#17101ce0;padding:14px 18px 30px;border-radius:12px 0 0 0;touch-action:pan-y}
+#tbx{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;touch-action:pan-x}#tbx button{background:none;padding:8px 12px;font-size:17px;white-space:nowrap;border-bottom:3px solid #0000;flex:none}#tbx .on{color:var(--gold);border-color:var(--gold)}
+.ro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:13px 0;border-top:1px solid #fff6e622;cursor:default}.ro.se{background:linear-gradient(90deg,#ffc87322,#ffc87300);margin:0 -18px;padding-inline:18px}.ro h4{margin:0;font-size:21px;line-height:1.1}.ro p{margin:2px 0 0;font-size:15.5px;font-weight:500;opacity:.86}.ro .bt{font-size:17px;padding:9px 15px;min-width:104px}
+.br{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:13px;margin-top:5px}.br div{height:5px;background:#fff2;border-radius:3px;overflow:hidden}.br i{display:block;height:100%;background:var(--gold)}
+.tk{display:flex;gap:4px;margin-top:6px}.tk i{width:26px;height:6px;border-radius:2px;background:#fff3}.tk .f{background:var(--gold)}.sw{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:8px}
+@media(max-width:760px){.tb .bt{font-size:16px;padding:9px 13px}.tb h2{font-size:23px}#shop{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 58vh}#sh{grid-column:1;grid-row:3;border-radius:12px 12px 0 0}.tb{gap:10px}.pk{order:9;flex:1 1 100%}}
+@media(max-height:460px){.cd{height:100%;min-height:0}#cs{padding-bottom:12px}.tb{padding-block:7px}.cd h3{font-size:25px}#ov .str{font-size:34px}#ov h1{font-size:40px;margin-bottom:6px}#ov p{margin-bottom:10px;font-size:16px}}
+#dt{background:#17101cee;overflow-y:auto;touch-action:pan-y}#dt .in{max-width:720px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 40px}#dt h3{font-size:22px;margin:24px 0 6px}#dt p{font-weight:500}#dt .in>p{margin:0 0 10px;font-size:16px}#dt .ro .bt{min-width:84px}#dt .ro .rw{flex-wrap:nowrap}
+.ya{background:var(--red)!important;color:#fff!important}#dk{min-height:24px;color:var(--gold);position:sticky;top:0;background:#17101c;padding:6px 0;z-index:1}#dk.bad{color:#ff9d8a}
+#dq{width:100%;height:84px;background:#0006;color:var(--ink);border:1px solid #fff6e644;border-radius:6px;padding:10px;font:16px/1.3 monospace;resize:none;margin-bottom:10px;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
+@media(max-width:480px){#dt .ro{grid-template-columns:minmax(0,1fr)}}
+#sc,#am{margin-left:env(safe-area-inset-left,0px)}#rd,#btns,#it,#zm,#fire{margin-right:env(safe-area-inset-right,0px)}#sc,#rd,#btns,#tg{margin-top:env(safe-area-inset-top,0px)}#am,#it,#zm,#fire{margin-bottom:env(safe-area-inset-bottom,0px)}.sc{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-reduced-motion:reduce){.sc{transition:none}}
+</style>
+<div id="ov" class="sc solid"><div><div id="os" class="str" hidden></div><h1 id="oh">Kabut di Rawa</h1><p id="op">Menyiapkan air, kabut, dan langit…</p><div id="ld"><i></i></div><div class="rw" id="ob"></div></div></div>
+<div id="map" class="sc gone"><div class="tb"><button class="bt" data-a="home">Kembali</button><h2>Pilih stage</h2><div class="pk"></div><span class="kn kv"></span><button class="bt" data-a="shop">Toko</button></div><div id="cs"></div></div>
+<div id="shop" class="sc gone"><div class="tb"><button class="bt" data-a="back">Kembali</button><h2>Toko</h2><div class="pk"></div><span class="kn kv"></span></div><div id="sh"><div id="tbx"></div><div id="li"></div></div></div>
+<div id="dt" class="sc gone"><div class="tb"><button class="bt" data-a="home">Kembali</button><h2>Simpan &amp; muat</h2></div><div class="in"><p id="dk" role="status"></p>
+<h3>Progres sekarang</h3><p id="dn"></p><p>Game menyimpan otomatis setiap selesai level dan setiap belanja.</p>
+<h3>Slot simpanan</h3><div id="ds"></div>
+<h3>Cadangan</h3><p>Untuk pindah perangkat atau berjaga-jaga kalau data browser terhapus.</p>
+<div class="rw" style="margin-bottom:14px"><button class="bt g" id="df" data-d="file">Simpan ke file</button><button class="bt" data-d="buka">Muat dari file</button></div><input type="file" id="di" accept=".txt,text/plain" hidden>
+<textarea id="dq" aria-label="Kode simpanan" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="rw"><button class="bt" data-d="salin">Salin kode</button><button class="bt" data-d="kode" data-y="Ganti progres?">Muat kode ini</button></div>
+<h3>Mulai dari awal</h3><button class="bt" data-d="hapus" data-y="Yakin hapus?">Hapus progres</button></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script>addEventListener('error',e=>{const p=document.getElementById('op');if(p&&!window.game)p.textContent='Game gagal dimuat: '+(e.message||'cek koneksi internet, lalu buka lagi.')},true)</script>
+<script type="module" src="main.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>
