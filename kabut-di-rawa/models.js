@@ -1,6 +1,6 @@
 // Senapan laras ganda, tangan, dan burung — semua bentuk organik dari SDF
 import * as THREE from 'three';
-import{M}from'./sky.js?v=647cef7e';import{wood}from'./world.js?v=647cef7e';import{rr,lerp,cl,ss,n2,fbm,smin,cap,chain,rbox,sdfMesh,Geo,tex}from'./util.js?v=647cef7e';
+import{M}from'./sky.js?v=b3684c78';import{wood}from'./world.js?v=b3684c78';import{rr,lerp,cl,ss,n2,fbm,smin,cap,chain,rbox,sdfMesh,Geo,tex}from'./util.js?v=b3684c78';
 const mix3=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 export function gun(){
  const G=new THREE.Group(),br=new THREE.Group();G.add(br);const HZ=[0,-.034,-.055];br.position.set(...HZ);

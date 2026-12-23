@@ -1,6 +1,6 @@
 // Rawa: air, gunung, alang-alang, eceng gondok, kelapa, pohon, perahu, gubuk
 import * as THREE from 'three';
-import{U,ATMO,M}from'./sky.js?v=647cef7e';import{veg,gabung}from'./gfx.js?v=647cef7e';import{R,rr,lerp,cl,ss,n2,fbm,Geo,tex,normalTex}from'./util.js?v=647cef7e';
+import{U,ATMO,M}from'./sky.js?v=b3684c78';import{veg,gabung}from'./gfx.js?v=b3684c78';import{R,rr,lerp,cl,ss,n2,fbm,Geo,tex,normalTex}from'./util.js?v=b3684c78';
 let sideX=1;export const landW=(x,z)=>land(x*sideX,z);const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 export const wood=()=>tex(512,512,(u,v)=>{const w=fbm(u*4,v*3,4,4)*1.2,g=Math.sin((v*26+w*7)*2)*.5+.5,f=n2(u*8,v*256,0),k=.55+.3*g+.25*f-.1;return[120*k,72*k,42*k]},{srgb:1});
 export const plank=()=>tex(512,512,(u,v)=>{const r=v*6,i=Math.floor(r),e=ss(0,.05,r-i)*ss(1,.95,r-i),t=.75+.4*n2(i*7.3,2),f=fbm(u*6+i*3,v*90,4),k=t*(.45+.8*f)*(.25+.75*e);return[158*k,136*k,112*k]},{srgb:1});
@@ -84,7 +84,7 @@ export function build(world,hi){const scene=new THREE.Group();world.add(scene);
  for(let i=0;i<950*D;i++){const x=rr(-32,-3.5),e=-11.2-Math.max(0,x+15)*.42-1.4*fbm(x*.4,2,2),z=e-Math.abs(rr(0,1))**1.4*5;if(n2(x*.5,z*.5)>.22)mat(x,z,.2,1,1.25)}
  for(let i=0;i<620*D;i++){const x=rr(11.5,40),e=-15.5-Math.max(0,22-x)*.55-1.5*fbm(x*.4,5,2),z=e-rr(0,1)**1.4*6;if(n2(x*.5,z*.5)>.22)mat(x,z,.2,1,1.25)}
  for(const[x,z,r,n]of[[-3.6,-9.2,.45,6],[-1,-8.4,.3,4],[3.9,-10.6,.35,3],[5.2,-8.5,.5,6],[1.5,-13,.7,6],[-2.4,-15,.6,5],[4,-17,.8,7],[7.4,-14,.5,5],[2.2,-22,1.2,10],[-3,-30,2.5,22],[5,-36,4,42],[10,-44,3,25],[-8,-40,3,26],[0,-52,6,46]])mat(x,z,r,n);
- inst(hy(12),hyM,H,.22,hy(7,1),17,0);
+ inst(hy(10),hyM,H,.22,hy(7,1),12.5,0);
  {const g=new Geo();for(let i=0;i<9;i++){const a=i*2.4,y=.3+i*.021,c=Math.cos(a),s=Math.sin(a),r=.045*(1-i*.05);for(const[t,k]of[[-.5,[.42,.27,.62]],[.5,[.55,.4,.74]]])g.q([0,y,0],[c*r-s*.026*t*2,y+.02,s*r+c*.026*t*2],[c*r*1.5,y+.03,s*r*1.5],[c*r*.8,y+.012,s*r*.8],[c*.5,.8,s*.5],[.5,.38,.7],k)}g.q([-.005,0,0],[.005,0,0],[.004,.48,0],[-.004,.48,0],[0,1,0],[.1,.18,.05]);inst(g.done(),hyM,fl,.12,null,0,0)}
  // kelapa
  {const g=new Geo(),HT=7,tr=t=>[Math.sin(t*1.4)*.9*t,HT*t,0];for(let i=0;i<14;i++){const a=tr(i/14),b=tr((i+1)/14),r=.17-.07*i/14+(i?0:.09),r2=.17-.07*(i+1)/14;for(let k=0;k<8;k++){const p=k/8*6.283,q=(k+1)/8*6.283,n=[Math.cos(p),0,Math.sin(p)],m=[Math.cos(q),0,Math.sin(q)],c=i%2?[.17,.13,.095]:[.135,.1,.075];g.q([a[0]+n[0]*r,a[1],n[2]*r],[a[0]+m[0]*r,a[1],m[2]*r],[b[0]+m[0]*r2,b[1],m[2]*r2],[b[0]+n[0]*r2,b[1],n[2]*r2],n,c)}}

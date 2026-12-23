@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=647cef7e';
-import{Sky,U,ROUNDS}from'./sky.js?v=647cef7e';import{build,water,ripples,landW as land}from'./world.js?v=647cef7e';import{birds}from'./models.js?v=647cef7e';import{rack}from'./weapons.js?v=647cef7e';import*as D from'./data.js?v=647cef7e';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=647cef7e';import*as S from'./audio.js?v=647cef7e';
+import{Efek,Jauh}from'./gfx.js?v=b3684c78';
+import{Sky,U,ROUNDS}from'./sky.js?v=b3684c78';import{build,water,ripples,landW as land}from'./world.js?v=b3684c78';import{birds}from'./models.js?v=b3684c78';import{rack}from'./weapons.js?v=b3684c78';import*as D from'./data.js?v=b3684c78';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=b3684c78';import*as S from'./audio.js?v=b3684c78';
 const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>window.__manual?setTimeout(r):requestAnimationFrame(r)),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;
@@ -203,9 +203,10 @@ function size(){const w=innerWidth,h=innerHeight,k=Math.min(dpr,Math.max(1,G2.s)
 // ukur lama satu frame yang sebenarnya, lalu pilih mutu tertinggi yang masih muat
 const gl=r.getContext(),px1=new Uint8Array(4),tunggu=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px1);
 function ukur(n=4){draw();draw();tunggu();const t=performance.now();for(let i=0;i<n;i++)draw();tunggu();return(performance.now()-t)/n}
-const jatah=()=>at.fps===30?25:at.fps===60?12:Math.min(12,ukur.hz?840/ukur.hz:12);
+const ukur2=()=>{ukur(2);return Math.min(ukur(4),ukur(4),ukur(4))};
+const jatah=()=>at.fps===30?25:13;
 async function setel(){if(window.__manual){pakaiMutu(at.mutu==='auto'?'tinggi':at.mutu);return}if(at.mutu!=='auto'){pakaiMutu(at.mutu);return}
- const J=jatah();for(const n of['ultra','tinggi','sedang','rendah']){if(n==='ultra'&&(touch||dpr<=1&&at.fps!==30))continue;pakaiMutu(n);const t=ukur();await tick();if(t<=J)return;if(n==='rendah'||t<J*1.35){const s0=G2.s,s1=Math.max(.5,s0*.7);pakaiMutu(n,s1);const u=ukur(),b=Math.max(1e-6,(t-u)/(s0*s0-s1*s1)),a=t-b*s0*s0;const s=Math.sqrt(Math.max(0,(J-a)/b));if(s>=.72||n==='rendah'){pakaiMutu(n,cl(s,.5,s0));return}}}}
+ const J=jatah();for(const n of['ultra','tinggi','sedang','rendah']){if(n==='ultra'&&(touch||dpr<=1&&at.fps!==30))continue;pakaiMutu(n);const t=ukur2();await tick();if(t<=J)return;if(n==='rendah'||t<J*1.35){const s0=G2.s,s1=Math.max(.5,s0*.7);pakaiMutu(n,s1);const u=ukur2(),b=Math.max(1e-6,(t-u)/(s0*s0-s1*s1)),a=t-b*s0*s0;const s=Math.sqrt(Math.max(0,(J-a)/b));if(s>=.72||n==='rendah'){pakaiMutu(n,cl(s,.5,s0));return}}}}
 pakaiMutu(at.mutu==='auto'?(touch?'rendah':'sedang'):at.mutu);
 addEventListener('resize',size);
 // ---- kendali
