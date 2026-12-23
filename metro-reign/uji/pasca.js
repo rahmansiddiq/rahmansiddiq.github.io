@@ -63,7 +63,7 @@ void main(){vec2 u=vU,q=u-.5;vec3 c=am(u);
 #ifdef TAJAM
 {vec3 e=kc(c),n=kc(am(u-vec2(0.,px.y))),s=kc(am(u+vec2(0.,px.y))),w=kc(am(u-vec2(px.x,0.))),r=kc(am(u+vec2(px.x,0.))),mi=min(min(n,s),min(w,r)),ma=max(max(n,s),max(w,r)),h0=min(mi,e)/(4.*ma+1e-4),h1=(1.-max(ma,e))/(4.*mi-4.),l3=max(-h0,h1);float lb=max(-.1875,min(max(l3.r,max(l3.g,l3.b)),0.))*tajam;c=ikc(clamp((lb*(n+s+w+r)+e)/(4.*lb+1.),0.,.995));}
 #endif
-if(cepat>.01){float w=smoothstep(.12,.62,length(q))*cepat;for(int i=1;i<5;i++)c+=am(u-q*w*float(i)*.022);c/=5.;}
+if(cepat>.01){float w=smoothstep(.14,.66,length(q))*cepat,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+waktu*37.,vec2(.06711056,.00583715))));if(w>.02){for(int i=0;i<6;i++)c+=am(u-q*w*(float(i)+j)*.0125);c/=7.;}}
 #ifdef FOKUS_
 vec4 bk=texture2D(fk,u);c=mix(c,bk.rgb,bk.a);
 #endif
