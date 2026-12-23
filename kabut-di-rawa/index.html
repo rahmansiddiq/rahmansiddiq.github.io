@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <h3>Batas FPS</h3><div class="sg" id="af"></div><p id="ft"></p>
 <h3>Tampilkan FPS</h3><div class="sg k" id="as"></div>
 <h3>Suara</h3><div class="sg k" id="ax"></div>
-<p id="gp" style="opacity:.7;margin-top:26px"></p><p id="gl" hidden>Kartu grafis sanggup, tetapi browser membatasi FPS. Biasanya karena Penghemat Energi Chrome saat laptop tidak dicas, atau program lain sedang berat.</p><p id="gw" hidden>Akselerasi grafis di browser ini mati, jadi game akan berat. Nyalakan di setelan Chrome: Sistem > Gunakan akselerasi grafis.</p></div></div>
+<p id="gp" style="opacity:.7;margin-top:26px"></p><p id="ga" hidden>Mode aman sedang aktif karena kartu grafis sempat berhenti. Mode ini mati sendiri setelah 7 hari.</p><p id="gl" hidden>Kartu grafis sanggup, tetapi browser membatasi FPS. Biasanya karena Penghemat Energi Chrome saat laptop tidak dicas, atau program lain sedang berat.</p><p id="gw" hidden>Akselerasi grafis di browser ini mati, jadi game akan berat. Nyalakan di setelan Chrome: Sistem > Gunakan akselerasi grafis.</p></div></div>
 <div id="dt" class="sc gone"><div class="tb"><button class="bt" data-a="home">Kembali</button><h2>Simpan &amp; muat</h2></div><div class="in"><p id="dk" role="status"></p>
 <h3>Progres sekarang</h3><p id="dn"></p><p>Game menyimpan otomatis setiap selesai level dan setiap belanja.</p>
 <h3>Slot simpanan</h3><div id="ds"></div>
@@ -118,6 +118,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <h3>Mulai dari awal</h3><button class="bt" data-d="hapus" data-y="Yakin hapus?">Hapus progres</button></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{const p=document.getElementById('op');if(p&&!window.game)p.textContent='Game gagal dimuat: '+(e.message||'cek koneksi internet, lalu buka lagi.')},true)</script>
-<script type="module" src="main.js?v=22c25fa2"></script>
+<script type="module" src="main.js?v=5d06a51e"></script>
 <script>if('serviceWorker' in navigator){const ada=navigator.serviceWorker.controller;let u=0;const c=()=>{if(u&&(!window.game||!['play','pause','load'].includes(game.g.st)))location.reload()};navigator.serviceWorker.addEventListener('controllerchange',()=>{if(ada&&!u){u=1;c();setInterval(c,1000)}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>

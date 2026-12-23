@@ -71,10 +71,10 @@ export class Sky{
     else c+=uDisc*smoothstep(.99972,.99985,s);
     float az=atan(d.x,-d.z),el=asin(clamp(d.y,0.,1.));vec4 k=texture2D(uC,vec2(az/2.6180+.5+uT*.00045,min(el/1.2,.995)));
     if(d.y>0.)c=c*k.a+k.rgb;gl_FragColor=vec4(c,1.);}`}));D.frustumCulled=false;D.renderOrder=-10}
- async bake(rd,scene,prog,wait){setRound(rd);this.dome.material.uniforms.uDisc.value.set(...rd.sun);const r=this.r,m=this.m.uniforms,N=18;m.uFull.value=1;r.setRenderTarget(this.env);r.render(this.sc,this.cam);
+ async bake(rd,scene,prog,wait){setRound(rd);this.dome.material.uniforms.uDisc.value.set(...rd.sun);const r=this.r,m=this.m.uniforms,N=48,gl=r.getContext(),px=new Uint8Array(4);m.uFull.value=1;r.setRenderTarget(this.env);r.render(this.sc,this.cam);
   const e=this.pm.fromEquirectangular(this.env.texture);if(this.e)this.e.dispose();this.e=e;scene.environment=e.texture;
   m.uFull.value=0;this.rt.scissorTest=true;const ac=r.autoClear;r.autoClear=false;
-  for(let i=0;i<N;i++){const y=Math.floor(this.H*i/N),y2=Math.floor(this.H*(i+1)/N);this.rt.scissor.set(0,y,this.W,y2-y);r.setRenderTarget(this.rt);r.render(this.sc,this.cam);r.setRenderTarget(null);prog((i+1)/N);await wait()}
+  for(let i=0;i<N;i++){const y=Math.floor(this.H*i/N),y2=Math.floor(this.H*(i+1)/N);this.rt.scissor.set(0,y,this.W,y2-y);r.setRenderTarget(this.rt);r.render(this.sc,this.cam);r.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);prog((i+1)/N);if(i%2||!wait.ringan)await wait()}
   r.autoClear=ac;this.rt.scissorTest=false}}
 
 // Bahan PBR dengan kabut, angin, dan cahaya tembus daun

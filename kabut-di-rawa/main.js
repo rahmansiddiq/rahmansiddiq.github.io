@@ -1,13 +1,21 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=22c25fa2';
-import{Sky,U,ROUNDS}from'./sky.js?v=22c25fa2';import{build,water,ripples,landW as land}from'./world.js?v=22c25fa2';import{birds}from'./models.js?v=22c25fa2';import{rack}from'./weapons.js?v=22c25fa2';import*as D from'./data.js?v=22c25fa2';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=22c25fa2';import*as S from'./audio.js?v=22c25fa2';
+import{Efek,Jauh}from'./gfx.js?v=5d06a51e';
+import{Sky,U,ROUNDS}from'./sky.js?v=5d06a51e';import{build,water,ripples,landW as land}from'./world.js?v=5d06a51e';import{birds}from'./models.js?v=5d06a51e';import{rack}from'./weapons.js?v=5d06a51e';import*as D from'./data.js?v=5d06a51e';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=5d06a51e';import*as S from'./audio.js?v=5d06a51e';
 const APK=window.Aplikasi||null;const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>window.__manual?setTimeout(r):requestAnimationFrame(r)),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
-const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;
+// catatan kartu grafis pernah berhenti: 7 hari ke depan game berjalan dalam mode aman
+let putus={n:0,t:0};try{putus={...putus,...JSON.parse(localStorage.getItem('rawa-putus')||'{}')}}catch{}const aman=Date.now()-putus.t<6048e5;
+let r;try{r=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'})}catch(e){$('op').textContent='Kartu grafis tidak bisa dipakai saat ini. Tutup semua jendela Chrome, buka lagi, lalu coba sekali lagi. Kalau tetap sama, nyalakan ulang perangkat.';throw e}
+const namaGPU=(()=>{const c=r.getContext(),e=c.getExtension('WEBGL_debug_renderer_info');return String(e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER))})(),lemah=aman||touch||/Intel.*(HD|UHD|Iris)|Radeon.*(R[2-7]|HD)|GeForce (GT|8|9)/i.test(namaGPU);let mati=false;
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(mati)return;mati=true;const baru=Date.now()-putus.t<18e4?putus.n+1:1;try{localStorage.setItem('rawa-putus',JSON.stringify({n:baru,t:Date.now()}))}catch{}
+ for(const i of['map','shop','dt','at'])$(i).classList.add('gone');$('hud').classList.add('off');$('ov').classList.remove('gone');$('ov').classList.add('solid');$('os').hidden=$('ld').hidden=true;$('ob').innerHTML='';$('oh').textContent='Sebentar';
+ if(baru<3){$('op').textContent='Kartu grafis perangkat ini sempat berhenti. Game dimuat ulang dengan mode yang lebih ringan. Koin dan bintangmu aman.';setTimeout(()=>location.reload(),2500)}
+ else{$('op').textContent='Kartu grafis berhenti beberapa kali. Tutup tab dan program lain yang berat, lalu coba lagi. Koin dan bintangmu aman.';const b=document.createElement('button');b.className='bt g';b.textContent='Coba lagi';b.onclick=()=>location.reload();$('ob').append(b)}});
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.06,7000);cam.layers.enable(1);cam.rotation.order='YXZ';sc.add(cam);
 const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(hi?2048:1024,hi?2048:1024);Object.assign(sun.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.1,far:12});sun.shadow.normalBias=.004;sun.shadow.bias=-.0004;sun.shadow.camera.layers.enable(1);sc.add(sun,sun.target);
 const fl=new THREE.PointLight(0xffb060,0,14,1.6);cam.add(fl);fl.position.set(.05,-.02,-1.2);const fill=new THREE.PointLight(0xffffff,.1,2.2,1.2);fill.position.set(-.35,.25,.1);cam.add(fill);
-setKasar(1.3);bar(.1);await tick();const W=build(sc,hi);bar(.4);await tick();const wa=water(r,sc,hi);bar(.5);await tick();const K=rack(cam);const spot=new THREE.SpotLight(0xfff2d8,0,70,.19,.55,1.1);cam.add(spot,spot.target);bar(.7);await tick();const mk=birds();bar(.8);const sky=new Sky(r,hi);sc.add(sky.dome);const jh=new Jauh(r,sc,hi?4096:3072);sun.layers.enable(2);
+setKasar(1.3);bar(.1);await tick();const W=build(sc,hi);bar(.4);await tick();const wa=water(r,sc,hi);bar(.5);await tick();const K=rack(cam);const spot=new THREE.SpotLight(0xfff2d8,0,70,.19,.55,1.1);cam.add(spot,spot.target);bar(.7);await tick();const mk=birds();bar(.8);const sky=new Sky(r,hi&&!lemah);sc.add(sky.dome);const jh=new Jauh(r,sc,lemah?3072:4096);sun.layers.enable(2);
 // post
 const fx=new Efek(r),fin={material:{uniforms:fx.u}};
 // partikel
@@ -109,7 +117,7 @@ let akhir=null;document.addEventListener('click',e=>{const a=e.target.closest('[
 // ---- pengaturan
 let asal='menu';const NM={auto:'Otomatis',rendah:'Rendah',sedang:'Sedang',tinggi:'Tinggi',ultra:'Ultra'},KT={auto:'Mengukur perangkat ini, lalu memilih gambar terbaik yang masih lancar.',rendah:'Paling ringan. Untuk laptop atau HP lama.',sedang:'Seimbang antara tajam dan ringan.',tinggi:'Tepi halus dan bayangan. Perlu kartu grafis yang cukup baru.',ultra:'Resolusi penuh dan pantulan paling jernih. Paling berat.'},FK={30:'Hemat baterai dan tidak cepat panas.',60:'Disarankan. Gerakan mulus.',0:'Mengikuti layar, misalnya 90, 120, atau 144 Hz.'};
 function atur(){asal=g.st==='pause'?'pause':'menu';g.st='atur';gambarAtur();layar('at')}
-function gambarAtur(){const p=(k,v,n)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${String(at[k])===String(v)}">${n}</button>`;$('am2').innerHTML=Object.keys(NM).map(k=>p('mutu',k,NM[k])).join('');$('af').innerHTML=[30,60,0].map(k=>p('fps',k,k||'Maks')).join('');$('mt').textContent=KT[at.mutu]+(at.mutu==='auto'?` Sekarang: ${NM[G2.nama]}, resolusi ${Math.round(G2.s*100)}%.`:'');$('ft').textContent=FK[at.fps];$('as').innerHTML=p('tampil',true,'Ya')+p('tampil',false,'Tidak');$('ax').innerHTML=p('suara',true,'Nyala')+p('suara',false,'Mati');$('fp').hidden=!at.tampil;const e=gl.getExtension('WEBGL_debug_renderer_info'),n=String(e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)),m=/ANGLE \([^,]+, ([^,]+?)( \(0x| Direct3D|,|\))/.exec(n);$('gp').textContent='Kartu grafis: '+(m?m[1]:n).slice(0,70);$('gl').hidden=luar<2;$('gw').hidden=!/swiftshader|basic render|llvmpipe|software/i.test(n)}
+function gambarAtur(){const p=(k,v,n)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${String(at[k])===String(v)}">${n}</button>`;$('am2').innerHTML=Object.keys(NM).map(k=>p('mutu',k,NM[k])).join('');$('af').innerHTML=[30,60,0].map(k=>p('fps',k,k||'Maks')).join('');$('mt').textContent=KT[at.mutu]+(at.mutu==='auto'?` Sekarang: ${NM[G2.nama]}, resolusi ${Math.round(G2.s*100)}%.`:'');$('ft').textContent=FK[at.fps];$('as').innerHTML=p('tampil',true,'Ya')+p('tampil',false,'Tidak');$('ax').innerHTML=p('suara',true,'Nyala')+p('suara',false,'Mati');$('fp').hidden=!at.tampil;const n=namaGPU,m=/ANGLE \([^,]+, ([^,]+?)( \(0x| Direct3D|,|\))/.exec(n);$('gp').textContent='Kartu grafis: '+(m?m[1]:n).slice(0,70);$('gl').hidden=luar<2;$('ga').hidden=!aman;$('gw').hidden=!/swiftshader|basic render|llvmpipe|software/i.test(n)}
 $('at').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(e.target.closest('[data-tutup]')){S.ui();if(asal==='pause'){g.st='play';pause()}else home();return}if(!b)return;S.init();const k=b.dataset.k,v=b.dataset.v;at[k]=k==='fps'?+v:k==='mutu'?v:v==='true';simpanAt();S.ui();if(k==='suara'){S.atur(at.suara);$('wv').style.opacity=at.suara?1:0}gambarAtur();if(k==='mutu'||k==='fps'){nx=0;$('at').classList.add('ukur');await tick();await setel();$('at').classList.remove('ukur');gambarAtur()}});
 // ---- simpan & muat
 const cek=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)},kode=()=>{const b=btoa(JSON.stringify(sv));return`KDR1.${b}.${cek(b)}`};
@@ -204,10 +212,13 @@ function size(){const w=innerWidth,h=innerHeight,k=Math.min(dpr,Math.max(1,G2.s)
 // ukur lama satu frame yang sebenarnya, lalu pilih mutu tertinggi yang masih muat
 const gl=r.getContext(),px1=new Uint8Array(4),tunggu=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px1);
 function ukur(n=4){draw();draw();tunggu();const t=performance.now();for(let i=0;i<n;i++)draw();tunggu();return(performance.now()-t)/n}
-const ukur2=()=>{ukur(2);return Math.min(ukur(4),ukur(4),ukur(4))};
+const ukur2=async()=>{let m=1e9;ukur(1);for(let i=0;i<4;i++){await tick();if(mati)return 1e9;m=Math.min(m,ukur(3))}return m};
 const jatah=()=>at.fps===30?25:14;
 async function setel(){luar=0;if(window.__manual){pakaiMutu(at.mutu==='auto'?'tinggi':at.mutu);return}if(at.mutu!=='auto'){pakaiMutu(at.mutu);return}
- const J=jatah();for(const n of['ultra','tinggi','sedang','rendah']){if(n==='ultra'&&(touch||dpr<=1&&at.fps!==30))continue;pakaiMutu(n);const t=ukur2();await tick();if(t<=J)return;if(n==='rendah'||t<J*1.35){const s0=G2.s,s1=Math.max(.5,s0*.7);pakaiMutu(n,s1);const u=ukur2(),b=Math.max(1e-6,(t-u)/(s0*s0-s1*s1)),a=t-b*s0*s0;const s=Math.sqrt(Math.max(0,(J-a)/b));if(s>=.72||n==='rendah'){pakaiMutu(n,cl(s,.65,s0));return}}}}
+ // mulai dari yang ringan, baru naik kalau ruangnya masih longgar
+ const J=jatah();pakaiMutu('sedang');let t=await ukur2();
+ if(t<=J){if(aman||t>J*.5)return;pakaiMutu('tinggi');t=await ukur2();if(t>J){pakaiMutu('sedang');return}if(dpr>1.35&&!touch&&t<J*.45){pakaiMutu('ultra');if(await ukur2()>J)pakaiMutu('tinggi')}return}
+ for(const n of['sedang','rendah']){const s0=PROF[n].s;if(n==='rendah'){pakaiMutu(n);t=await ukur2();if(t<=J)return}const s1=s0*.7;pakaiMutu(n,s1);const u=await ukur2(),b=Math.max(1e-6,(t-u)/(s0*s0-s1*s1)),a=t-b*s0*s0,k=Math.sqrt(Math.max(0,(J-a)/b));if(k>=.72||n==='rendah'){pakaiMutu(n,cl(k,.65,s0));return}}}
 pakaiMutu(at.mutu==='auto'?(touch?'rendah':'sedang'):at.mutu);
 addEventListener('resize',size);
 // ---- kendali
@@ -222,11 +233,10 @@ $('pz').onclick=pause;$('snd').onclick=()=>{S.init();at.suara=S.toggle();$('wv')
 // ---- aplikasi Android: tombol kembali & kabar simpan berkas
 window.__kembali=()=>{if(g.st==='play'){pause();return 1}if(g.st==='pause'){lanjut();return 1}if(g.st==='load')return 1;if(g.st==='atur'){$('at').querySelector('[data-tutup]').click();return 1}for(const i of['map','shop','dt'])if(!$(i).classList.contains('gone')){$(i).querySelector('.tb [data-a]').click();return 1}if($('oh').textContent!=='Kabut di Rawa'){home();return 1}return 0};
 window.__simpan=ok=>kabar(ok?'File data tersimpan.':'File tidak jadi disimpan.',!ok);
-C.addEventListener('webglcontextrestored',()=>location.reload());
 // ---- mulai
-bar(.85);await tick();{const[s,l]=lanjutKe();pasang();await scene(s,l);await setel()}try{navigator.storage?.persist?.()}catch{}window.game={get data(){return sv},G2,at,ukur,setel,pakaiMutu,PROF,fx,wa,W,jh,kode,bacaKode,g,step,draw,start,shoot,reload,spawn,cam,sc,r,size,K,toko,peta,home,end,teropong,beli,pakaiBarang,D,sv,pasang,setTab(t){tab=t;daftar()},D2:D};S.atur(at.suara);$('wv').style.opacity=at.suara?1:0;$('fp').hidden=!at.tampil;$('ov').classList.remove('solid');home();if(APK)APK.sehat();
+bar(.85);await tick();{const[s,l]=lanjutKe();pasang();await scene(s,l);await setel()}try{navigator.storage?.persist?.()}catch{}window.game={get data(){return sv},aman,lemah,G2,at,ukur,setel,pakaiMutu,PROF,fx,wa,W,jh,kode,bacaKode,g,step,draw,start,shoot,reload,spawn,cam,sc,r,size,K,toko,peta,home,end,teropong,beli,pakaiBarang,D,sv,pasang,setTab(t){tab=t;daftar()},D2:D};S.atur(at.suara);$('wv').style.opacity=at.suara?1:0;$('fp').hidden=!at.tampil;$('ov').classList.remove('solid');home();if(APK)APK.sehat();
 let pv=performance.now(),nx=0,acc=0,fn=0,fpA=0,fpN=0,buruk=0;
-function loop(n){requestAnimationFrame(loop);const diam=g.st==='pause'||g.st==='atur',cap=diam?4:g.st==='menu'?30:at.fps||1e3;if(cap<1e3){if(n<nx-1.5)return;nx=Math.max(nx+1000/cap,n-1000/cap)}
+function loop(n){if(mati)return;requestAnimationFrame(loop);const diam=g.st==='pause'||g.st==='atur',cap=diam?4:g.st==='menu'?30:at.fps||1e3;if(cap<1e3){if(n<nx-1.5)return;nx=Math.max(nx+1000/cap,n-1000/cap)}
  const ms=n-pv;pv=n;if(ms>400||ms<=0)return;fpA+=ms;if(++fpN&&fpA>500){if(at.tampil)$('fp').textContent=Math.round(1000*fpN/fpA)+' fps';fpA=fpN=0}
  if(g.st==='load')return;if(g.st!=='pause'&&g.st!=='atur')step(Math.min(ms/1000,.05));draw();
  // kalau tetap turun saat bermain, mutu otomatis diturunkan sedikit

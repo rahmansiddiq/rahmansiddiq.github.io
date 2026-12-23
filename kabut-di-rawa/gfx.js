@@ -1,6 +1,6 @@
 // Mesin gambar ringan: tanaman dihitung per titik sudut, pemandangan jauh dipanggang jadi satu lapisan, efek cahaya hemat
 import * as THREE from 'three';
-import{U,ATMO}from'./sky.js?v=22c25fa2';
+import{U,ATMO}from'./sky.js?v=5d06a51e';
 U.uTor={value:new THREE.Vector4(0,0,-1,0)};
 // Bahan tanaman: cahaya & kabut dihitung di vertex, pixelnya nyaris gratis
 export function veg(o={}){const tint=new THREE.Color(1,1,1);const m=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...U,uTint:{value:tint},uMap:{value:o.map||null}},
@@ -46,7 +46,7 @@ export class Jauh{
  async bake(tunggu){const r=this.r,s=this.A/this.N,n=60,c=this.cam,rt=this.rt,cc=r.getClearColor(new THREE.Color()),ca=r.getClearAlpha(),sh=r.shadowMap.autoUpdate;
   c.projectionMatrix.makePerspective(-Math.tan(s)*n,Math.tan(s)*n,this.b*n,this.a*n,n,7000);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
   for(let i=0;i<this.N;i++){const x=Math.round(this.W*i/this.N),x2=Math.round(this.W*(i+1)/this.N);c.rotation.set(0,this.A-s*(2*i+1),0);c.updateMatrixWorld(true);rt.viewport.set(x,0,x2-x,this.H);rt.scissor.set(x,0,x2-x,this.H);rt.scissorTest=true;
-   r.shadowMap.autoUpdate=false;r.setClearColor(0,0);r.setRenderTarget(rt);r.clear();r.render(this.sc,c);r.setRenderTarget(null);r.setClearColor(cc,ca);r.shadowMap.autoUpdate=sh;if(i%4===3)await tunggu()}}}
+   r.shadowMap.autoUpdate=false;r.setClearColor(0,0);r.setRenderTarget(rt);r.clear();r.render(this.sc,c);r.setRenderTarget(null);r.setClearColor(cc,ca);r.shadowMap.autoUpdate=sh;const gl=r.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));if(i%2)await tunggu()}}}
 
 // Efek akhir: cahaya menyebar (bloom), sinar matahari, warna, penajaman
 const fv='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
