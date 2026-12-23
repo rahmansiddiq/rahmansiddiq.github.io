@@ -91,9 +91,9 @@ uniform bool receiveShadow;uniform vec3 uArah;uniform highp samplerCube uIrr,uCe
 #endif
 #ifdef SSR
 uniform highp sampler2D uLaluC;uniform mat4 uLaluM;uniform vec4 uSSR;uniform float uFase;
-vec4 cerminLayar(vec3 o,vec3 r,float k){if(uSSR.x<.5)return vec4(0.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFase*5.588238,vec2(.06711056,.00583715)))),s=.35,t=s*(.35+j),l=0.;vec3 h=vec3(0.);bool kena=false;float jm=length(o-cameraPosition);s*=1.+jm*.05;
+vec4 cerminLayar(vec3 o,vec3 r,float k){float jm=length(o-cameraPosition);if(uSSR.x<.5||jm>1200.)return vec4(0.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFase*5.588238,vec2(.06711056,.00583715)))),s=.35,t=s*(.35+j),l=0.;vec3 h=vec3(0.);bool kena=false;s*=1.+jm*.05;
 for(int i=0;i<LANGKAH_S;i++){vec3 p=o+r*t;vec4 c=uLaluM*vec4(p,1.);if(c.w<.1)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;float z=textureLod(uLaluC,u,0.).a,d=c.w-z;if(d>.02+c.w*.0015&&d<s*1.6+.25+c.w*.004){float a=l,b=t;for(int q=0;q<5;q++){float m=(a+b)*.5;vec4 e=uLaluM*vec4(o+r*m,1.);vec2 g=e.xy/e.w*.5+.5;if(e.w-textureLod(uLaluC,g,0.).a>.02)b=m;else a=m;}vec4 e=uLaluM*vec4(o+r*b,1.);h=vec3(e.xy/e.w*.5+.5,b);kena=true;break;}l=t;t+=s;s*=RASIO_S;}
-if(!kena)return vec4(0.);vec2 f=smoothstep(vec2(0.),vec2(.10,.08),h.xy)*smoothstep(vec2(0.),vec2(.10,.06),1.-h.xy);return vec4(textureLod(uLaluC,h.xy,clamp(k*log2(1.+h.z*2.),0.,5.)).rgb,f.x*f.y*smoothstep(uSSR.y,uSSR.y*.5,h.z));}
+if(!kena)return vec4(0.);vec2 f=smoothstep(vec2(0.),vec2(.10,.08),h.xy)*smoothstep(vec2(0.),vec2(.10,.06),1.-h.xy);return vec4(textureLod(uLaluC,h.xy,clamp(k*log2(1.+h.z*2.),0.,5.)).rgb,f.x*f.y*smoothstep(uSSR.y,uSSR.y*.5,h.z)*smoothstep(1200.,600.,jm));}
 #endif
 vec3 cerminan(vec3 r,vec3 n,float k){r=mix(r,n,k*k);
 #ifdef SSR

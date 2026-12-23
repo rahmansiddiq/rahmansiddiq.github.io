@@ -1,6 +1,17 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.3', KODE = 23;
+export const VERSI = '2.4', KODE = 24;
 export const CATATAN = [
+  { versi: '2.4', tanggal: '24 Desember 2026', isi: [
+    'Peta jauh lebih luas: tiga kota baru yang bisa dicapai dengan kendaraan, semuanya tersambung jalan dan jembatan.',
+    'Kota Karang, kota pantai: hotel tinggi, deretan toko lampu neon, marina, dan Dermaga Ria dengan bianglala.',
+    'Kota Besi, kota industri: pelabuhan peti kemas, kilang, pembangkit, dan pabrik baja.',
+    'Kota Awan, kota gunung: menara lonceng, danau, kebun teh, hutan pinus, dan jalan berkelok ke observatorium.',
+    'Lima penyeberangan baru, termasuk Tol Samudra yang singgah di sebuah pulau kecil dengan bengkel.',
+    'Tujuh belas tempat baru bisa dimasuki: restoran, kafe, kelab, arena, gim, butik, minimarket, arkade, dan kamar menginap.',
+    'Naik bianglala dan kereta gantung sambil melihat pemandangan.',
+    'Tiap kota punya kantor polisi, klinik, dan ciri kendaraan sendiri. Kalau pingsan atau tertangkap, Alex bangun di kota terdekat.',
+    'Peta di HP kini memuat semua kota, dan penunjuk jalan bisa mengantar antarkota.',
+    'Perbaikan: delapan simpang yang dulu membuat pengemudi lain memutar jauh kini tersambung.' ] },
   { versi: '2.3', tanggal: '24 Desember 2026', isi: [
     'Sembilan tempat bisa dimasuki, lengkap dengan orang dan kegiatannya. Cari ikonnya di peta.',
     'Rasa Samudra dan Kopi Senja: duduk, pesan dari menu, lalu makan dan minum. Kesehatan dan napasmu bertambah.',
@@ -19,7 +30,7 @@ export const CATATAN = [
     'Warga punya sifat sendiri. Ada yang membalas pukulan, membela orang lain, merekam, menolong, atau menelepon polisi. Sopir bisa turun dan marah kalau mobilnya kamu tabrak atau curi.',
     '31 wajah warga baru, warna baju yang berbeda-beda, orang duduk di bangku, dan patroli polisi jalan kaki.',
     'Polisi lebih tegas: mengejar sambil berlari, memakai alat setrum, menerjang, memborgol, menabrak dan mengepung mobilmu, serta memasang blokade sejak siaga 3. Kamu juga bisa menyerah.',
-    'Perbaikan: tertabrak mobil tidak lagi melempar sampai ke laut, tubuh berguling di atas kap mobil, dan senjata mengarah tepat ke atas dan ke bawah.' ] },
+    'Perbaikan: delapan simpang yang dulu membuat pengemudi lain memutar jauh kini tersambung.' ] },
   { versi: '2.1', tanggal: '23 Desember 2026', isi: [
     'Simpan dan Muat: enam slot ditambah simpanan otomatis. Lanjut di tempat terakhir, lengkap dengan kendaraan, uang, senjata, dan misi yang sedang berjalan.',
     'Gambar lebih bagus: cahaya, pantulan di cat mobil, rumput 3D, awan, jalan basah, dan bayangan.',

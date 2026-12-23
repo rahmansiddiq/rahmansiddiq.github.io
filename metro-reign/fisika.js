@@ -6,7 +6,7 @@ import { GRUP, grup } from './kendaraan.js';
 export let W; export const RP = RAPIER; const DN = { x: 0, y: -1, z: 0 }; let ray;
 export const benda = new Map(); // collider perabot -> {k,i}
 // kolider kota hanya dihidupkan di sekitar pemain, supaya langkah fisika tetap ringan di HP
-const UK = 60, SEL = new Map(), aktif = new Map(), RUSAK = ['tong', 'pot', 'gerobak', 'lampu1', 'payung'], TINGGI = ['palem', 'trembesi', 'ketapang', 'tiang', 'lampu1', 'lampu2'], qk = new THREE.Quaternion(), YK = new THREE.Vector3(0, 1, 0);
+const UK = 60, SEL = new Map(), aktif = new Map(), RUSAK = ['tong', 'pot', 'gerobak', 'lampu1', 'payung', 'lentera'], TINGGI = ['palem', 'trembesi', 'ketapang', 'tiang', 'lampu1', 'lampu2', 'pinus', 'lentera'], qk = new THREE.Quaternion(), YK = new THREE.Vector3(0, 1, 0);
 const sel = (x, z) => { const k = Math.floor(x / UK) + ',' + Math.floor(z / UK); let a = SEL.get(k); a || SEL.set(k, a = []); return a; };
 function nyalakan(k, a) { const g = grup(GRUP.statis, 0xffff), o = []; for (const e of a) { if (e.hancur) continue; let c; if (e.k) { const [x, y, z, p, q, r, h] = e.k; c = W.createCollider(RAPIER.ColliderDesc.cuboid(p, q, r).setTranslation(x, y, z).setRotation(qk.setFromAxisAngle(YK, h)).setFriction(.35).setRestitution(.1).setCollisionGroups(g)); } else { const t = TINGGI.includes(e.p) ? 2 : .5; c = W.createCollider(RAPIER.ColliderDesc.cylinder(t, e.r).setTranslation(e.x, e.y + t, e.z).setCollisionGroups(g)); if (RUSAK.includes(e.p)) benda.set(c.handle, { k: e.p, i: e.i, c, x: e.x, y: e.y, z: e.z, e }); } o.push(c); } aktif.set(k, o); }
 export function hancurkan(b) { b.e.hancur = true; benda.delete(b.c.handle); for (const o of aktif.values()) { const i = o.indexOf(b.c); if (i >= 0) { o.splice(i, 1); break; } } W.removeCollider(b.c, true); }
@@ -20,8 +20,11 @@ export async function initFisika(K) {
   for (const k of K.kotak) sel(k[0], k[2], Math.hypot(k[3], k[5])).push({ k });
   for (const k in K.radius) { const d = K.perabot[k], r = K.radius[k]; if (!d || !r) continue; for (let i = 0; i < d.length / 5; i++) sel(d[i * 5], d[i * 5 + 2], r).push({ p: k, i, x: d[i * 5], y: d[i * 5 + 1], z: d[i * 5 + 2], r }); }
   // dasar laut supaya benda tidak jatuh tanpa batas
-  W.createCollider(RAPIER.ColliderDesc.cuboid(3000, .5, 2500).setTranslation(-500, -9, 0).setCollisionGroups(g)); ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, DN); W.step(); return W;
+  W.createCollider(RAPIER.ColliderDesc.cuboid(5000, .5, 5000).setTranslation(0, -9, 400).setCollisionGroups(g)); ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, DN); W.step(); return W;
 }
+// potongan tanah kota lain, dipasang dan dilepas mengikuti pemain
+export function potongan(ox, oz, V, I) { return W.createCollider(RAPIER.ColliderDesc.trimesh(V, I).setTranslation(ox, 0, oz).setFriction(.8).setCollisionGroups(grup(GRUP.statis, 0xffff))); }
+export const buangPotongan = c => W.removeCollider(c, false);
 const GS = () => grup(0xffff, GRUP.statis);
 export function tinggi(x, z, y = 200, jauh = 260) { ray.origin.x = x; ray.origin.y = y; ray.origin.z = z; ray.dir = DN; const h = W.castRay(ray, jauh, false, undefined, GS()); return h ? y - h.timeOfImpact : -8; }
 // tinggi jalan/trotoar di sekitar ketinggian y (tidak menempel ke atap)

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, KUAL, pasang } from './inti.js';
 import * as Bm from './bumi.js';
 import * as Fs from './fisika.js';
+import * as Wl from './wilayah.js';
 import { GRUP, grup, kendaraan } from './kendaraan.js';
 import { P, kam, pindah, pakai } from './pemain.js';
 import { hp } from './mutu.js';
@@ -64,7 +65,7 @@ function pasangRuang(r) {
   const g = grup(GRUP.statis, 0xffff), q = new THREE.Quaternion(), y = V(0, 1, 0), C = Fs.RP.ColliderDesc; for (const [x, y1, z, hx, hy, hz, h] of D.kol) kol.push(Fs.W.createCollider(C.cuboid(hx, hy, hz).setTranslation(OX + x, OY + y1, OZ + z).setRotation(q.setFromAxisAngle(y, h || 0)).setFriction(.5).setCollisionGroups(g))); Fs.W.step();
   disembunyikan = G.scene.children.filter(o => !tetap(o) && o.visible); for (const o of disembunyikan) o.visible = false; bangun = kendaraan.filter(k => k.fisik); for (const k of bangun) k.tidur(); Dm.titik = []; Dm.t = 0; G.dalam = Dm; P.dalam = true; P.tanpaSenjata = !D.senjata;
 }
-export function bongkar() { if (!Dm.kini) return; Dm.beres?.(); const kg = Dm.kegiatan[Dm.kini]; kg?.selesai?.(); if (hp && kg?.perlu) G.lepasModel(kg.perlu); Dm.titik = []; for (const c of kol) Fs.W.removeCollider(c, false); kol.length = 0; grupR.clear(); grupR.visible = false; for (const o of disembunyikan) o.visible = true; disembunyikan = []; Dm.kini = Dm.R = null; G.dalam = null; P.dalam = P.tanpaSenjata = false; U.uWB.value.set(1e7, 1e7, 1, 1); G.L.siapP = false; G.L.adaSekitar = false; G.L.tl = -99; G.L.pusat.x = G.L.pusatT.x = 1e9; G.L.paksaJ = true; G.L.atur.jauh = 380; G.PB.last.x = 1e9; Sr.dalam(null); if (G.PP) G.PP.baru = true; }
+export function bongkar() { if (!Dm.kini) return; Dm.beres?.(); const kg = Dm.kegiatan[Dm.kini]; kg?.selesai?.(); if (hp && kg?.perlu) G.lepasModel(kg.perlu); Dm.titik = []; for (const c of kol) Fs.W.removeCollider(c, false); kol.length = 0; grupR.clear(); grupR.visible = false; for (const o of disembunyikan) o.visible = true; disembunyikan = []; Dm.kini = Dm.R = null; G.dalam = null; P.dalam = P.tanpaSenjata = false; Wl.pulihkan(); G.L.siapP = false; G.L.adaSekitar = false; G.L.tl = -99; G.L.pusat.x = G.L.pusatT.x = 1e9; G.L.paksaJ = true; G.L.atur.jauh = 380; G.PB.last.x = 1e9; Sr.dalam(null); if (G.PP) G.PP.baru = true; }
 const tunggu = d => new Promise(r => setTimeout(r, d * 1000));
 export async function masuk(id, tempat, o = {}) {
   if (Dm.sibuk || Dm.kini || P.mode !== 'kaki') return false; Dm.sibuk = true; G.kunci = true; Sr.bunyi('pintub'); const catat = G.catatTempat?.(); await UI.gelap(1, .32); let r; try { const t0 = setTimeout(() => UI.muatTempat?.(true), 700); try { r = await muat(id); } finally { clearTimeout(t0); UI.muatTempat?.(false); } } catch (e) { console.warn(e); await UI.gelap(0, .3); G.kunci = false; Dm.sibuk = false; UI.pesan('Tempat ini belum bisa dibuka. Periksa sambungan internet.'); return false; }
