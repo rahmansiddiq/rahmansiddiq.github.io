@@ -1,6 +1,15 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.1', KODE = 21;
+export const VERSI = '2.2', KODE = 22;
 export const CATATAN = [
+  { versi: '2.2', tanggal: '24 Desember 2026', isi: [
+    'Tokoh utama baru: Alex. Wajah, jambang, dan pakaiannya dibuat ulang.',
+    'Lebih dari 100 gerakan baru: berlari, melompat, berguling, meluncur, berenang, terpukul, jatuh, dan bangun lagi.',
+    'Pertarungan baru: pukulan beruntun, empat tendangan, tangkisan, elakan, dan serangan balik.',
+    'Memanjat: lompati pagar, naik tembok dan peti kemas, bergantung di tepi, atau panjat dinding selama tenaga masih ada.',
+    'Warga punya sifat sendiri. Ada yang membalas pukulan, membela orang lain, merekam, menolong, atau menelepon polisi. Sopir bisa turun dan marah kalau mobilnya kamu tabrak atau curi.',
+    '31 wajah warga baru, warna baju yang berbeda-beda, orang duduk di bangku, dan patroli polisi jalan kaki.',
+    'Polisi lebih tegas: mengejar sambil berlari, memakai alat setrum, menerjang, memborgol, menabrak dan mengepung mobilmu, serta memasang blokade sejak siaga 3. Kamu juga bisa menyerah.',
+    'Perbaikan: tertabrak mobil tidak lagi melempar sampai ke laut, tubuh berguling di atas kap mobil, dan senjata mengarah tepat ke atas dan ke bawah.' ] },
   { versi: '2.1', tanggal: '23 Desember 2026', isi: [
     'Simpan dan Muat: enam slot ditambah simpanan otomatis. Lanjut di tempat terakhir, lengkap dengan kendaraan, uang, senjata, dan misi yang sedang berjalan.',
     'Gambar lebih bagus: cahaya, pantulan di cat mobil, rumput 3D, awan, jalan basah, dan bayangan.',
