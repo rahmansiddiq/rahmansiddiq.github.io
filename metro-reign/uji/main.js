@@ -114,11 +114,11 @@ async function ujiKartu() {
   try { const gl = R.getContext(), px = new Uint8Array(4), s0 = G.jam; G.jam = 16.4; cam.position.set(-14, 5.2, -9.5); cam.lookAt(60, 5, -4); cam.fov = 60; cam.updateProjectionMatrix(); const bc = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0, t = performance.now(); i < 12 && performance.now() - t < 1500; i++) { gambar(.016); bc(); await new Promise(r => setTimeout(r, 0)); } const T = []; for (let k = 0; k < 5; k++) { const t = performance.now(); gambar(.016); gambar(.016); bc(); T.push((performance.now() - t) / 2); await new Promise(r => setTimeout(r, 0)); } G.jam = s0; T.sort((a, b) => a - b); const h = { kartu: G.kartu, ms: +T[1].toFixed(1), dengan: G.mutu }; h.tingkat = tingkatCocok(h); A_.hasilUkur = h; G.belumUkur = false; if (h.tingkat !== G.mutu) { otomatis = h.tingkat; await gantiMutu(); } else Ms.simpanAtur(); } catch (e) { console.warn('ukur kartu', e); }
 }
 // ---------- putaran utama
-let hitungF = 0, mulaiF = 0, pagar = null, nPagar = 0;
-// kapan gambar benar-benar selesai di kartu grafis: pagar WebGL yang diintip tiap beberapa milidetik
+let hitungF = 0, mulaiF = 0, pagar = null, nPagar = 0; const kanal = new MessageChannel(); kanal.port1.onmessage = () => setTimeout(() => pagar?.intip(), 1);
+// kapan gambar benar-benar selesai di kartu grafis: pagar WebGL yang diintip tiap milidetik, sekali tiap tiga gambar
 function pasangPagar(t) {
-  if (pagar || !G.iv || ++nPagar % 3) return; const gl = R.getContext(), p = pagar = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!p) return; gl.flush(); let l = performance.now();
-  const f = () => { const n = performance.now(), s = gl.getSyncParameter(p, gl.SYNC_STATUS) === gl.SIGNALED; if (s) catatSelesai((l + n) / 2 - t); if (s || n - t > 140) { gl.deleteSync(p); pagar = null; } else { l = n; setTimeout(f, 1); } }; setTimeout(f, 1);
+  if (pagar || !G.iv || ++nPagar % 3) return; const gl = R.getContext(), p = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!p) return; gl.flush(); let l = performance.now();
+  pagar = { intip() { const n = performance.now(), s = gl.getSyncParameter(p, gl.SYNC_STATUS) === gl.SIGNALED; if (s) catatSelesai((l + n) / 2 - t); if (s || n - t > 140) { gl.deleteSync(p); pagar = null; } else { l = n; kanal.port2.postMessage(0); } } }; kanal.port2.postMessage(0);
 }
 function putar(t) {
   requestAnimationFrame(putar); if (!giliran(t, A_.fps, G.hz)) return; const d = t - Ir.lalu; Ir.lalu = t; if (document.hidden || G.st === 'muat') return; if (Ir.tunda) setTimeout(langkah, Ir.tunda, t, d); else langkah(t, d);
@@ -128,7 +128,7 @@ function langkah(t, d) {
   hitungF++; if (t - mulaiF > 500) { G.fps = Math.round(hitungF * 1000 / (t - mulaiF)); hitungF = 0; mulaiF = t; } if (waktuGPU.x) waktuGPU.baca(); catat(d, performance.now() - m0); Ir.tahan += dt; if (Ir.tahan > 2.4 && G.st === 'main' && !arg.has('skala')) atur();
 }
 function atur() {
-  const r = timbang({ gpu: waktuGPU.rata, jml: waktuGPU.jml, fps: A_.fps, res: A_.resolusi, min: KUAL.min, t: G.t, iv: G.iv }); if (r.ubah && !A_.resolusi) { ukur(); waktuGPU.bersih(); }
+  const e = Ir.enam, r = timbang({ gpu: waktuGPU.rata, jml: waktuGPU.jml, fps: A_.fps, res: A_.resolusi, min: KUAL.min, t: G.t, iv: G.iv }); if (r.ubah && !A_.resolusi) ukur(); if (r.ubah || e !== Ir.enam) waktuGPU.bersih();
   // tetap sesak pada ketajaman terkecil: turunkan satu tingkat, hanya kalau kualitasnya otomatis
   const i = Mt.URUTAN.indexOf(G.mutu); if (r.turun && A_.mutu === 'otomatis' && i > 0) { otomatis = Mt.URUTAN[i - 1]; A_.hasilUkur = { ...A_.hasilUkur, kartu: G.kartu, tingkat: otomatis }; gantiMutu(); UI.pesan(`Kualitas gambar disesuaikan ke ${Mt.NAMA[otomatis]} supaya lancar.`, 'atur'); }
 }

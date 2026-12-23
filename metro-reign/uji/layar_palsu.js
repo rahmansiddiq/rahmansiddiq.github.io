@@ -8,6 +8,6 @@
   ch.port1.onmessage = () => {
     const n = performance.now(); if (pg.length && n - cek > .5) { cek = n; while (pg.length && gl.getSyncParameter(pg[0][0], gl.SYNC_STATUS) === gl.SIGNALED) { const [s, m] = pg.shift(); gl.deleteSync(s); V.selesai.push(n - m); V.slot.push(Math.ceil((n + 1 - t0) / iv)); } }
     if (n >= t0 + (k + 1) * iv) { const kk = Math.floor((n - t0) / iv); V.lewat += kk - k - 1; k = kk; pagar(); if (pg.length < 2) { const L = cb; cb = []; mulai = t0 + k * iv; for (const [, f] of L) try { f(mulai); } catch (e) { console.error(e); } pagar(); } else V.tertahan++; }
-    if (t0 + (k + 1) * iv - n > 7 && !pg.length) setTimeout(() => ch.port2.postMessage(0), 1); else ch.port2.postMessage(0); }; ch.port2.postMessage(0);
+    if (t0 + (k + 1) * iv - n > 1.8) setTimeout(() => ch.port2.postMessage(0), 1); else ch.port2.postMessage(0); }; ch.port2.postMessage(0);
   V.ringkas = () => { const S = V.selesai.slice().sort((a, b) => a - b), J = V.slot.slice(1).map((s, i) => s - V.slot[i]), H = {}; for (const j of J) H[j] = (H[j] || 0) + 1; const p = x => +(S[Math.min(S.length - 1, S.length * x | 0)] || 0).toFixed(1); return { gambar: S.length, selesai: [p(.05), p(.5), p(.95)], jarakTampil: H, lewat: V.lewat, tertahan: V.tertahan, fps: J.length ? +(1000 / iv / (J.reduce((a, b) => a + b, 0) / J.length)).toFixed(1) : 0 }; };
 } }
