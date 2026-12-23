@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=f5692121';
-import{Sky,U,ROUNDS}from'./sky.js?v=f5692121';import{build,water,ripples,landW as land}from'./world.js?v=f5692121';import{birds}from'./models.js?v=f5692121';import{rack}from'./weapons.js?v=f5692121';import*as D from'./data.js?v=f5692121';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=f5692121';import*as S from'./audio.js?v=f5692121';
+import{Efek,Jauh}from'./gfx.js?v=4d9f8849';
+import{Sky,U,ROUNDS}from'./sky.js?v=4d9f8849';import{build,water,ripples,landW as land}from'./world.js?v=4d9f8849';import{birds}from'./models.js?v=4d9f8849';import{rack}from'./weapons.js?v=4d9f8849';import*as D from'./data.js?v=4d9f8849';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=4d9f8849';import*as S from'./audio.js?v=4d9f8849';
 const APK=window.Aplikasi||null;const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>{if(window.__manual){setTimeout(r);return}const t=setTimeout(r,45);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(r)})}),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 // catatan kartu grafis pernah berhenti: 7 hari ke depan game berjalan dalam mode aman
@@ -249,6 +249,15 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerI
 C.addEventListener('contextmenu',e=>e.preventDefault());$('fire').hidden=!touch;pasangRoda();$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('am').style.pointerEvents='auto';$('am').addEventListener('pointerdown',reload);$('zm').addEventListener('pointerdown',e=>{e.preventDefault();teropong(!g.zoom)});$('it').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pakaiBarang(b.dataset.i)}});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='r')reload();else if(k==='f'){at.tampil=!at.tampil;$('fp').hidden=!at.tampil;simpanAt()}else if(k===' '&&g.st==='play'){e.preventDefault();shoot()}else if(k==='escape'||k==='p')pause();else if(k==='z')teropong(!g.zoom);else for(const b in D.BARANG)if(D.BARANG[b].k===k)pakaiBarang(b)});
 $('pz').onclick=pause;$('snd').onclick=()=>{S.init();at.suara=S.toggle();$('wv').style.opacity=at.suara?1:0;simpanAt()};document.addEventListener('visibilitychange',()=>{S.tidur(document.hidden);if(document.hidden&&g.st==='play')pause()});
+// ---- cegah zoom di iPad & iPhone (Safari mengabaikan user-scalable=no)
+{const o={passive:false,capture:true},tolak=e=>{if(e.cancelable)e.preventDefault()};let akhir=0,ax=0,ay=0;
+ for(const n of['gesturestart','gesturechange','gestureend'])document.addEventListener(n,tolak,o);document.addEventListener('dblclick',tolak,o);
+ // dua jari (roda + tembak) jangan dibaca sebagai cubitan
+ document.addEventListener('touchmove',e=>{if(g.st==='play'||e.touches.length>1||(e.scale||1)!==1)tolak(e)},o);
+ // ketukan kedua yang cepat: batalkan zoom, tetapi tombolnya tetap ditekan
+ document.addEventListener('touchend',e=>{const t=e.changedTouches[0],n=e.timeStamp,dua=n-akhir<400&&Math.hypot(t.clientX-ax,t.clientY-ay)<60;akhir=n;ax=t.clientX;ay=t.clientY;if(!dua||!e.cancelable||e.target.closest('textarea,input'))return;e.preventDefault();const b=e.target.closest('button,[data-v]'),q=document.elementFromPoint(t.clientX,t.clientY);if(b&&!b.disabled&&b.contains(q)&&!b.closest('#it')&&b.id!=='fire'&&b.id!=='zm')b.click()},o);
+ // kalau tetap sempat ter-zoom, kembalikan ke ukuran semula
+ const m=document.querySelector('meta[name=viewport]'),asli=m.content;let jd=0;window.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale<=1.02)return;clearTimeout(jd);jd=setTimeout(()=>{m.content=asli+',minimum-scale=1';requestAnimationFrame(()=>{m.content=asli;scrollTo(0,0)})},120)})}
 // ---- aplikasi Android: tombol kembali & kabar simpan berkas
 window.__kembali=()=>{if(g.st==='play'){pause();return 1}if(g.st==='pause'){lanjut();return 1}if(g.st==='load')return 1;if(g.st==='atur'){$('at').querySelector('[data-tutup]').click();return 1}for(const i of['map','shop','dt'])if(!$(i).classList.contains('gone')){$(i).querySelector('.tb [data-a]').click();return 1}if($('oh').textContent!=='Kabut di Rawa'){home();return 1}return 0};
 window.__simpan=ok=>kabar(ok?'File data tersimpan.':'File tidak jadi disimpan.',!ok);

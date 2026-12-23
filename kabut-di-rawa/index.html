@@ -12,7 +12,7 @@
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
 
 :root{--ink:#fff6e6;--gold:#ffc873;--red:#d8342c}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#2b2433;color:var(--ink);font:600 16px/1.35 "Barlow Semi Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;min-width:44px}
@@ -21,7 +21,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style></head><body>
 <canvas id="c"></canvas>
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #0009,0 0 14px #0005}
+#hud,#hud *{touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #0009,0 0 14px #0005}
 #hud.off{opacity:0}
 #sc{position:absolute;left:20px;top:14px}#sc b{display:block;font-size:42px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 #st{color:var(--gold);font-size:18px;min-height:24px}
@@ -98,7 +98,7 @@ body.main #c,body.main #am{cursor:none}#sp{position:fixed;inset:0;opacity:0;poin
 #fp{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font-size:15px;background:#0009;padding:2px 9px;border-radius:4px;pointer-events:none;z-index:9}.sg{display:flex;flex-wrap:wrap;gap:6px}.sg button{flex:1 1 92px;background:#fff6e61a;border-radius:6px;padding:10px 8px;font-size:18px;font-weight:700}.sg.k{max-width:260px}.sg [aria-pressed=true]{background:var(--gold);color:#2a1a10}#at.ukur .sg{opacity:.5;pointer-events:none}#at p{margin:8px 0 0;font-size:16px;font-weight:500}#at{background:#17101cee;overflow-y:auto;touch-action:pan-y}#at .in{max-width:720px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 40px}#at h3{font-size:22px;margin:22px 0 8px}
 #dt{background:#17101cee;overflow-y:auto;touch-action:pan-y}#dt .in{max-width:720px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 40px}#dt h3{font-size:22px;margin:24px 0 6px}#dt p{font-weight:500}#dt .in>p{margin:0 0 10px;font-size:16px}#dt .ro .bt{min-width:84px}#dt .ro .rw{flex-wrap:nowrap}
 .ya{background:var(--red)!important;color:#fff!important}#dk{min-height:24px;color:var(--gold);position:sticky;top:0;background:#17101c;padding:6px 0;z-index:1}#dk.bad{color:#ff9d8a}
-#dq{width:100%;height:84px;background:#0006;color:var(--ink);border:1px solid #fff6e644;border-radius:6px;padding:10px;font:16px/1.3 monospace;resize:none;margin-bottom:10px;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
+#dq{width:100%;height:84px;background:#0006;color:var(--ink);border:1px solid #fff6e644;border-radius:6px;padding:10px;font:16px/1.3 monospace;resize:none;margin-bottom:10px;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 @media(max-width:480px){#dt .ro{grid-template-columns:minmax(0,1fr)}}
 #sc,#am{margin-left:env(safe-area-inset-left,0px)}#rd,#btns,#it,#zm,#fire{margin-right:env(safe-area-inset-right,0px)}#sc,#rd,#btns,#tg{margin-top:env(safe-area-inset-top,0px)}#am,#it,#zm,#fire{margin-bottom:env(safe-area-inset-bottom,0px)}.sc{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px)}
 @media(prefers-reduced-motion:reduce){.sc{transition:none}}
@@ -123,6 +123,6 @@ body.main #c,body.main #am{cursor:none}#sp{position:fixed;inset:0;opacity:0;poin
 <h3>Mulai dari awal</h3><button class="bt" data-d="hapus" data-y="Yakin hapus?">Hapus progres</button></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{const p=document.getElementById('op');if(p&&!window.game)p.textContent='Game gagal dimuat: '+(e.message||'cek koneksi internet, lalu buka lagi.')},true)</script>
-<script type="module" src="main.js?v=f5692121"></script>
+<script type="module" src="main.js?v=4d9f8849"></script>
 <script>if('serviceWorker' in navigator){const ada=navigator.serviceWorker.controller;let u=0;const c=()=>{if(u&&(!window.game||!['play','pause','load'].includes(game.g.st)))location.reload()};navigator.serviceWorker.addEventListener('controllerchange',()=>{if(ada&&!u){u=1;c();setInterval(c,1000)}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>

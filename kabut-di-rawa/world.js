@@ -1,6 +1,6 @@
 // Rawa: air, gunung, alang-alang, eceng gondok, kelapa, pohon, perahu, gubuk
 import * as THREE from 'three';
-import{U,ATMO,M}from'./sky.js?v=f5692121';import{veg,gabung}from'./gfx.js?v=f5692121';import{R,rr,lerp,cl,ss,n2,fbm,Geo,tex,normalTex}from'./util.js?v=f5692121';
+import{U,ATMO,M}from'./sky.js?v=4d9f8849';import{veg,gabung}from'./gfx.js?v=4d9f8849';import{R,rr,lerp,cl,ss,n2,fbm,Geo,tex,normalTex}from'./util.js?v=4d9f8849';
 let sideX=1;export const landW=(x,z)=>land(x*sideX,z);const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 export const wood=()=>tex(512,512,(u,v)=>{const w=fbm(u*4,v*3,4,4)*1.2,g=Math.sin((v*26+w*7)*2)*.5+.5,f=n2(u*8,v*256,0),k=.55+.3*g+.25*f-.1;return[120*k,72*k,42*k]},{srgb:1});
 export const plank=()=>tex(512,512,(u,v)=>{const r=v*6,i=Math.floor(r),e=ss(0,.05,r-i)*ss(1,.95,r-i),t=.75+.4*n2(i*7.3,2),f=fbm(u*6+i*3,v*90,4),k=t*(.45+.8*f)*(.25+.75*e);return[158*k,136*k,112*k]},{srgb:1});
