@@ -4,6 +4,7 @@ export const U = {
   uSM: { value: new THREE.Vector3(0, 1, 0) }, uArah: { value: new THREE.Vector3(0, 1, 0) }, uWM: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlo: { value: new THREE.Color() },
   uKab: { value: new THREE.Vector4(.00032, .012, 0, 1) }, uMalam: { value: 0 }, uBasah: { value: 0 }, uT: { value: 0 }, uAwan: { value: .45 }, uLangit: { value: null }, uLampu: { value: null }, uLampuK: { value: 0 }, uAng: { value: 1 }, uKilat: { value: 0 }, uPijar: { value: new THREE.Vector4(0, 0, 0, 0) }, uPijarW: { value: new THREE.Color(1, .7, .4) }, uSorP: { value: new THREE.Vector3() }, uSorD: { value: new THREE.Vector3(0, 0, 1) }, uSorI: { value: 0 },
   uDr: { value: null }, uIrr: { value: null }, uCermin: { value: null }, uCerL: { value: new THREE.Vector2(5, 0) }, uBy0: { value: null }, uBy1: { value: null }, uBy2: { value: null }, uByN: { value: new THREE.Vector3(2048, 2048, 2048) }, uByB: { value: new THREE.Vector3(-.0004, -.0011, -.0006) }, uLaluC: { value: null }, uLaluM: { value: new THREE.Matrix4() }, uSSR: { value: new THREE.Vector4(0, 60, 0, 0) }, uFase: { value: 0 },
+  uLampuB: { value: null }, uWB: { value: new THREE.Vector4(1e7, 1e7, 1, 1) }, uWB2: { value: new THREE.Vector4(1.6, 0, 0, 0) }, uG1: { value: new THREE.Color(1, 1, 1) }, uG2: { value: new THREE.Color(0, 0, 0) }, uG3: { value: new THREE.Color(0, 0, 0) }, // peta lampu wilayah lain atau ruang dalam: x0, z0, 1/lebar, 1/dalam; kuat
 };
 export const BIT = `
 uniform vec3 uSM,uWM,uZen,uHor,uGlo;uniform vec4 uKab;uniform float uMalam,uBasah,uT,uAwan,uKilat;uniform highp sampler2D uDr;
@@ -25,9 +26,9 @@ vWP=(modelMatrix*wpF).xyz;
 #endif`;
 C.fog_pars_fragment = `#ifdef USE_FOG
 varying vec3 vWP;
-uniform highp sampler3D uLangit;uniform sampler2D uLampu;uniform float uLampuK,uSorI;uniform vec4 uPijar;uniform vec3 uPijarW,uSorP,uSorD;${BIT}
+uniform highp sampler3D uLangit;uniform sampler2D uLampu,uLampuB;uniform vec4 uWB,uWB2;uniform vec3 uG1,uG2,uG3;uniform float uLampuK,uSorI;uniform vec4 uPijar;uniform vec3 uPijarW,uSorP,uSorD;${BIT}
 float visL(vec3 p){vec3 q=vec3((p.x+960.)/1760.,(p.y-2.)/132.,(p.z+700.)/1240.);if(q.x<0.||q.z<0.||q.x>1.||q.z>1.)return 1.;return mix(texture(uLangit,q).r,1.,smoothstep(.92,1.,q.y));}
-vec4 lampuL(vec3 p){vec2 q=vec2((p.x+960.)/1760.,(p.z+1060.)/1600.);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0,0,0,1);vec4 t=texture2D(uLampu,q);t.rgb*=t.rgb*1.6;return t;}
+vec4 lampuL(vec3 p){vec2 q=vec2((p.x+960.)/1760.,(p.z+1060.)/1600.);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){q=(p.xz-uWB.xy)*uWB.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0,0,0,1);vec4 t=textureLod(uLampuB,q,0.);t.rgb*=t.rgb;if(uWB2.y>0.){vec3 g=textureLod(uLampuB,q+vec2(0.,.5),0.).rgb;g*=g;t.rgb+=g.x*uG1+g.y*uG2+g.z*uG3;}t.rgb*=uWB2.x;return t;}vec4 t=texture2D(uLampu,q);t.rgb*=t.rgb*1.6;return t;}
 vec3 kabutJ(vec3 c,vec3 d,float L){float k=d.y*uKab.y,w=abs(k)>1e-4?(1.-exp(-L*k))/k:L,f=1.-exp(-uKab.z*max(w,0.));return mix(c,cakra(vec3(d.x,max(d.y,0.),d.z)),clamp(f,0.,1.));}
 vec3 kabut(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);return kabutJ(c,d/L,L);}
 #endif`;
@@ -98,7 +99,11 @@ vec3 cerminan(vec3 r,vec3 n,float k){r=mix(r,n,k*k);
 #ifdef SSR
 r=normalize(r);
 #endif
-vec3 c=textureLod(uCermin,r,uCerL.x*k*(1.7-.7*k)).rgb*envMapIntensity;
+vec3 rC=r;
+#ifdef KOTAKP
+{vec3 a=(uKt1-vWP)/r,b=(uKt0-vWP)/r;a=max(a,b);rC=vWP+r*min(a.x,min(a.y,a.z))-uKtP;}
+#endif
+vec3 c=textureLod(uCermin,rC,uCerL.x*k*(1.7-.7*k)).rgb*envMapIntensity;
 #ifdef SSR
 if(k<.32){vec4 s=cerminLayar(vWP+n*.03,r,k*9.);c=mix(c,s.rgb,s.a*smoothstep(.32,.16,k));}
 #endif
@@ -169,7 +174,7 @@ gl_FragColor=vec4(outgoingLight,diffuseColor.a);
 }
 const asliBC = THREE.Material.prototype.onBeforeCompile;
 // setiap material dunia memanggil ini supaya seragam bersama terpasang
-export function pasang(m, f, kunci = '') { const l = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { if (l !== asliBC) l.call(m, s, r); for (const k of ['uSM', 'uArah', 'uByB', 'uWM', 'uZen', 'uHor', 'uGlo', 'uKab', 'uMalam', 'uBasah', 'uT', 'uAwan', 'uLangit', 'uLampu', 'uLampuK', 'uKilat', 'uAng', 'uPijar', 'uPijarW', 'uSorP', 'uSorD', 'uSorI', 'uDr', 'uIrr', 'uCermin', 'uCerL', 'uBy0', 'uBy1', 'uBy2', 'uByN', 'uLaluC', 'uLaluM', 'uSSR', 'uFase']) s.uniforms[k] = U[k]; s.fragmentShader = `#define TAP ${KUAL.tap || 4}\n` + (KUAL.ssr && !m.userData.tanpaSSR ? `#define SSR\n#define LANGKAH_S ${KUAL.ssr > 1 ? 26 : 16}\n#define RASIO_S ${KUAL.ssr > 1 ? 1.14 : 1.26}\n` : '') + s.fragmentShader; f && f(s, r); }; m.customProgramCacheKey = () => kunci + (KUAL.halus ? 'h' : 'k') + (KUAL.tap || 4) + (KUAL.ssr && !m.userData.tanpaSSR ? 's' + KUAL.ssr : ''); PASANG.add(m); return m; }
+export function pasang(m, f, kunci = '') { const l = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { if (l !== asliBC) l.call(m, s, r); for (const k of ['uSM', 'uArah', 'uByB', 'uWM', 'uZen', 'uHor', 'uGlo', 'uKab', 'uMalam', 'uBasah', 'uT', 'uAwan', 'uLangit', 'uLampu', 'uLampuK', 'uKilat', 'uAng', 'uPijar', 'uPijarW', 'uSorP', 'uSorD', 'uSorI', 'uDr', 'uIrr', 'uCermin', 'uCerL', 'uBy0', 'uBy1', 'uBy2', 'uByN', 'uLaluC', 'uLaluM', 'uSSR', 'uFase', 'uLampuB', 'uWB', 'uWB2', 'uG1', 'uG2', 'uG3']) s.uniforms[k] = U[k]; s.fragmentShader = `#define TAP ${KUAL.tap || 4}\n` + (KUAL.ssr && !m.userData.tanpaSSR ? `#define SSR\n#define LANGKAH_S ${KUAL.ssr > 1 ? 26 : 16}\n#define RASIO_S ${KUAL.ssr > 1 ? 1.14 : 1.26}\n` : '') + s.fragmentShader; f && f(s, r); }; m.customProgramCacheKey = () => kunci + (KUAL.halus ? 'h' : 'k') + (KUAL.tap || 4) + (KUAL.ssr && !m.userData.tanpaSSR ? 's' + KUAL.ssr : ''); PASANG.add(m); return m; }
 export const PASANG = new Set(); // semua material dunia, supaya bisa disusun ulang saat mutu diganti
 export const KUAL = { halus: true };
 // ---------------- langit
@@ -236,6 +241,8 @@ export class Langit {
   redam(lap) { const r = this.R, a = r.getRenderTarget(); this.irrM.uniforms.s.value = lap; for (let i = 0; i < 6; i++) { this.irrM.uniforms.muka.value = i; r.setRenderTarget(this.irr, i); r.render(this.irrS, this.irrC); } r.setRenderTarget(a); }
   // pantulan langit saja (mutu rendah dan sedang)
   pantulan(paksa) { if (KUAL.sekitar) { if (!paksa || this.adaSekitar) return; } if (!paksa && Math.abs(this.jam - this.tl) < .07) return; this.tl = this.jam; const r = this.R, x = r.autoClear, t = r.getRenderTarget(), sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.autoClear = true; const k = this.kb[0]; k.texture.generateMipmaps = false; for (let i = 0; i < 6; i++) { if (i === 5) k.texture.generateMipmaps = true; r.setRenderTarget(k, i); r.render(this.sk, this.cc.children[i]); } r.setRenderTarget(t); r.shadowMap.autoUpdate = sa; r.autoClear = x; U.uCermin.value = k.texture; this.redam(k.texture); this.siapP = true; }
+  // pantulan ruang dalam: enam sisi sekaligus dari tengah ruangan, cukup sekali saat masuk
+  ruang(pos, sembunyi) { const r = this.R, k = this.kb[0], v = sembunyi.map(o => o.visible), x = r.autoClear, sa = r.shadowMap.autoUpdate, t = r.getRenderTarget(), s = U.uSSR.value.x; sembunyi.forEach(o => o.visible = false); this.cc.position.copy(pos); this.cc.updateMatrixWorld(); r.shadowMap.autoUpdate = false; r.autoClear = true; U.uSSR.value.x = 0; U.uCermin.value = this.kb[1].texture; for (let i = 0; i < 6; i++) { k.texture.generateMipmaps = i === 5; r.setRenderTarget(k, i); r.clear(); r.render(this.scene, this.cc.children[i]); } r.setRenderTarget(t); U.uSSR.value.x = s; r.shadowMap.autoUpdate = sa; r.autoClear = x; sembunyi.forEach((o, i) => o.visible = v[i]); U.uCermin.value = k.texture; this.redam(k.texture); this.siapP = true; }
   // pantulan sekitar: gedung, jalan, dan langit di sekeliling kamera, satu sisi kubus per giliran
   sekitar(pos, sembunyi) { const r = this.R; if (!this.siapB || ++this.giliran % KUAL.sekitar) return; const k = this.kb[1], i = this.muka; if (i === 0) this.cc.position.copy(pos); this.cc.updateMatrixWorld(); const jr = KUAL.sekitar > 2 ? 150 : KUAL.sekitar > 1 ? 260 : 420, q = this.cc.position; for (const m of this.petak || []) if (m.visible && (m.userData.g === 2 || Math.hypot(m.position.x - q.x, m.position.z - q.z) > jr + m.userData.r)) { m.visible = false; sembunyi.push(m); m.userData.sm = 1; } const v = sembunyi.map(o => { const x = o.userData.sm ? true : o.visible; o.userData.sm = 0; return x; }); sembunyi.forEach(o => o.visible = false); const t = r.getRenderTarget(), sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; k.texture.generateMipmaps = i === 5; const s = U.uSSR.value.x; U.uSSR.value.x = 0; r.setRenderTarget(k, i); r.render(this.scene, this.cc.children[i]); U.uSSR.value.x = s; r.setRenderTarget(t); r.shadowMap.autoUpdate = sa; sembunyi.forEach((o, j) => o.visible = v[j]); this.muka = (i + 1) % 6; if (i === 5) { U.uCermin.value = k.texture; this.kb.reverse(); this.redam(k.texture); this.adaSekitar = true; } }
   bayangan(f, sembunyi) { // f: titik fokus pemain

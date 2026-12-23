@@ -1,6 +1,16 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.2', KODE = 22;
+export const VERSI = '2.3', KODE = 23;
 export const CATATAN = [
+  { versi: '2.3', tanggal: '24 Desember 2026', isi: [
+    'Sembilan tempat bisa dimasuki, lengkap dengan orang dan kegiatannya. Cari ikonnya di peta.',
+    'Rasa Samudra dan Kopi Senja: duduk, pesan dari menu, lalu makan dan minum. Kesehatan dan napasmu bertambah.',
+    'Kelab Lumina: menari mengikuti musik di lantai dansa untuk dapat uang dan skor.',
+    'Gelanggang Besi: naik ring melawan lima petinju, sampai jadi juara.',
+    'Gim Otot Baja: push-up, pull-up, angkat beban, samsak, dan treadmill. Tenaga pukulan dan napas bertambah selamanya.',
+    'Butik Benang Merah: tujuh setelan, atau pilih sendiri warna jaket, kaus, dan celana.',
+    'Serba 24 di lima lokasi: beli bekal untuk dibawa. Kasirnya juga bisa dirampok, tetapi polisi menunggu di luar.',
+    'Arkade Galaksi: enam permainan yang benar-benar bisa dimainkan, mesin capit, dan lempar bola.',
+    'Kamar Alex: tidur dan simpan, ganti pakaian, nonton berita, dan lihat catatan perjalananmu.' ] },
   { versi: '2.2', tanggal: '24 Desember 2026', isi: [
     'Tokoh utama baru: Alex. Wajah, jambang, dan pakaiannya dibuat ulang.',
     'Lebih dari 100 gerakan baru: berlari, melompat, berguling, meluncur, berenang, terpukul, jatuh, dan bangun lagi.',
