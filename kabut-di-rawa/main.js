@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=121a56a9';
-import{Sky,U,ROUNDS}from'./sky.js?v=121a56a9';import{build,water,ripples,landW as land}from'./world.js?v=121a56a9';import{birds}from'./models.js?v=121a56a9';import{rack}from'./weapons.js?v=121a56a9';import*as D from'./data.js?v=121a56a9';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=121a56a9';import*as S from'./audio.js?v=121a56a9';
+import{Efek,Jauh}from'./gfx.js?v=f5692121';
+import{Sky,U,ROUNDS}from'./sky.js?v=f5692121';import{build,water,ripples,landW as land}from'./world.js?v=f5692121';import{birds}from'./models.js?v=f5692121';import{rack}from'./weapons.js?v=f5692121';import*as D from'./data.js?v=f5692121';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=f5692121';import*as S from'./audio.js?v=f5692121';
 const APK=window.Aplikasi||null;const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>{if(window.__manual){setTimeout(r);return}const t=setTimeout(r,45);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(r)})}),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 // catatan kartu grafis pernah berhenti: 7 hari ke depan game berjalan dalam mode aman
@@ -115,15 +115,21 @@ function beli(k){if(tab==='senjata'){const x=D.SENJATA[k];if(!sv.own.includes(k)
 $('shop').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),b=e.target.closest('[data-b]'),v=e.target.closest('[data-v]');S.init();if(t){tab=t.dataset.t;lihat=null;pasang();S.ui();daftar()}else if(b)beli(b.dataset.b);else if(v){lihat=v.dataset.v;if(tab==='senjata')K.pakai(lihat);else K.corak(lihat);const y=$('sh').scrollTop;daftar();$('sh').scrollTop=y}});
 let akhir=null;document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a,l=e.target.closest('[data-l]');if(a){S.init();S.ui();if(a==='home')home();if(a==='shop')toko();if(a==='back'){pasang();if(dari==='peta')peta();else if(dari==='end'&&akhir){g.st='menu';K.tangan(true);akhir()}else home()}}if(l){S.init();start(...l.dataset.l.split(',').map(Number))}});
 // ---- roda kendali (layar sentuh)
-const rd={id:null,x:0,y:0},peka=()=>[0,.62,1,1.5][at.peka];
+const rd={id:null,x:0,y:0,ox:0,oy:0,vx:0,vy:0,lama:0},peka=()=>[0,.6,1,1.5][at.peka];
 function pasangRoda(){$('joy').hidden=!touch||!at.roda;document.body.classList.toggle('roda',touch&&!!at.roda)}
-function lepasRoda(){rd.id=null;rd.x=rd.y=0;$('joy').firstElementChild.style.transform='';$('joy').classList.remove('on')}
-function gerakRoda(e){const b=$('joy').getBoundingClientRect(),R=b.width*.36;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;const d=Math.hypot(x,y),k=d>R?R/d:1;x*=k;y*=k;$('joy').firstElementChild.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;const m=Math.min(1,d/R),q=m<.1?0:((m-.1)/.9)**1.6/(m||1);rd.x=x/R*q;rd.y=y/R*q}
-$('joy').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(rd.id!=null)return;rd.id=e.pointerId;try{$('joy').setPointerCapture(e.pointerId)}catch{}$('joy').classList.add('on');gerakRoda(e)});
+function lepasRoda(){rd.id=null;rd.x=rd.y=rd.vx=rd.vy=rd.lama=0;$('joy').firstElementChild.style.transform='';$('joy').classList.remove('on')}
+// titik nol = tempat jempol mendarat, jadi target tidak meloncat saat roda baru disentuh
+function gerakRoda(e){const R=$('joy').offsetWidth*.42;let x=e.clientX-rd.ox,y=e.clientY-rd.oy;const d=Math.hypot(x,y);if(d>R){rd.ox+=x*(1-R/d);rd.oy+=y*(1-R/d);x*=R/d;y*=R/d}
+ $('joy').firstElementChild.style.transform=`translate(${(x*.85).toFixed(1)}px,${(y*.85).toFixed(1)}px)`;const m=Math.min(1,d/R),q=m<.12?0:((m-.12)/.88)**1.6/m;rd.x=x/R*q;rd.y=y/R*q}
+$('joy').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(rd.id!=null)return;rd.id=e.pointerId;rd.ox=e.clientX;rd.oy=e.clientY;try{$('joy').setPointerCapture(e.pointerId)}catch{}$('joy').classList.add('on');gerakRoda(e)});
 $('joy').addEventListener('pointermove',e=>{if(e.pointerId===rd.id)gerakRoda(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])$('joy').addEventListener(n,e=>{if(e.pointerId===rd.id)lepasRoda()});
-// kecepatan mengikuti seberapa jauh roda didorong; melambat sedikit di dekat burung supaya mudah dikunci
-function putarRoda(dt){if(rd.id==null||!(rd.x||rd.y))return;const W=innerWidth,H=innerHeight;let v=Math.min(W,H)*1.35*peka()*dt;for(const b of g.birds){if(!b.alive||b.sp==='kuntul')continue;tmp.copy(b.p).project(cam);if(tmp.z<1&&Math.hypot((tmp.x-g.aim.x)*W/2,(tmp.y-g.aim.y)*H/2)<46){v*=.55;break}}
- if(g.zoom){geser(rd.x*v*.75,rd.y*v*.75);return}g.aim.x=cl(g.aim.x+rd.x*v*2/W,-.96,.96);g.aim.y=cl(g.aim.y-rd.y*v*2/H,-.85,.95)}
+// kecepatan kuadrat (dorong sedikit = sangat halus), naik bertahap, dan baru melaju kalau didorong penuh agak lama
+function putarRoda(dt){if(rd.id==null)return;const W=innerWidth,H=innerHeight,m=Math.hypot(rd.x,rd.y);rd.lama=m>.8?Math.min(1,rd.lama+dt/.7):Math.max(0,rd.lama-dt*5);let v=Math.min(W,H)*.6*peka()*(1+.55*rd.lama*rd.lama),dk=1,dekat=1e9,sx=0,sy=0;
+ // dekat burung: gerak roda melambat, dan target ikut terbawa sebagian mengikuti arah terbangnya
+ for(const b of g.birds){if(!b.alive||b.sp==='kuntul')continue;tmp.copy(b.p).project(cam);if(tmp.z>1)continue;const X=tmp.x,Y=tmp.y,j=Math.hypot((X-g.aim.x)*W/2,(Y-g.aim.y)*H/2);if(j<dekat){dekat=j;tmp.copy(b.p).addScaledVector(b.vel,dt).project(cam);sx=tmp.x-X;sy=tmp.y-Y}}
+ if(dekat<120){const a=1-ss(45,120,dekat);dk=1-.45*a;if(!g.zoom){g.aim.x+=sx*a*.75;g.aim.y+=sy*a*.75}}
+ const k=1-Math.exp(-dt*(m<Math.hypot(rd.vx,rd.vy)?26:9));rd.vx+=(rd.x-rd.vx)*k;rd.vy+=(rd.y-rd.vy)*k;v*=dk*dt;
+ if(g.zoom){geser(rd.vx*v*.7,rd.vy*v*.7);return}g.aim.x=cl(g.aim.x+rd.vx*v*2/W,-.96,.96);g.aim.y=cl(g.aim.y-rd.vy*v*2/H,-.85,.95)}
 // ---- pengaturan
 let asal='menu';const NM={auto:'Otomatis',rendah:'Rendah',sedang:'Sedang',tinggi:'Tinggi',ultra:'Ultra'},KT={auto:'Mengukur perangkat ini, lalu memilih gambar terbaik yang masih lancar.',rendah:'Paling ringan. Untuk laptop atau HP lama.',sedang:'Seimbang antara tajam dan ringan.',tinggi:'Tepi halus dan bayangan. Perlu kartu grafis yang cukup baru.',ultra:'Resolusi penuh dan pantulan paling jernih. Paling berat.'},FK={30:'Hemat baterai dan tidak cepat panas.',60:'Disarankan. Gerakan mulus.',0:'Mengikuti layar, misalnya 90, 120, atau 144 Hz.'};
 function atur(){asal=g.st==='pause'?'pause':'menu';g.st='atur';gambarAtur();layar('at')}
