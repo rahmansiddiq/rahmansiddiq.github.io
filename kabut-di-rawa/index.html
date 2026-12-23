@@ -91,6 +91,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tk{display:flex;gap:4px;margin-top:6px}.tk i{width:26px;height:6px;border-radius:2px;background:#fff3}.tk .f{background:var(--gold)}.sw{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:8px}
 @media(max-width:760px){.tb .bt{font-size:16px;padding:9px 13px}.tb h2{font-size:23px}#shop{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 58vh}#sh{grid-column:1;grid-row:3;border-radius:12px 12px 0 0}.tb{gap:10px}.pk{order:9;flex:1 1 100%}}
 @media(max-height:460px){.cd{height:100%;min-height:0}#cs{padding-bottom:12px}.tb{padding-block:7px}.cd h3{font-size:25px}#ov .str{font-size:34px}#ov h1{font-size:40px;margin-bottom:6px}#ov p{margin-bottom:10px;font-size:16px}}
+#fp{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font-size:15px;background:#0009;padding:2px 9px;border-radius:4px;pointer-events:none;z-index:9}.sg{display:flex;flex-wrap:wrap;gap:6px}.sg button{flex:1 1 92px;background:#fff6e61a;border-radius:6px;padding:10px 8px;font-size:18px;font-weight:700}.sg.k{max-width:260px}.sg [aria-pressed=true]{background:var(--gold);color:#2a1a10}#at.ukur .sg{opacity:.5;pointer-events:none}#at p{margin:8px 0 0;font-size:16px;font-weight:500}#at{background:#17101cee;overflow-y:auto;touch-action:pan-y}#at .in{max-width:720px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 40px}#at h3{font-size:22px;margin:22px 0 8px}
 #dt{background:#17101cee;overflow-y:auto;touch-action:pan-y}#dt .in{max-width:720px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 40px}#dt h3{font-size:22px;margin:24px 0 6px}#dt p{font-weight:500}#dt .in>p{margin:0 0 10px;font-size:16px}#dt .ro .bt{min-width:84px}#dt .ro .rw{flex-wrap:nowrap}
 .ya{background:var(--red)!important;color:#fff!important}#dk{min-height:24px;color:var(--gold);position:sticky;top:0;background:#17101c;padding:6px 0;z-index:1}#dk.bad{color:#ff9d8a}
 #dq{width:100%;height:84px;background:#0006;color:var(--ink);border:1px solid #fff6e644;border-radius:6px;padding:10px;font:16px/1.3 monospace;resize:none;margin-bottom:10px;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
@@ -101,6 +102,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <div id="ov" class="sc solid"><div><div id="os" class="str" hidden></div><h1 id="oh">Kabut di Rawa</h1><p id="op">Menyiapkan air, kabut, dan langit…</p><div id="ld"><i></i></div><div class="rw" id="ob"></div></div></div>
 <div id="map" class="sc gone"><div class="tb"><button class="bt" data-a="home">Kembali</button><h2>Pilih stage</h2><div class="pk"></div><span class="kn kv"></span><button class="bt" data-a="shop">Toko</button></div><div id="cs"></div></div>
 <div id="shop" class="sc gone"><div class="tb"><button class="bt" data-a="back">Kembali</button><h2>Toko</h2><div class="pk"></div><span class="kn kv"></span></div><div id="sh"><div id="tbx"></div><div id="li"></div></div></div>
+<div id="fp" hidden></div>
+<div id="at" class="sc gone"><div class="tb"><button class="bt" data-tutup="1">Kembali</button><h2>Pengaturan</h2></div><div class="in">
+<h3>Kualitas gambar</h3><div class="sg" id="am2"></div><p id="mt"></p>
+<h3>Batas FPS</h3><div class="sg" id="af"></div><p id="ft"></p>
+<h3>Tampilkan FPS</h3><div class="sg k" id="as"></div>
+<h3>Suara</h3><div class="sg k" id="ax"></div>
+<p id="gp" style="opacity:.7;margin-top:26px"></p><p id="gw" hidden>Akselerasi grafis di browser ini mati, jadi game akan berat. Nyalakan di setelan Chrome: Sistem > Gunakan akselerasi grafis.</p></div></div>
 <div id="dt" class="sc gone"><div class="tb"><button class="bt" data-a="home">Kembali</button><h2>Simpan &amp; muat</h2></div><div class="in"><p id="dk" role="status"></p>
 <h3>Progres sekarang</h3><p id="dn"></p><p>Game menyimpan otomatis setiap selesai level dan setiap belanja.</p>
 <h3>Slot simpanan</h3><div id="ds"></div>
@@ -108,7 +116,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <div class="rw" style="margin-bottom:14px"><button class="bt g" id="df" data-d="file">Simpan ke file</button><button class="bt" data-d="buka">Muat dari file</button></div><input type="file" id="di" accept=".txt,text/plain" hidden>
 <textarea id="dq" aria-label="Kode simpanan" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="rw"><button class="bt" data-d="salin">Salin kode</button><button class="bt" data-d="kode" data-y="Ganti progres?">Muat kode ini</button></div>
 <h3>Mulai dari awal</h3><button class="bt" data-d="hapus" data-y="Yakin hapus?">Hapus progres</button></div></div>
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{const p=document.getElementById('op');if(p&&!window.game)p.textContent='Game gagal dimuat: '+(e.message||'cek koneksi internet, lalu buka lagi.')},true)</script>
 <script type="module" src="main.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

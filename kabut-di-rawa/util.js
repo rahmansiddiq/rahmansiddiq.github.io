@@ -12,7 +12,8 @@ export const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.mi
 export const cap=(p,a,b)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=p[0]-a[0],py=p[1]-a[1],pz=p[2]-a[2],t=cl((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz+1e-9));return Math.hypot(px-bx*t,py-by*t,pz-bz*t)-lerp(a[3],b[3],t)};
 export const chain=(p,c,k)=>{let d=9;for(let i=1;i<c.length;i++)d=i>1?smin(d,cap(p,c[i-1],c[i]),k):cap(p,c[0],c[1]);return d};
 export const rbox=(p,c,h,r)=>{const x=Math.abs(p[0]-c[0])-h[0]+r,y=Math.abs(p[1]-c[1])-h[1]+r,z=Math.abs(p[2]-c[2])-h[2]+r;return Math.hypot(Math.max(x,0),Math.max(y,0),Math.max(z,0))+Math.min(Math.max(x,y,z),0)-r};
-export function sdfMesh(f,mn,mx,st,col,uvf){
+let kasar=1;export const setKasar=k=>kasar=k;
+export function sdfMesh(f,mn,mx,st,col,uvf){st*=kasar;
  const n=[0,1,2].map(i=>Math.ceil((mx[i]-mn[i])/st)+1),[X,Y,Z]=n,V=new Float32Array(X*Y*Z),id=(i,j,k)=>i+X*(j+Y*k);
  for(let k=0;k<Z;k++)for(let j=0;j<Y;j++)for(let i=0;i<X;i++)V[id(i,j,k)]=f([mn[0]+i*st,mn[1]+j*st,mn[2]+k*st]);
  const vi=new Int32Array(X*Y*Z).fill(-1),P=[],N=[],C=[],U=[],I=[],e=st*.4;
@@ -35,7 +36,8 @@ export function sdfMesh(f,mn,mx,st,col,uvf){
 export class Geo{constructor(){this.p=[];this.n=[];this.c=[];this.u=[]}
  v(p,n,c,u){this.p.push(...p);this.n.push(...n);this.c.push(...c);this.u.push(...(u||[0,0]))}
  q(a,b,c,d,n,k0,k1,u=[[0,0],[1,0],[1,1],[0,1]]){k1=k1||k0;const V=[[a,k0,u[0]],[b,k0,u[1]],[c,k1,u[2]],[d,k1,u[3]]];for(const i of[0,1,2,0,2,3])this.v(V[i][0],Array.isArray(n[0])?n[i]:n,V[i][1],V[i][2])}
- done(){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));G.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));return G}}
+ done(){const H=new Map(),P=[],N=[],C=[],T=[],I=[],n=this.p.length/3;for(let i=0;i<n;i++){const a=this.p.slice(i*3,i*3+3),b=this.n.slice(i*3,i*3+3),c=this.c.slice(i*3,i*3+3),u=this.u.slice(i*2,i*2+2),k=[...a,...b,...c,...(this.uv?u:[])].map(v=>Math.round(v*2e3)).join();let j=H.get(k);if(j==null){j=P.length/3;H.set(k,j);P.push(...a);N.push(...b);C.push(...c);T.push(...u)}I.push(j)}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));if(this.uv)G.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));G.setIndex(I);return G}}
 
 // ---- Tekstur
 export function tex(w,h,fn,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
