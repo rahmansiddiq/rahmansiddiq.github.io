@@ -4,7 +4,7 @@ const ua = navigator.userAgent; export const tablet = /iPad|Tablet/i.test(ua) ||
 // setiap bagian punya tingkat sendiri; tingkat keseluruhan hanya memilih kombinasinya
 export const BAGIAN = {
   aa: { mati: { aa: 'mati' }, fxaa: { aa: 'fxaa' }, taa: { aa: 'taa' }, msaa: { aa: 'msaa4' } },
-  bayangan: { rendah: { bay: 1024, bayJ: 1024, tap: 1, kaskade: 2 }, sedang: { bay: 2048, bayJ: 1536, tap: 4, kaskade: 2 }, tinggi: { bay: 2048, bayJ: 2048, bayT: 2048, tap: 9, kaskade: 3 }, ultra: { bay: 4096, bayJ: 3072, bayT: 3072, tap: 9, kaskade: 3 } },
+  bayangan: { rendah: { bay: 1024, bayJ: 1024, tap: 1, kaskade: 2 }, sedang: { bay: 1536, bayJ: 1536, tap: 4, kaskade: 2 }, tinggi: { bay: 2048, bayJ: 2048, bayT: 2048, tap: 9, kaskade: 3 }, ultra: { bay: 4096, bayJ: 3072, bayT: 3072, tap: 9, kaskade: 3 } },
   detail: { rendah: { jarak: .55, aniso: 2 }, sedang: { jarak: .8, aniso: 4 }, tinggi: { jarak: 1.05, aniso: 8 }, ultra: { jarak: 1.5, aniso: 16 } },
   kota: { sepi: { mobil: 14, motor: 4, parkir: 14, warga: 10, fisikMobil: 27, polisi: 4 }, sedang: { mobil: 24, motor: 7, parkir: 22, warga: 18, fisikMobil: 32, polisi: 5 }, ramai: { mobil: 36, motor: 10, parkir: 34, warga: 28, fisikMobil: 36, polisi: 5 }, padat: { mobil: 46, motor: 13, parkir: 44, warga: 40, fisikMobil: 40, polisi: 5 } },
   pantulan: { rendah: { pantul: 32, sekitar: 0, ssr: 0 }, sedang: { pantul: 64, sekitar: 4, ssr: 0 }, tinggi: { pantul: 128, sekitar: 2, ssr: 1 }, ultra: { pantul: 256, sekitar: 1, ssr: 2 } },
@@ -19,7 +19,7 @@ export const TINGKAT = {
 export const URUTAN = Object.keys(TINGKAT);
 export const NAMA = { otomatis: 'Otomatis', hemat: 'Hemat', rendah: 'Rendah', sedang: 'Sedang', tinggi: 'Tinggi', ultra: 'Ultra', khusus: 'Khusus' };
 // bersihkan setelan lama dan nilai yang tidak dikenal
-export function rapikan(S) { if (!TINGKAT[S.mutu] && S.mutu !== 'khusus') S.mutu = 'otomatis'; const g = S.grafis = typeof S.grafis === 'object' && S.grafis || {}; for (const k in g) if (k !== 'dasar' && (!BAGIAN[k] || !BAGIAN[k][g[k]])) delete g[k]; if (!TINGKAT[g.dasar]) g.dasar = 'sedang'; if (![0, 50, 67, 80, 100, 125].includes(S.resolusi)) S.resolusi = 0; if (![0, 30, 60].includes(S.fps)) S.fps = 0; return S; }
+export function rapikan(S) { if (!TINGKAT[S.mutu] && S.mutu !== 'khusus') S.mutu = 'otomatis'; const g = S.grafis = typeof S.grafis === 'object' && S.grafis || {}; for (const k in g) if (k !== 'dasar' && (!BAGIAN[k] || !BAGIAN[k][g[k]])) delete g[k]; if (!TINGKAT[g.dasar]) g.dasar = 'sedang'; if (![0, 50, 67, 80, 100, 125].includes(S.resolusi)) S.resolusi = 0; if (![0, 30, 60, 90, 120].includes(S.fps)) S.fps = 0; return S; }
 // tingkat aktif -> isi KUAL; mengembalikan pilihan tiap bagian untuk ditampilkan
 export function susun(S, auto) {
   const t = S.mutu === 'otomatis' ? auto : S.mutu === 'khusus' ? S.grafis.dasar : S.mutu, T = TINGKAT[t] || TINGKAT.sedang, pilih = {}; for (const k in BAGIAN) { pilih[k] = S.mutu === 'khusus' && S.grafis[k] || T[k]; Object.assign(KUAL, BAGIAN[k][pilih[k]]); }

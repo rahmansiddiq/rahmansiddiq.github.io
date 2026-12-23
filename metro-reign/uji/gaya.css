@@ -133,3 +133,16 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px
 @keyframes tampak{0%,85%{opacity:1}to{opacity:0}}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.12s!important}#hitung.on{animation:tampak .92s linear!important}}
 
 .versi{position:absolute;right:calc(22px + var(--ar));bottom:calc(16px + var(--ab));margin:0;font-size:16px;color:#dbe9ea;text-shadow:0 1px 6px rgba(3,14,19,.7)}.catatan{margin:0 0 22px;padding:0 0 0 20px;font-size:18px;line-height:1.4;color:var(--putih)}.catatan li{margin:0 0 9px}.kode{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px;border:0;border-radius:12px;background:var(--laut2);color:var(--putih);font:500 16px/1.35 ui-monospace,monospace;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}#kKet{margin-top:14px}
+
+.simpanan{grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
+.simpanan .foto{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--laut2);display:grid;place-items:center;color:var(--redup)}
+.simpanan .foto svg{width:34px;height:34px;opacity:.6}
+.simpanan .foto img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.simpanan p{margin:0;font-size:17px;line-height:1.3}
+.simpanan small{font-size:15px;color:var(--redup)}
+.simpanan footer{display:flex;gap:8px;align-items:center;margin-top:auto}
+.simpanan footer .tbl{flex:1;white-space:nowrap}
+.simpanan .kecil{width:44px;height:44px;flex:none}
+.simpanan .baru .foto{outline:3px solid var(--senja);outline-offset:-3px}
+.saran{font-size:16px;color:var(--redup);margin:12px 0 0}
+@media (max-width:560px){.simpanan .kosong .foto{aspect-ratio:16/5}}
