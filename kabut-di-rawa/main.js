@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import{Efek,Jauh}from'./gfx.js?v=b9b33fbc';
-import{Sky,U,ROUNDS}from'./sky.js?v=b9b33fbc';import{build,water,ripples,landW as land}from'./world.js?v=b9b33fbc';import{birds}from'./models.js?v=b9b33fbc';import{rack}from'./weapons.js?v=b9b33fbc';import*as D from'./data.js?v=b9b33fbc';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=b9b33fbc';import*as S from'./audio.js?v=b9b33fbc';
+import{Efek,Jauh}from'./gfx.js?v=07bb142b';
+import{Sky,U,ROUNDS}from'./sky.js?v=07bb142b';import{build,water,ripples,landW as land}from'./world.js?v=07bb142b';import{birds}from'./models.js?v=07bb142b';import{rack}from'./weapons.js?v=07bb142b';import*as D from'./data.js?v=07bb142b';import{rr,cl,lerp,ss,setKasar}from'./util.js?v=07bb142b';import*as S from'./audio.js?v=07bb142b';
 const $=i=>document.getElementById(i),touch=matchMedia('(pointer:coarse)').matches,hi=!touch,tick=()=>new Promise(r=>window.__manual?setTimeout(r):requestAnimationFrame(r)),nf=n=>Math.round(n).toLocaleString('id-ID'),bar=v=>$('ld').firstChild.style.width=v*100+'%',V3=THREE.Vector3;
 await tick();
 const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;
@@ -199,14 +199,14 @@ const dpr=Math.min(devicePixelRatio||1,2),PROF={rendah:{s:.75,ms:0,pad:.6,p:.35,
 const G2={...PROF.sedang,nama:'sedang'};let fc=0,luar=0;
 function draw(){if(G2.tiap===1||fc++%G2.tiap===0||window.__manual)wa.render(cam);fx.gambar(sc,cam)}
 function pakaiMutu(n,s){Object.assign(G2,PROF[n],{nama:n});if(s)G2.s=s;for(const[o,c]of W.kepadatan)o.count=Math.ceil(c*G2.pad);W.mist.count=G2.kabut;wa.m.uniforms.uQ.value=G2.q;fx.sinar=G2.sinar;sun.castShadow=G2.bay;size()}
-function size(){const w=innerWidth,h=innerHeight,k=Math.min(dpr,Math.max(1,G2.s));cam.aspect=w/h;cam.fov=w<h?64:h<480?48:52;cam.updateProjectionMatrix();r.setPixelRatio(k);r.setSize(w,h,false);fx.ukuran(Math.max(2,w*G2.s|0),Math.max(2,h*G2.s|0),G2.s<k?.55:.12,G2.ms);wa.rt.setSize(Math.max(2,w*G2.s*G2.p|0),Math.max(2,h*G2.s*G2.p|0));pm.material.uniforms.uH.value=h*G2.s/(2*Math.tan(cam.fov*Math.PI/360));fin.material.uniforms.uA.value=w/h}
+function size(){const w=innerWidth,h=innerHeight,k=Math.min(dpr,Math.max(1,G2.s));cam.aspect=w/h;cam.fov=w<h?64:h<480?48:52;cam.updateProjectionMatrix();r.setPixelRatio(k);r.setSize(w,h,false);fx.ukuran(Math.max(2,w*G2.s|0),Math.max(2,h*G2.s|0),G2.ms?0:1,G2.ms);wa.rt.setSize(Math.max(2,w*G2.s*G2.p|0),Math.max(2,h*G2.s*G2.p|0));pm.material.uniforms.uH.value=h*G2.s/(2*Math.tan(cam.fov*Math.PI/360));fin.material.uniforms.uA.value=w/h}
 // ukur lama satu frame yang sebenarnya, lalu pilih mutu tertinggi yang masih muat
 const gl=r.getContext(),px1=new Uint8Array(4),tunggu=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px1);
 function ukur(n=4){draw();draw();tunggu();const t=performance.now();for(let i=0;i<n;i++)draw();tunggu();return(performance.now()-t)/n}
 const ukur2=()=>{ukur(2);return Math.min(ukur(4),ukur(4),ukur(4))};
-const jatah=()=>at.fps===30?25:13;
+const jatah=()=>at.fps===30?25:14;
 async function setel(){luar=0;if(window.__manual){pakaiMutu(at.mutu==='auto'?'tinggi':at.mutu);return}if(at.mutu!=='auto'){pakaiMutu(at.mutu);return}
- const J=jatah();for(const n of['ultra','tinggi','sedang','rendah']){if(n==='ultra'&&(touch||dpr<=1&&at.fps!==30))continue;pakaiMutu(n);const t=ukur2();await tick();if(t<=J)return;if(n==='rendah'||t<J*1.35){const s0=G2.s,s1=Math.max(.5,s0*.7);pakaiMutu(n,s1);const u=ukur2(),b=Math.max(1e-6,(t-u)/(s0*s0-s1*s1)),a=t-b*s0*s0;const s=Math.sqrt(Math.max(0,(J-a)/b));if(s>=.72||n==='rendah'){pakaiMutu(n,cl(s,.5,s0));return}}}}
+ const J=jatah();for(const n of['ultra','tinggi','sedang','rendah']){if(n==='ultra'&&(touch||dpr<=1&&at.fps!==30))continue;pakaiMutu(n);const t=ukur2();await tick();if(t<=J)return;if(n==='rendah'||t<J*1.35){const s0=G2.s,s1=Math.max(.5,s0*.7);pakaiMutu(n,s1);const u=ukur2(),b=Math.max(1e-6,(t-u)/(s0*s0-s1*s1)),a=t-b*s0*s0;const s=Math.sqrt(Math.max(0,(J-a)/b));if(s>=.72||n==='rendah'){pakaiMutu(n,cl(s,.65,s0));return}}}}
 pakaiMutu(at.mutu==='auto'?(touch?'rendah':'sedang'):at.mutu);
 addEventListener('resize',size);
 // ---- kendali
@@ -221,9 +221,9 @@ $('pz').onclick=pause;$('snd').onclick=()=>{S.init();at.suara=S.toggle();$('wv')
 // ---- mulai
 bar(.85);await tick();{const[s,l]=lanjutKe();pasang();await scene(s,l);await setel()}try{navigator.storage?.persist?.()}catch{}window.game={get data(){return sv},G2,at,ukur,setel,pakaiMutu,PROF,fx,wa,W,jh,kode,bacaKode,g,step,draw,start,shoot,reload,spawn,cam,sc,r,size,K,toko,peta,home,end,teropong,beli,pakaiBarang,D,sv,pasang,setTab(t){tab=t;daftar()},D2:D};S.atur(at.suara);$('wv').style.opacity=at.suara?1:0;$('fp').hidden=!at.tampil;$('ov').classList.remove('solid');home();
 let pv=performance.now(),nx=0,acc=0,fn=0,fpA=0,fpN=0,buruk=0;
-function loop(n){requestAnimationFrame(loop);const cap=at.fps||1e3;if(at.fps){if(n<nx-1.5)return;nx=Math.max(nx+1000/cap,n-1000/cap)}
+function loop(n){requestAnimationFrame(loop);const diam=g.st==='pause'||g.st==='atur',cap=diam?4:g.st==='menu'?30:at.fps||1e3;if(cap<1e3){if(n<nx-1.5)return;nx=Math.max(nx+1000/cap,n-1000/cap)}
  const ms=n-pv;pv=n;if(ms>400||ms<=0)return;fpA+=ms;if(++fpN&&fpA>500){if(at.tampil)$('fp').textContent=Math.round(1000*fpN/fpA)+' fps';fpA=fpN=0}
  if(g.st==='load')return;if(g.st!=='pause'&&g.st!=='atur')step(Math.min(ms/1000,.05));draw();
  // kalau tetap turun saat bermain, mutu otomatis diturunkan sedikit
- if(at.mutu==='auto'&&g.st==='play'){acc+=ms;if(++fn===50){const a=acc/50;acc=fn=0;if(a>1000/(at.fps||60)*1.13)buruk++;else buruk=0;if(buruk>1&&G2.s>.5){buruk=0;if(luar<3&&ukur(4)<jatah()*.95){luar++;pv=performance.now()}else if(G2.nama==='tinggi'||G2.nama==='ultra')pakaiMutu('sedang');else if(G2.nama==='sedang'&&G2.s<.85)pakaiMutu('rendah',G2.s);else pakaiMutu(G2.nama,Math.max(.5,G2.s*.88))}}}}
+ if(at.mutu==='auto'&&g.st==='play'){acc+=ms;if(++fn===50){const a=acc/50;acc=fn=0;if(a>1000/(at.fps||60)*1.13)buruk++;else buruk=0;if(buruk>1&&G2.s>.65){buruk=0;if(luar<3&&ukur(4)<jatah()*.95){luar++;pv=performance.now()}else if(G2.nama==='tinggi'||G2.nama==='ultra')pakaiMutu('sedang');else if(G2.nama==='sedang'&&G2.s<.85)pakaiMutu('rendah',Math.max(.65,Math.min(.75,G2.s)));else pakaiMutu(G2.nama,Math.max(.65,G2.s*.88))}}}}
 if(!window.__manual)requestAnimationFrame(loop);

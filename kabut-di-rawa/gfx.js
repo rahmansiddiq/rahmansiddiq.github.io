@@ -1,6 +1,6 @@
 // Mesin gambar ringan: tanaman dihitung per titik sudut, pemandangan jauh dipanggang jadi satu lapisan, efek cahaya hemat
 import * as THREE from 'three';
-import{U,ATMO}from'./sky.js?v=b9b33fbc';
+import{U,ATMO}from'./sky.js?v=07bb142b';
 U.uTor={value:new THREE.Vector4(0,0,-1,0)};
 // Bahan tanaman: cahaya & kabut dihitung di vertex, pixelnya nyaris gratis
 export function veg(o={}){const tint=new THREE.Color(1,1,1);const m=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...U,uTint:{value:tint},uMap:{value:o.map||null}},
@@ -62,7 +62,10 @@ export class Efek{
   this.mF=mk(this.u,`uniform sampler2D tDiffuse,tB,tR;uniform float uE,uT,uF,uL,uB;uniform vec3 uS,uP;
    vec3 aces(vec3 c){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(b*c,0.,1.);}
    void main(){vec2 q=vUv-.5;vec3 c=texture2D(tDiffuse,vUv).rgb;
-   if(uP.z>0.){vec3 a=texture2D(tDiffuse,vUv+vec2(uP.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(uP.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,uP.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,uP.y)).rgb;a*=.25;c=clamp(c+(c-a)*uP.z,c*.6,c*1.5);}
+   if(uP.z>0.){vec2 e=uP.xy;const vec3 k=vec3(.3,.59,.11);vec3 A=texture2D(tDiffuse,vUv+vec2(-e.x,-e.y)*.75).rgb,B=texture2D(tDiffuse,vUv+vec2(e.x,-e.y)*.75).rgb,C=texture2D(tDiffuse,vUv+vec2(-e.x,e.y)*.75).rgb,D=texture2D(tDiffuse,vUv+e*.75).rgb;
+    float a=sqrt(dot(A,k)),b=sqrt(dot(B,k)),d=sqrt(dot(C,k)),f=sqrt(dot(D,k)),m=sqrt(dot(c,k)),mn=min(m,min(min(a,b),min(d,f))),mx=max(m,max(max(a,b),max(d,f)));
+    if(mx-mn>max(.045,mx*.11)){vec2 g=vec2(-((a+b)-(d+f)),(a+d)-(b+f));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a+b+d+f)*.03,.006)),-5.,5.)*e;vec3 r=.5*(texture2D(tDiffuse,vUv+g*-.1667).rgb+texture2D(tDiffuse,vUv+g*.1667).rgb),r2=r*.5+.25*(texture2D(tDiffuse,vUv-g*.5).rgb+texture2D(tDiffuse,vUv+g*.5).rgb);float l=sqrt(dot(r2,k));c=l<mn||l>mx?r:r2;}
+    else c=clamp(c+(c-(A+B+C+D)*.25)*.35,c*.7,c*1.3);}
    if(any(isnan(c)))c=vec3(0.);c+=texture2D(tB,vUv).rgb*uB;if(uS.z>0.)c+=texture2D(tR,vUv).rgb*uS.z*.4;
    float n=fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453);
    c*=uE*(1.-dot(q,q)*.55);c+=uF*vec3(.5,.3,.12);c*=1.+uL*2.4;c+=uL*vec3(.05,.06,.08);c=aces(c*1.12);float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.2);c=mix(c,c*c*(3.-2.*c),.35);

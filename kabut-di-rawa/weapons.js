@@ -1,6 +1,6 @@
 // Rak senjata: tiap senapan dibangun dari bagian-bagian Laras Ganda, tangan dipindah antar senapan
 import * as THREE from 'three';
-import{M}from'./sky.js?v=b9b33fbc';import{gun}from'./models.js?v=b9b33fbc';import{wood}from'./world.js?v=b9b33fbc';import{tex,fbm,n2,rbox,cap,smin,sdfMesh,cl,lerp,ss}from'./util.js?v=b9b33fbc';
+import{M}from'./sky.js?v=07bb142b';import{gun}from'./models.js?v=07bb142b';import{wood}from'./world.js?v=07bb142b';import{tex,fbm,n2,rbox,cap,smin,sdfMesh,cl,lerp,ss}from'./util.js?v=07bb142b';
 export function rack(cam){
  const base=gun(),{mat:m,geo,cy,bx}=base,W={};
  const add=(p,g,mt,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,mt);o.position.set(x,y,z);p.add(o);return o};
