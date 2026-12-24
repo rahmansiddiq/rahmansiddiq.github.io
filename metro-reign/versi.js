@@ -1,6 +1,13 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.9.3', KODE = 33;
+export const VERSI = '3.0', KODE = 34;
 export const CATATAN = [
+  { versi: '3.0', tanggal: '24 Desember 2026', isi: [
+    'Kontak: tombol HP lebih besar, dan isinya langsung membuka daftar kontak. Telepon pacar, agen rumah, Rio, derek, taksi, klinik, atau Mira.',
+    'Pacar: kenalan dengan Dinda, Maya, Sari, dan Nadia. Telepon, kirim hadiah, ajak kencan, lalu ajak ke rumah. Tiap orang memberi bantuan berbeda.',
+    'Tujuh rumah dijual di Vyom City, Kota Karang, dan Kota Awan. Di dalamnya bisa tidur, mandi, berendam, masak, nonton, dan ganti pakaian.',
+    'Liga Jalanan: sepuluh lomba dengan taruhan. Drag, sprint, sirkuit, motor, dan lawan waktu. Juaranya mendapat mobil khusus.',
+    'Studio Modif: warna, lapisan cat, pelek, spoiler, tinggi badan, lampu kolong, kaca film, turbo, ban balap, dan nitro.',
+    'Semua suara tokoh dibuat ulang supaya lebih alami, dan Alex mendapat suara baru.' ] },
   { versi: '2.9.3', tanggal: '24 Desember 2026', isi: [
     'Layar iPad tidak lagi bergerak naik-turun terus-menerus.',
     'Suara tokoh, warga, klakson, dan polisi dikemas ulang supaya bisa dibuka di iPad, dan unduhannya dicoba lagi sendiri kalau gagal.',
