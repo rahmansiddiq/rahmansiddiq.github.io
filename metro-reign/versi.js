@@ -1,6 +1,15 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.5', KODE = 26;
+export const VERSI = '2.6', KODE = 27;
 export const CATATAN = [
+  { versi: '2.6', tanggal: '24 Desember 2026', isi: [
+    'Kapal yang bisa dikemudikan: jet ski, kapal cepat, kapal ikan, dan yacht. Ada juga helikopter, pesawat apung, dan pesawat akrobat.',
+    'Warga ikut melaut dan terbang. Helikopter mereka mendarat di alas dan bisa kamu ambil. Kapal curian dikejar patroli laut.',
+    'Mencopet, menodong, memungut uang dan senjata yang jatuh, serta membongkar ATM dengan linggis atau peledak.',
+    'Sepuluh senjata baru: Macan, Topan, Elang, Naga, pemukul, linggis, granat, bom botol, granat asap, dan bom tempel. Tahan Q atau tombol ganti untuk roda senjata.',
+    'Parasut: lompat dari pesawat, helikopter, atau gedung tinggi.',
+    'Menyelam: dasar laut berkarang, ikan, dan empat belas peti karam. Memancing dengan empat belas jenis ikan.',
+    'Kegiatan baru: tiga lomba kapal, Lompat Langit, Taksi Udara, dan Lapangan Tembak.',
+    'Gerakan baru: penumpang tersentak saat tabrakan, reaksi terpukul lebih beragam, empat cara roboh, dan polisi menggiring Alex ke mobilnya.' ] },
   { versi: '2.5', tanggal: '24 Desember 2026', isi: [
     'Bab dua: sepuluh misi cerita baru di Kota Karang, Kota Besi, dan Kota Awan, dengan akhir yang kamu pilih sendiri.',
     'Setiap misi memberi uang dan membuka sesuatu: halte antarkota, Fokus yang memperlambat waktu, usaha dengan setoran harian, mobil baru, peredam, dan lainnya.',

@@ -13,6 +13,8 @@ export const JURUS = {
 };
 // rangkaian pemain: tekan cepat berturut-turut; tendangan lewat tombol tendang
 export const RANGKAI = { pukul: ['jab', 'lurus', 'silang', 'kait'], tendang: ['tdepan', 'tsamping', 'tputar', 'tbalik'] };
+// ragam reaksi terpukul: [klip, laju, mulai (detik), lama]. Kepala: tersentak ke belakang atau berputar; badan: membungkuk; belakang: terhuyung ke depan
+const KENA = { kepala: [['kena2', 1.35, 0, .33], ['kena1', 1.3, 0, .32], ['elakb', 1.5, .05, .34], ['mati1', 1.7, .05, .36]], kepalaB: [['kena2', .85, 0, .52], ['mati1', 1.25, 0, .62], ['mati4', 1.1, 0, .5], ['mati3', 1.0, 0, .3]], badan: [['kena1', 1.35, 0, .32], ['capek', 1.2, .1, .42], ['kena1', .95, .05, .36]], badanB: [['capek', 1.0, 0, .66], ['kena1', .75, 0, .5], ['mati2', 1.1, 0, .34]], belakang: [['mati2', 1.1, 0, .32], ['kena2', 1.1, 0, .4], ['elakr', 1.3, .05, .4]] };
 export const petarungAktif = new Set(); // semua yang sedang punya tubuh tarung
 let bunyi = () => { }, sasaran = () => []; export const pasangTarung = (f, s) => { bunyi = f; sasaran = s; };
 export class Tarung {
@@ -31,8 +33,10 @@ export class Tarung {
     const t = this.t, o = t.o; if (this.kebal > 0) return 'elak'; const hd = Math.atan2(-ar.x, -ar.z), depan = Math.abs(sud(hd - t.h)) < 1.25;
     if (this.bertahan && depan) { const pas = this.tg < .33; this.dorongan(ar, J.dorong * .35, .2); E.percik(t.x + ar.x * -.3, t.y + 1.35, t.z + ar.z * -.3, 3, 2); bunyi('tangkis', o.pos); this.hentik(.05); this.sg = .22; if (pas) return 'balas'; t.terluka?.(dmg * (J.berat > 1 ? .4 : .16), ar, dari); return 'tangkis'; }
     this.beruntun = this.kt < 1.2 ? this.beruntun + 1 : 1; this.kt = 0; const B = J.berat, jatuh = B > 1 && rnd() < .62 || B === 1 && (this.beruntun > 3 || rnd() < .1); this.hentik(.06); const mati = t.terluka?.(dmg, ar, dari); if (mati) return 'jatuh'; if (jatuh && t.jatuh) { this.lepas(); t.jatuh(ar.x * (1.6 + J.dorong), 1.5 + B * .5, ar.z * (1.6 + J.dorong)); return 'jatuh'; }
-    this.st = 'kena'; this.tw = 0; this.j = null; this.antre = null; this.ak = B ? .52 : .32; if (depan) t.h = hd; o.lepasAtas(.06); o.aksi(J.tg > 1 ? 'kena2' : 'kena1', .05, B ? .85 : 1.35); const cx = Math.cos(t.h), sx = Math.sin(t.h); o.sentak(ar.x * cx - ar.z * sx, ar.x * sx + ar.z * cx, .22 + B * .25); this.dorongan(ar, J.dorong, .22); return 'kena';
+    this.st = 'kena'; this.tw = 0; this.j = null; this.antre = null; if (depan) t.h = hd; o.lepasAtas(.06); let R = (J.tg > 1 ? B ? KENA.kepalaB : KENA.kepala : B ? KENA.badanB : KENA.badan); if (!depan) R = KENA.belakang; let i = rnd() * R.length | 0; if (R[i] === this.kr) i = (i + 1) % R.length; this.kr = R[i]; const [kk, kv, km, ka] = R[i]; this.ak = ka; o.aksi(kk, .06, kv, km, false); const cx = Math.cos(t.h), sx = Math.sin(t.h); o.sentak(ar.x * cx - ar.z * sx, ar.x * sx + ar.z * cx, .22 + B * .25); this.dorongan(ar, J.dorong, .22); return 'kena';
   }
+  // tersentak karena peluru: goyah sebentar, lalu lanjut
+  terhuyung(ar, n = 15) { const R = n > 30 ? KENA.badanB : KENA.badan, [kk, kv, km, ka] = R[rnd() * R.length | 0]; this.st = 'kena'; this.tw = 0; this.ak = ka * .9; this.j = null; this.antre = null; this.t.o.lepasAtas(.06); this.t.o.aksi(kk, .07, kv, km, false); this.dorongan(ar, .25 + n * .008, .25); }
   dorongan(ar, m, w) { this.dx = ar.x * m / w; this.dz = ar.z * m / w; this.dt = w; }
   pusing(w = 1.1) { this.st = 'pusing'; this.tw = 0; this.ak = w; this.antre = null; this.t.o.lepasAtas(.1); this.t.o.main('pusing', .15, 1.2); }
   hentik(w) { if (this.hen <= 0) this.lj = this.t.o.laju; this.hen = w; this.t.o.laju = 0; }
@@ -48,7 +52,7 @@ export class Tarung {
   }
   mengenai() {
     const t = this.t, J = this.j, S = Math.sin(this.ha), C = Math.cos(this.ha); let r = []; for (const q of sasaran(t)) { if (q === t || q.mati || q.tumbang) continue; const dx = q.x - t.x, dz = q.z - t.z, D = Math.hypot(dx, dz); if (D > J.r + .5 || Math.abs(q.y - t.y) > 1.1) continue; const f = (dx * S + dz * C) / (D + .001); if (f < (J.sapu ? -.1 : .45) && D > .45) continue; r.push([D - (q === this.lw ? 1 : 0), q, dx / (D + .001), dz / (D + .001)]); } if (!r.length) return; r.sort((x, y) => x[0] - y[0]); if (!J.sapu) r.length = 1;
-    for (const [, q, dx, dz] of r) { const ar = { x: dx, y: 0, z: dz }, h = q.dipukul ? q.dipukul(J, ar, t, J.dmg * (t.kuat || 1)) : 'kena'; if (h === 'elak') continue; if (h === 'balas') { this.lepas(); this.pusing(1.0); q.saatBalas?.(t); continue; } if (h !== 'tangkis') { bunyi(J.berat ? 'tendang' : 'pukul', q.o?.pos || t.o.pos); E.debu(q.x - dx * .22, q.y + (J.tg > 1 ? 1.5 : 1.15), q.z - dz * .22, 2, .8, .28); } this.hentik(J.berat ? .075 : .05); t.saatKena?.(q, J, h); }
+    for (const [, q, dx, dz] of r) { const ar = { x: dx, y: 0, z: dz }, h = q.dipukul ? q.dipukul(J, ar, t, J.dmg * (t.kuat || 1) * (t.alatKuat || 1)) : 'kena'; if (h === 'elak') continue; if (h === 'balas') { this.lepas(); this.pusing(1.0); q.saatBalas?.(t); continue; } if (h !== 'tangkis') { bunyi(J.berat ? 'tendang' : 'pukul', q.o?.pos || t.o.pos); E.debu(q.x - dx * .22, q.y + (J.tg > 1 ? 1.5 : 1.15), q.z - dz * .22, 2, .8, .28); } this.hentik(J.berat ? .075 : .05); t.saatKena?.(q, J, h); }
   }
 }
 // ---------- pose tangan menangkis (dipasang di atas gerakan apa pun)
