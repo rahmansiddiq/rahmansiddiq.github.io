@@ -10,7 +10,7 @@ const posisi = p => p && (p.isVector3 ? p : p.pos || (p.x != null ? p : null));
 // o: { v keras, p sumber (orang atau titik), jarak, hp suara telepon, bus, orang }
 function putar(g, q, o = {}) {
   const a = alat(); if (!a || !q) return 0; const r = ambilKlip(g, q); if (!r) return 0; const h = { p: o.p, henti: false, s: null, akhir: performance.now() + q[2] * 1000 + 60, cerita: o.cerita }; jalan.push(h);
-  r.then(k => { if (!k || h.henti) return; const c = a.ctx, s = c.createBufferSource(), v = c.createGain(); s.buffer = k.d; let x = s; if (o.hp) { const f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 480; f2.type = 'lowpass'; f2.frequency.value = 2900; s.connect(f); f.connect(f2); x = f2; } x.connect(v); let w = null; if (c.createStereoPanner) { w = c.createStereoPanner(); v.connect(w); w.connect(o.bus || a.BV); } else v.connect(o.bus || a.BV); h.s = s; h.v = v; h.w = w; h.k = o; taruhSuara(h, a, true); s.start(); s.onended = () => { h.henti = true; }; const O = o.p?.o; if (O) O.bc = { e: k.e, t: performance.now() + 20 }; h.akhir = performance.now() + k.d.duration * 1000; });
+  r.then(k => { if (!k || h.henti) return; const c = a.ctx, s = c.createBufferSource(), v = c.createGain(); s.buffer = k.d; let x = s; if (o.hp) { const f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 480; f2.type = 'lowpass'; f2.frequency.value = 2900; s.connect(f); f.connect(f2); x = f2; } x.connect(v); let w = null; if (c.createStereoPanner) { w = c.createStereoPanner(); v.connect(w); w.connect(o.bus || a.BV); } else v.connect(o.bus || a.BV); h.s = s; h.v = v; h.w = w; h.k = o; taruhSuara(h, a, true); s.start(); s.onended = () => { h.henti = true; }; const O = o.p?.o; if (O) O.bc = { e: k.e, t: performance.now() + 20, em: q[3]?.[0] }; h.akhir = performance.now() + k.d.duration * 1000; });
   return q[2];
 }
 const R2 = { x: 0, y: 0, z: 0 };
@@ -21,6 +21,8 @@ function hentikan(h) { if (h.henti) return; h.henti = true; const O = h.p?.o; if
 export const hentiCerita = () => { for (const h of jalan) if (h.cerita) hentikan(h); };
 // kalimat cerita: mengembalikan lamanya (detik), atau 0 kalau tidak ada suaranya
 export function cerita(s, t, orang, hp) { hentiCerita(); const q = J?.c[s + '|' + t.replace(/\s+/g, ' ')]; if (!q) return 0; return putar('c', q, { p: orang, v: 1.05, cerita: true, hp }); }
+// emosi utama kalimat: menentukan gerak tubuh dan sikap kepala
+export const emosi = (s, t) => J?.c[s + '|' + t.replace(/\s+/g, ' ')]?.[3]?.[0];
 export const siapkanCerita = L => { for (const [s, t] of L) { const q = J?.c[s + '|' + t]; if (q) ambilKlip('c', q); } };
 // seruan warga dan polisi; suara tiap orang tetap sama
 let tj = 0; const baru = new Map();

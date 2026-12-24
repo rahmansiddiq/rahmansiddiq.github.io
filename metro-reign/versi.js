@@ -1,6 +1,10 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.9', KODE = 30;
+export const VERSI = '2.9.1', KODE = 31;
 export const CATATAN = [
+  { versi: '2.9.1', tanggal: '24 Desember 2026', isi: [
+    'Suara tokoh tidak lagi datar. Setiap kalimat punya nada, tekanan, tempo, dan jeda sesuai keadaannya: marah, panik, mengancam, sedih, cemas, menyindir, atau gembira.',
+    'Teriakan warga, makian sopir, polisi, celetukan Alex, dan penyiar radio ikut lebih hidup.',
+    'Gerak tangan dan sikap kepala tokoh mengikuti emosi kalimatnya.' ] },
   { versi: '2.9', tanggal: '24 Desember 2026', isi: [
     'Semua dialog cerita sekarang bersuara. Rahang, anggukan, dan gerakan tangan tokoh mengikuti ucapannya.',
     'Radio baru: enam stasiun dengan 31 lagu, dari rock, funk, hip hop, synthwave, dansa, sampai country bervokal. Ada penyiar, iklan, dan berita kota.',
