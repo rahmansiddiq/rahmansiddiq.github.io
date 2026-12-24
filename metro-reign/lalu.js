@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Kendaraan, kendaraan, JENIS, CAT, spek, GRUP } from './kendaraan.js';
 import { Orang, TB, orang as SEMUA } from './rig.js';
 import { lantai, terlihat, sinar } from './fisika.js';
+import { lukaWarga } from './laga.js';
 import { KUAL, U } from './inti.js';
 export const JL = { simpul: [], ruas: [], lajur: [], keluar: [], kaki: [] };
 const GS = { kota: [2.45], utama: [3.45, 7.1], ring: [1.95, 5.5], lokal: [1.75], pulau: [2.7], jembatan: [3.0], bukit: [2.25], tol: [2.05, 5.6] };
@@ -121,6 +122,14 @@ export { pejalan, Pejalan, takuti, updatePejalan, modelWarga, selesaiAwal } from
 export const ulangAwal = () => { ulangWarga(); awalLalu = true; dlX = 1e9; };
 // sopir turun untuk marah-marah setelah mobilnya ditabrak, lalu bisa kembali ke mobilnya
 export function sopirTurun(S, L = PT, kata = 'tabrak') { const k = S.k; if (k.D.L > 6 || k.mati || k.dibuang) return null; const nm = k.supir?.orang?.nm || modelWarga(); if (k.supir?.orang) { k.supir.orang.buang(); k.supir.orang = null; } k.titik(-(k.D.W / 2 + .55), 0, k.D.kursi?.[0]?.[2] ?? 0, p1); const p = new Pejalan(p1.x, p1.z, nm); p.y = lantai(p1.x, p1.z, k.pos.y + .6); p.h = k.h - Math.PI / 2; p.G = null; p.dir = 1; p.of = 0; p.mobilku = k; pejalan.push(p); k.supir = null; S.habisSopir = true; if (S.k.sirene) k.sirene = 0; const d = Math.hypot(L.x - p.x, L.z - p.z); const G2 = JL.kaki.reduce((r, q) => { const e = Math.hypot(q.x - p.x, q.z - p.z); return e < r[0] ? [e, q] : r; }, [1e9, null])[1]; p.G = G2; p.s = 0; if (d < 26) p.datangi(L, kata); else p.st = 'kembali'; return p; }
+// pengendara motor terlempar dari sadelnya. dv: perubahan laju saat benturan (m/dtk); (px, pz): arah dorongan dari kendaraan lawan.
+// ringan: oleng; sedang: roboh ke samping; keras: terlempar dan cedera; sangat keras: terhempas jauh
+export function hempaskan(k, dv, px, pz, oleh) {
+  const S = k.supir, o = S?.orang; if (!o || S.pemain || k.dibuang || !k.motor || k.S.kapal) return null; const vx = k.v.x, vz = k.v.z, v = Math.hypot(vx, vz), nm = o.nm, L = Math.hypot(px, pz) || 1; px /= L; pz /= L;
+  const p = new Pejalan(k.pos.x, k.pos.z, nm), q = p.o; p.y = p.yg = lantai(k.pos.x, k.pos.z, k.pos.y + .8); p.h = k.h; p.G = null; p.dir = 1; p.of = 0; q.main('diam', 0); q.L.set(o.L); q.T.set(o.T); q.pos.copy(o.pos); q.arah = o.arah; q.skala = 1; q.miring = o.miring ? o.miring.clone() : null; q.fk(); o.buang(); S.orang = null; k.supir = null; if (k.lalu) k.lalu.habisSopir = true; k.gas = 0; k.rem = .2; k.belok = 0; k.rebah = true; k.sirene = 0; p.mobilku = k; pejalan.push(p);
+  const g = Math.min(1, dv / 11), ke = Math.min(8.4, dv * .62), b = .45 + .35 * (1 - g); const V = { x: vx * b + px * ke, y: dv < 3 ? .5 : Math.min(6.2, 1.0 + dv * .42 + v * .05), z: vz * b + pz * ke }; const luka = Math.max(0, dv - 6.5) * 6.5; if (dv < 3) p.jatuh(V.x * .7, V.y, V.z * .7, .7); else lukaWarga(p, luka, { x: 0, z: 0 }, null, V); if (!p.tewas) { p.bangun = .5 + g * 4 + rnd() * .8; if (dv > 7) p.kapok = true; if (oleh) { p.ditabrakk = true; p.dari = null; } } p.B?.dorong(0, 0, 0);
+  if (k.badan) { const m = k.M, s = rnd() < .5 ? 1 : -1, f = k.maju(new THREE.Vector3()); k.badan.applyTorqueImpulse({ x: f.x * m * s * (.35 + g * .7), y: (rnd() - .5) * m * g * 1.4, z: f.z * m * s * (.35 + g * .7) }, true); if (dv > 5) k.badan.applyImpulse({ x: 0, y: m * g * 1.3, z: 0 }, true); } return p;
+}
 // mobil yang ditinggal dijalankan lagi oleh pemiliknya
 export function ambilAlih(k, nm) { const [L, s] = jalurTerdekat(k.pos.x, k.pos.z); if (!L) return; const S = Object.create(Supir.prototype); Object.assign(S, { J: L, g: L.g, s, v: 0, k, kaget: 1.2, mau: .8 + rnd() * .3, hen: 0, klakson: 0 }); k.supir = { ai: S }; k.lalu = S; k.rt = 0; S.pilih(); const i = tinggal.indexOf(k); if (i >= 0) tinggal.splice(i, 1); if (k.motor || k.D.terbuka) dudukkan(k, nm); warga.push(S); }
 export function jalanRingan(a) { ringan = a; if (a) for (let i = warga.length - 1; i >= 0; i--) { const k = warga[i].k; if (!RINGAN.includes(k.jenis) && Math.hypot(k.pos.x - fokus.x, k.pos.z - fokus.z) > 45) { k.buang(); warga.splice(i, 1); } } }

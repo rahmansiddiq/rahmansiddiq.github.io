@@ -1,6 +1,16 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.6', KODE = 27;
+export const VERSI = '2.7', KODE = 28;
 export const CATATAN = [
+  { versi: '2.7', tanggal: '24 Desember 2026', isi: [
+    'Lanjutkan membawamu ke posisi terakhir bermain, walaupun belum disimpan dan aplikasi ditutup mendadak. Berlaku juga di kapal, pesawat, helikopter, saat berenang, dan saat terjun.',
+    'Memancing disusun ulang: ayunan joran, umpan disambar, tombol Strike, tarik ulur dengan ukuran tegangan, dan dua puluh delapan jenis ikan dari umum sampai legenda.',
+    'Setiap tangkapan mendapat adegan sendiri sesuai kelangkaan dan beratnya. Foto ikannya atau selfie, lalu lihat hasilnya di HP, bagian Album.',
+    'Terjun payung bergerak penuh: berguling keluar dari pesawat, melayang, menukik, menarik tuas, terayun saat parasut mengembang, lalu mendarat sambil berlari.',
+    'Pengendara motor yang ditabrak oleng, jatuh, atau terpental sesuai kerasnya benturan.',
+    'Kena alat setrum bisa dilawan: ketuk tombol Lawan atau tekan Spasi cepat-cepat.',
+    'Kode rahasia di HP, bagian Kode, atau tombol K di laptop.',
+    'Bunyi berulang yang mengganggu dihilangkan. Suara kota dan malam lebih pelan, dan meredam di dalam mobil, di udara, atau di bawah air.',
+    'Perbaikan gambar: celah laut di tepi trotoar tertutup kanstin, daun menipis saat menutupi kamera, kabel jauh tidak putus-putus, pengemudi kapal cepat duduk pas, dan kapal yang bersandar tidak lagi rusak sendiri.' ] },
   { versi: '2.6', tanggal: '24 Desember 2026', isi: [
     'Kapal yang bisa dikemudikan: jet ski, kapal cepat, kapal ikan, dan yacht. Ada juga helikopter, pesawat apung, dan pesawat akrobat.',
     'Warga ikut melaut dan terbang. Helikopter mereka mendarat di alas dan bisa kamu ambil. Kapal curian dikejar patroli laut.',

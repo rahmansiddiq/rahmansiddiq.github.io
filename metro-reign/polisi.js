@@ -21,7 +21,7 @@ export function naikkan(l) { if (l) S.panas = Math.max(S.panas, AMBANG[l - 1] + 
 export function bersih(diam) { const l = S.level; S.bahaya = 0; S.pemborgol = null; S.level = 0; S.panas = 0; S.tangkap = 0; for (const u of S.unit) u.pulang = true; if (S.heli) S.heli.pulang = true; if (l && !diam) S.saat?.(0); }
 export function hapusSemua() { bersih(true); for (const p of [...petarung]) if (p.polisi && !p.unit) p.buang(); for (const u of [...S.unit]) { u.petugas.forEach(p => p.buang()); u.k.dibuang || u.k.buang(); } S.unit.length = 0; S.heli = null; tambahan.length = 0; U.uSorI.value = 0; }
 // ---------- petugas berjalan kaki: mengejar, menyetrum, menerjang, memborgol; menembak hanya bila perlu
-export const mematikan = () => S.level >= 3 || S.level >= 2 && P.senjata !== 'tangan' || S.bahaya > 0; const roboh = () => P.mode === 'jatuh' || P.setrum > 0 || P.bgk > .25;
+export const mematikan = () => S.level >= 3 || S.level >= 2 && P.senjata !== 'tangan' || S.bahaya > 0; const roboh = () => P.mode === 'jatuh' || P.setrum > 0 && P.setrum < 1.1 || P.bgk > .25;
 export class Petugas extends Petarung {
   constructor(model, x, y, z, o = {}) { const br = model === 'brigade'; super(model, x, y, z, { kubu: 'polisi', sadar: true, nyawa: br ? 135 : 100, senjata: 'tangan', kali: .12 + S.level * .026, lihat: 60, jago: .58 + S.level * .06, kuat: .85, lari: 6.05 + rnd() * .45 + S.level * .08, ...o }); this.api = o.api || (br ? 'smg' : 'pistol'); this.alat = 'tongkat'; this.cs = .5 + rnd() * 1.4; this.isiSetrum = 3; this.cepatTarik = .4; this.regu = 2; this.polisi = true; }
   saatDipukul() { teriak(this, 'henti', .4); }
