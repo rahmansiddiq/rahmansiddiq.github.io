@@ -1,6 +1,11 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.9.1', KODE = 31;
+export const VERSI = '2.9.2', KODE = 32;
 export const CATATAN = [
+  { versi: '2.9.2', tanggal: '24 Desember 2026', isi: [
+    'Permainan tidak lagi berhenti di layar "Kota Karang belum bisa dimuat". Kota lain dimuat di latar belakang, dan cerita tetap jalan.',
+    'Kota dimuat satu per satu, yang terdekat lebih dulu, sehingga lebih ringan untuk iPad dan HP.',
+    'Di iPad dan peramban, berkas besar disimpan di perangkat dan tidak diunduh ulang tiap kali game dibuka.',
+    'Kalau kota tujuan belum siap, terlihat besar unduhannya dan ada tombol Coba lagi serta Kembali ke bengkel.' ] },
   { versi: '2.9.1', tanggal: '24 Desember 2026', isi: [
     'Suara tokoh tidak lagi datar. Setiap kalimat punya nada, tekanan, tempo, dan jeda sesuai keadaannya: marah, panik, mengancam, sedih, cemas, menyindir, atau gembira.',
     'Teriakan warga, makian sopir, polisi, celetukan Alex, dan penyiar radio ikut lebih hidup.',

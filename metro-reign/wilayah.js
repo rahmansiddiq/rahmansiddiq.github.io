@@ -28,8 +28,8 @@ const jarakR = (R, x, z) => { let d = 1e9; for (const u of R.u) d = Math.min(d, 
 function muatR(R) {
   if (R.janji) return R.janji; R.st = 1; return R.janji = (async () => {
     const B = await ambil('wil_' + R.id + '.bin'); if (R.st !== 1) return; R.B = B; const M = [mat.gedung, mat.tanahB, mat.marka, mat.papan, mat.papanW]; let n = 0; for (const p of R.w.petak) { const m = pasangPetak(R.id, p, B, 128, M); m.userData.nm = R.id; scene.add(m); D.petak.push(m); R.m.push(m); ambilUnit(kunci(R.id, p[1], p[2])).m.push(m); if (++n % 14 === 0 && !Wl.macet) await new Promise(r => setTimeout(r, 0)); }
-    for (const u of R.u) u.siap = true; for (const q of R.w.gerak || []) R.gerak.push(buatGerak(q, B)); R.st = 2; kotor = true; akhir.x = 1e9;
-  })().catch(e => { console.warn('wilayah', R.id, e); R.st = 0; R.gagal = performance.now(); }).finally(() => { R.janji = null; });
+    for (const u of R.u) u.siap = true; for (const q of R.w.gerak || []) R.gerak.push(buatGerak(q, B)); R.st = 2; R.nGagal = 0; R.gagal = 0; kotor = true; akhir.x = 1e9;
+  })().catch(e => { console.warn('wilayah', R.id, e); R.st = 0; R.gagal = performance.now(); R.nGagal = (R.nGagal || 0) + 1; R.sebab = String(e?.message || e).slice(0, 90); }).finally(() => { R.janji = null; });
 }
 function lepasR(R) { for (const F of R.F) if (F.c) { Fs.buangPotongan(F.c); F.c = null; } for (const m of R.m) { scene.remove(m); m.geometry.dispose(); const i = D.petak.indexOf(m); if (i >= 0) D.petak.splice(i, 1); } R.m = []; for (const g of R.gerak) { scene.remove(g.o); g.o.traverse(o => o.geometry?.dispose()); } R.gerak = []; for (const u of R.u) { u.m = []; u.siap = u.on = u.gpu = false; } R.B = null; R.st = 0; kotor = true; }
 function fisikR(R, x, z, semua) { // potongan tanah 400 m di sekitar pemain; paling banyak satu per panggilan kecuali diminta semua
@@ -54,9 +54,16 @@ export function update(cam, dt, paksa) {
   if (sisa) akhir.x = 1e9;
 }
 // ---------- per langkah permainan: muat yang didekati, lepas yang ditinggalkan. Mengembalikan wilayah yang belum siap tetapi sudah harus diinjak
+// permainan hanya menunggu bila tanah wilayah itu sungguh dibutuhkan: pemain di petaknya dan tidak ada pijakan di bawah atau di depannya
+const berpijak = (x, z, y) => { const h = Fs.tinggi(x, z, y + 2.5, 9); return h > y - 6 && h > .3; };
+function perlu(R, pos, vx, vz) { const x = pos.x + vx * 1.6, z = pos.z + vz * 1.6; if (berpijak(pos.x, pos.z, pos.y) && berpijak(x, z, pos.y)) return false; return R.F.some(F => Math.max(Math.abs(F.f[0] - x), Math.abs(F.f[1] - z)) < 215); }
+export function cobaLagi() { for (const R of Wl.R) if (R.st === 0) R.gagal = 0; }
 export function langkah(pos, vx, vz, dt) {
-  pilihLampu(pos.x, pos.z, dt); tR -= dt; for (const R of Wl.R) if (R.st === 2 && R.gerak.length) for (const g of R.gerak) g.jalan(Wl.t, dt, pos); if (tR > 0 && !Wl.macet) return; tR = .12; const RN = jangkau(); Wl.macet = null; const x = pos.x + vx * .8, z = pos.z + vz * .8;
-  for (const R of Wl.R) { const d = jarakR(R, pos.x, pos.z); if (R.st === 0) { if (d < RN + 420 && !(R.gagal && performance.now() - R.gagal < 4000)) muatR(R); } else if (R.st === 2) { fisikR(R, x, z); if (d > RN + 1000) lepasR(R); } if (R.st !== 2 && d < 130 && pos.y < 90) Wl.macet = R; if (R.st === 2 && pos.y < 90) for (const F of R.F) if (!F.c && Math.max(Math.abs(F.f[0] - pos.x), Math.abs(F.f[1] - pos.z)) < 230) pasangF(R, F); }
+  pilihLampu(pos.x, pos.z, dt); tR -= dt; for (const R of Wl.R) if (R.st === 2 && R.gerak.length) for (const g of R.gerak) g.jalan(Wl.t, dt, pos); if (tR > 0 && !Wl.macet) return; tR = .12; const RN = jangkau(); Wl.macet = null; const x = pos.x + vx * .8, z = pos.z + vz * .8; let dekatR = null, dekatD = 1e9, sibuk = 0, macetD = 1e9;
+  for (const R of Wl.R) { const d = jarakR(R, pos.x, pos.z); if (R.st === 0) { if (d < RN + 420 && d < dekatD && !(R.gagal && performance.now() - R.gagal < Math.min(20000, 4000 * (R.nGagal || 1)))) { dekatD = d; dekatR = R; } } else if (R.st === 1) sibuk++;
+    if (R.st === 0) { } else if (R.st === 2) { fisikR(R, x, z); if (d > RN + 1000) lepasR(R); } if (R.st !== 2 && d < 130 && pos.y < 90 && perlu(R, pos, vx, vz)) { let m = 1e9; for (const F of R.F) m = Math.min(m, Math.hypot(F.f[0] - pos.x, F.f[1] - pos.z)); if (m < macetD) { macetD = m; Wl.macet = R; } } if (R.st === 2 && pos.y < 90) for (const F of R.F) if (!F.c && Math.max(Math.abs(F.f[0] - pos.x), Math.abs(F.f[1] - pos.z)) < 230) pasangF(R, F); }
+  // satu unduhan pada satu waktu, yang terdekat dulu: lebih ringan untuk memori dan jaringan
+  const q = Wl.macet?.st === 0 && !(Wl.macet.gagal && performance.now() - Wl.macet.gagal < 4000) ? Wl.macet : sibuk ? null : dekatR; if (q) muatR(q);
 }
 // nama kota di sekitar titik ini
 export function kota(x, z) { for (const R of Wl.R) { const p = R.w.pantai; if (x < R.b[0] || x > R.b[2] || z < R.b[1] || z > R.b[3]) continue; let c = false; for (let i = 0, n = p.length, j = n - 2; i < n; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; if (c) return R; } return null; }

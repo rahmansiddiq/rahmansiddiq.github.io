@@ -10,7 +10,7 @@ import { Jg, teks as teksGangguan } from './jaga.js';
 import * as Jl from './jelajah.js';
 import * as Bk from './buka.js';
 import * as Rh from './rahasia.js';
-import { kota as kotaDi, Wl } from './wilayah.js';
+import { kota as kotaDi, Wl, cobaLagi } from './wilayah.js';
 import { APP, sehat, arah, cekPembaruan, mulaiUlang, keluar, penuh, salin } from './aplikasi.js';
 import { JENIS, CAT, kendaraan, KELOMPOK, warnaDinas } from './kendaraan.js';
 import { SENJATA, URUT, GOLONGAN, petarung } from './laga.js';
@@ -20,7 +20,7 @@ import { nyala as kodeNyala } from './kode.js';
 import * as Sr from './suara.js';
 import { IKAN, KELAS } from './pancing.js';
 import { daftarFoto, hapusFoto } from './awet.js';
-import { ambil } from './bumi.js';
+import { ambil, kemajuan as unduhan } from './bumi.js';
 import * as Kr from './kereta.js';
 import { Bt } from './pesawat.js';
 import { terbang as _tb } from './lempar.js';
@@ -81,7 +81,8 @@ let U1 = {}, tFoto = -1e9, uangT = 0, uangL = null, namaT = 0, tn = 0; export fu
 }
 // sambutan saat tiba di kota lain, dan penunggu bila data kota belum selesai dimuat
 let kotaKini; function sambutKota(x, z, g) { const R = kotaDi(x, z), n = R ? R.id : Math.abs(x + 50) < 700 && z > -430 && z < 430 ? 'vyom' : null; if (!n || n === kotaKini) return; const awal = kotaKini === undefined; kotaKini = n; { const S = Ms.simpanan, q = R ? R.nama : 'Vyom City'; S.kota ||= []; if (!S.kota.includes(q)) S.kota.push(q); } if (!awal && !kam.sinema && g.st === 'main') besar(`${GARIS}<h2>${R ? R.nama : 'Vyom City'}</h2><p>${R ? R.sub : 'Kota yang tumbuh di antara laut dan bukit'}</p>`, 3600); }
-let tgK = 0; export function tungguKota(n) { let e = $('#muatT'); if (!n) { if (tgK) { tgK = 0; e?.remove(); } return; } if (!tgK) { tgK = performance.now(); if (!e) { e = el('div', '', 'Memuat ' + n); e.id = 'muatT'; document.body.append(e); } } else if (e && performance.now() - tgK > 9000) e.textContent = `${n} belum bisa dimuat. Periksa internet`; }
+let tgK = 0; export function tungguKota(R) { const n = R?.nama; let e = $('#muatT'); if (!n) { if (tgK) { tgK = 0; e?.remove(); } return; } if (!tgK) { tgK = performance.now(); if (!e) { e = el('div', '', '<p></p><div hidden><button data-u>Coba lagi</button><button data-p>Kembali ke bengkel</button></div>'); e.id = 'muatT'; document.body.append(e); const tk = (b, f) => { e.querySelector(b).onclick = f; e.querySelector(b).addEventListener('touchstart', v => { v.preventDefault(); v.stopPropagation(); f(); }, { passive: false }); }; tk('[data-u]', () => cobaLagi()); tk('[data-p]', () => G.keBengkel()); } }
+  if (!e) return; const mb = unduhan.get('aset/wil_' + R.id + '.b.json') || 0, gg = R.st === 0 && R.nGagal, p = gg ? `${n} gagal dimuat. ${navigator.onLine === false ? 'Internet terputus' : 'Dicoba lagi sebentar lagi'}` : `Memuat ${n}${mb > 1e5 ? ' ' + (mb / 1e6).toFixed(1).replace('.', ',') + ' MB' : ''}`; const t = e.firstChild; if (t.textContent !== p) t.textContent = p; e.title = R.sebab || ''; const sb = !(gg || performance.now() - tgK > 10000); if (e.lastChild.hidden !== sb) { e.lastChild.hidden = sb; if (!sb) lepasKunci(); } }
 export const prompt = t => { U1.pr = t; };
 // ---------- roda senjata: tahan Q (atau tombol ganti di layar), arahkan, lepas
 let rs = null; function rodaSenjata() {

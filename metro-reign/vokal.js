@@ -2,7 +2,8 @@
 import { A } from './bumi.js';
 import { alat, bunyi } from './suara.js';
 let J = null; const B = {}, buf = new Map(), jalan = []; export const naskah = () => J?.n;
-export async function muatVokal() { J = await (await fetch(A + 'ucap.json')).json(); for (const b of ['c', 's', 'r']) B[b] = await (await fetch(A + 'ucap' + b + '.mp3')).arrayBuffer(); }
+const mengalah = async f => { while (f?.()) await new Promise(r => setTimeout(r, 500)); };
+export async function muatVokal(sibuk) { J = await (await fetch(A + 'ucap.json')).json(); for (const b of ['c', 's', 'r']) { await mengalah(sibuk); B[b] = await (await fetch(A + 'ucap' + b + '.mp3')).arrayBuffer(); } }
 const BANK = { c: 'c', s: 's', k: 's', r: 'r' };
 // klip dibuka saat pertama dipakai; sampul kerasnya (30 per detik) dipakai untuk gerak rahang
 function ambilKlip(g, q) { const id = g + q[0]; let r = buf.get(id); if (r) { buf.delete(id); buf.set(id, r); return r; } const a = alat(), b = B[BANK[g]]; if (!a || !b) return null; r = a.ctx.decodeAudioData(b.slice(q[0], q[0] + q[1])).then(d => { const c = d.getChannelData(0), n = Math.round(d.sampleRate / 30), e = new Float32Array(Math.ceil(c.length / n)); let m = .001; for (let i = 0; i < e.length; i++) { let s = 0; const z = Math.min(c.length, (i + 1) * n); for (let k = i * n; k < z; k += 3) s += c[k] * c[k]; e[i] = Math.sqrt(s / n * 3); if (e[i] > m) m = e[i]; } for (let i = 0; i < e.length; i++) e[i] = Math.min(1, e[i] / m * 1.25); return { d, e }; }).catch(() => null); buf.set(id, r); if (buf.size > 90) buf.delete(buf.keys().next().value); return r; }
