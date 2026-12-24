@@ -5,7 +5,7 @@
 :root{--laut1:#0a2530;--laut2:#113a47;--laut3:#1d5464;--garis:#2b6a7b;--putih:#fff;--redup:#b9d3d6;--karang:#cf3c24;--karang2:#ff7a5e;--senja:#ffc247;--jingga:#ffc247;--langit:#7cc4ff;--bakau:#3fd0ac;--s:1;--al:env(safe-area-inset-left,0px);--ar:env(safe-area-inset-right,0px);--at:env(safe-area-inset-top,0px);--ab:env(safe-area-inset-bottom,0px);--per:cubic-bezier(.2,.9,.25,1);--r:232px}
 .jari{--r:calc(126px*var(--s) + var(--al)*.6)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#061820;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;width:100%;position:fixed;inset:0;background:#061820;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{font:500 16px/1.4 'Sofia Sans Condensed','Arial Narrow',sans-serif;color:var(--putih);font-feature-settings:'tnum','ccmp'}
 #k{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;outline:0}
 [hidden]{display:none!important}
@@ -198,7 +198,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px
 body.tangkap #lewati{opacity:0!important;visibility:hidden!important}
 @media (max-height:500px) and (orientation:landscape){#hp .rel{display:flex;flex-direction:column;gap:0;overflow:hidden;padding-top:0;padding-bottom:4px;min-height:0}#hp .rel button{flex:1 1 0;min-height:0;height:auto;padding-top:0;padding-bottom:0}}
 
-html.tl,html.tl body{height:var(--tl)}html.tl :is(#k,#hud,#sentuh,#muat,#menu,#hp,#toko,#tanya,#tirai,#kilat,#rodaS,#air,#mancing,#bidikF,#fotoJadi){height:var(--tl);bottom:auto}
+html.tl :is(#k,#hud,#sentuh,#muat,#menu,#hp,#toko,#tanya,#tirai,#kilat,#rodaS,#air,#mancing,#bidikF,#fotoJadi){height:var(--tl);bottom:auto}
 .aktifK{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 22px}.aktifK button{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:12px;background:var(--senja);color:#10242c;font-weight:800;font-size:17px}.aktifK button small{font-size:14px;font-weight:700;background:#10242c;color:#fff;border-radius:8px;padding:5px 10px}.aktifK .semua{background:var(--laut3);color:#fff;padding:12px 16px}
 .daftarK button[aria-pressed=true] small::before{content:'Aktif. Ketuk untuk mematikan. '}
 .jari #pistol{pointer-events:auto;background:rgba(6,24,32,.45);border-radius:14px;padding:7px 12px}.jari #pistol small{font-size:13px;font-weight:600;opacity:.8}

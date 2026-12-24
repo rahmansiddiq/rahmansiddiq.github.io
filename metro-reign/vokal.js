@@ -1,17 +1,20 @@
 // Suara orang: dialog cerita, seruan warga, polisi, Alex, dan penyiar radio. Rahang mengikuti keras suaranya, badan ikut bergerak.
-import { A } from './bumi.js';
-import { alat, bunyi } from './suara.js';
+import { unduhBerkas } from './bumi.js';
+import { alat, bunyi, bukaSuara } from './suara.js';
 let J = null; const B = {}, buf = new Map(), jalan = []; export const naskah = () => J?.n;
-const mengalah = async f => { while (f?.()) await new Promise(r => setTimeout(r, 500)); };
-export async function muatVokal(sibuk) { J = await (await fetch(A + 'ucap.json')).json(); for (const b of ['c', 's', 'r']) { await mengalah(sibuk); B[b] = await (await fetch(A + 'ucap' + b + '.mp3')).arrayBuffer(); } }
+export const status = { siap: {}, gagal: {}, buka: 0, rusak: 0, main: 0, sebab: '' };
+const tidur = ms => new Promise(r => setTimeout(r, ms)), teks = o => new TextDecoder().decode(o);
+// tiap bagian dicoba terus sampai berhasil; suara cerita dan warga lebih dulu, penyiar radio terakhir. Mengalah pada data kota paling lama 12 detik.
+async function tarik(n, kerja) { for (let ke = 0; ; ke++) { try { const r = await kerja(); status.siap[n] = true; delete status.gagal[n]; return r; } catch (e) { status.gagal[n] = String(e?.message || e).slice(0, 80); await tidur(Math.min(30000, 2500 * (ke + 1))); } } }
+export async function muatVokal(sibuk) { J = await tarik('naskah', async () => JSON.parse(teks(await unduhBerkas('ucap.json')))); for (const b of ['c', 's', 'r']) { for (let i = 0; i < 24 && sibuk?.(); i++) await tidur(500); B[b] = await tarik(b, () => unduhBerkas('ucap' + b + '.mp3')); } }
 const BANK = { c: 'c', s: 's', k: 's', r: 'r' };
 // klip dibuka saat pertama dipakai; sampul kerasnya (30 per detik) dipakai untuk gerak rahang
-function ambilKlip(g, q) { const id = g + q[0]; let r = buf.get(id); if (r) { buf.delete(id); buf.set(id, r); return r; } const a = alat(), b = B[BANK[g]]; if (!a || !b) return null; r = a.ctx.decodeAudioData(b.slice(q[0], q[0] + q[1])).then(d => { const c = d.getChannelData(0), n = Math.round(d.sampleRate / 30), e = new Float32Array(Math.ceil(c.length / n)); let m = .001; for (let i = 0; i < e.length; i++) { let s = 0; const z = Math.min(c.length, (i + 1) * n); for (let k = i * n; k < z; k += 3) s += c[k] * c[k]; e[i] = Math.sqrt(s / n * 3); if (e[i] > m) m = e[i]; } for (let i = 0; i < e.length; i++) e[i] = Math.min(1, e[i] / m * 1.25); return { d, e }; }).catch(() => null); buf.set(id, r); if (buf.size > 90) buf.delete(buf.keys().next().value); return r; }
+function ambilKlip(g, q) { const id = g + q[0]; let r = buf.get(id); if (r) { buf.delete(id); buf.set(id, r); return r; } const a = alat(), b = B[BANK[g]]; if (!a || !b) return null; r = bukaSuara(a.ctx, b, q[0], q[1]).then(d => { status.buka++; const c = d.getChannelData(0), n = Math.round(d.sampleRate / 30), e = new Float32Array(Math.ceil(c.length / n)); let m = .001; for (let i = 0; i < e.length; i++) { let s = 0; const z = Math.min(c.length, (i + 1) * n); for (let k = i * n; k < z; k += 3) s += c[k] * c[k]; e[i] = Math.sqrt(s / n * 3); if (e[i] > m) m = e[i]; } for (let i = 0; i < e.length; i++) e[i] = Math.min(1, e[i] / m * 1.25); return { d, e }; }).catch(e => { status.rusak++; status.sebab = String(e?.message || e || 'tidak terbaca').slice(0, 80); buf.delete(id); return null; }); buf.set(id, r); if (buf.size > 90) buf.delete(buf.keys().next().value); return r; }
 const posisi = p => p && (p.isVector3 ? p : p.pos || (p.x != null ? p : null));
 // o: { v keras, p sumber (orang atau titik), jarak, hp suara telepon, bus, orang }
 function putar(g, q, o = {}) {
   const a = alat(); if (!a || !q) return 0; const r = ambilKlip(g, q); if (!r) return 0; const h = { p: o.p, henti: false, s: null, akhir: performance.now() + q[2] * 1000 + 60, cerita: o.cerita }; jalan.push(h);
-  r.then(k => { if (!k || h.henti) return; const c = a.ctx, s = c.createBufferSource(), v = c.createGain(); s.buffer = k.d; let x = s; if (o.hp) { const f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 480; f2.type = 'lowpass'; f2.frequency.value = 2900; s.connect(f); f.connect(f2); x = f2; } x.connect(v); let w = null; if (c.createStereoPanner) { w = c.createStereoPanner(); v.connect(w); w.connect(o.bus || a.BV); } else v.connect(o.bus || a.BV); h.s = s; h.v = v; h.w = w; h.k = o; taruhSuara(h, a, true); s.start(); s.onended = () => { h.henti = true; }; const O = o.p?.o; if (O) O.bc = { e: k.e, t: performance.now() + 20, em: q[3]?.[0] }; h.akhir = performance.now() + k.d.duration * 1000; });
+  r.then(k => { if (!k || h.henti) return; const c = a.ctx, s = c.createBufferSource(), v = c.createGain(); s.buffer = k.d; let x = s; if (o.hp) { const f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 480; f2.type = 'lowpass'; f2.frequency.value = 2900; s.connect(f); f.connect(f2); x = f2; } x.connect(v); let w = null; if (c.createStereoPanner) { w = c.createStereoPanner(); v.connect(w); w.connect(o.bus || a.BV); } else v.connect(o.bus || a.BV); h.s = s; h.v = v; h.w = w; h.k = o; taruhSuara(h, a, true); s.start(); status.main++; s.onended = () => { h.henti = true; }; const O = o.p?.o; if (O) O.bc = { e: k.e, t: performance.now() + 20, em: q[3]?.[0] }; h.akhir = performance.now() + k.d.duration * 1000; });
   return q[2];
 }
 const R2 = { x: 0, y: 0, z: 0 };
@@ -39,3 +42,11 @@ export const radioKlip = (k, bus, v = 1) => J?.r[k] ? putar('r', J.r[k], { bus, 
 // sakit dan tewas: teriakan pendek tanpa balon tulisan
 export function sakit(p, mati) { const n = performance.now(); if (n - (p.tsk || 0) < 900) return; p.tsk = n; if (Math.random() < (mati ? .85 : .6)) seruAcak(p, mati && Math.random() < .5 ? 'jerit' : 'sakit', 1.05); }
 export const radioPolisi = n => { bunyi('ht1'); setTimeout(() => { const d = khusus('pol_radio' + n, { v: .62 }); if (d) setTimeout(() => bunyi('ht2'), d * 1000 + 60); }, 120); };
+
+// tombol Uji suara di Pengaturan: satu klakson lalu satu kalimat, langsung ke pengeras suara, dan keterangan apa yang terjadi
+export async function ujiSuara() {
+  const a = alat(); if (!a) return 'Suara belum menyala. Ketuk layar sekali, lalu coba lagi.'; try { await Promise.race([a.ctx.resume?.(), tidur(800)]); } catch { } if (a.ctx.state !== 'running') return 'Perangkat menahan suara (' + a.ctx.state + '). Tutup game lalu buka lagi.';
+  const kurang = ['naskah', 'c', 's'].filter(n => !status.siap[n]); if (kurang.length) { const g = kurang.map(n => status.gagal[n]).find(Boolean); return g ? 'Suara tokoh gagal diunduh dan sedang dicoba lagi (' + g + ').' : 'Suara tokoh masih diunduh. Coba lagi sebentar.'; }
+  const q = Object.values(J.c).find(x => x[2] > 1.5 && x[2] < 3.2), k = await ambilKlip('c', q); if (!k) return 'Suara tokoh tidak bisa dibuka perangkat ini (' + status.sebab + ').';
+  bunyi('ht1'); const n = a.ctx.createBufferSource(); n.buffer = k.d; n.connect(a.ctx.destination); n.start(a.ctx.currentTime + .25); return 'Suara tokoh diputar sekarang. Kalau tidak terdengar, naikkan volume perangkat.';
+}

@@ -1,6 +1,6 @@
 // Suara: efek berposisi, mesin kendaraan, sirene, suasana kota, dan radio.
 import * as THREE from 'three';
-import { ambil, A } from './bumi.js';
+import { ambil, A, unduhBerkas } from './bumi.js';
 import { P } from './pemain.js';
 import { kendaraan } from './kendaraan.js';
 import * as Pl from './polisi.js';
@@ -12,11 +12,14 @@ import { radioKlip, hentiRadio, lamaRadio, siapRadio, bicaraCerita, segarVokal }
 let ctx, utama, BE, BA, BM, BV, idx, bin, D = null; const buf = {}, ember = new THREE.Vector3(), kanan = new THREE.Vector3(), dg = new THREE.Vector3(); let volS = .8, volM = .6, dijeda = false, akhir = {};
 export async function muatSuara() { [idx, bin] = await Promise.all([ambil('suara.json', 'json'), ambil('suara.bin')]); }
 // suara tambahan menyusul setelah permainan berjalan: perkelahian, polisi, dan suasana tempat
-export async function muatSuaraB() { const [j, b] = await Promise.all([ambil('suarab.json', 'json'), ambil('suarab.bin')]); binB.push([j, b]); if (ctx) bukaB(); const q = await Promise.all([fetch(A + 'suarac.json').then(r => r.json()), fetch(A + 'suarac.mp3').then(r => r.arrayBuffer())]); binB.push(q); if (ctx) bukaB(); }
+export async function muatSuaraB() { const [j, b] = await Promise.all([ambil('suarab.json', 'json'), ambil('suarab.bin')]); binB.push([j, b]); if (ctx) bukaB(); for (let ke = 0; ; ke++) try { const [j2, b2] = await Promise.all([unduhBerkas('suarac.json'), unduhBerkas('suarac.mp3')]); binB.push([JSON.parse(new TextDecoder().decode(j2)), b2]); if (ctx) bukaB(); break; } catch { await new Promise(r => setTimeout(r, Math.min(30000, 2500 * (ke + 1)))); } }
+// potongan mp3 diberi kepala ID3 kosong supaya jenisnya langsung dikenali semua peramban; kalau tetap ditolak, dicoba tanpa kepala
+const ID3 = [0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0], buka1 = (c, b) => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); p?.catch?.(no); });
+export function bukaSuara(c, b, o, n) { const s = b instanceof Uint8Array ? b.subarray(o, o + n) : new Uint8Array(b, o, n), u = new Uint8Array(n + 10); u.set(ID3); u.set(s, 10); return buka1(c, u.buffer).catch(() => buka1(c, s.slice().buffer)); }
 export const alat = () => ctx && { ctx, BE, BM, BV, ember, kanan };
-const binB = []; function bukaB() { while (binB.length) { const [j, b] = binB.pop(); for (const n in j) { const d = j[n]; idx[n] = d; ctx.decodeAudioData(b.slice(d.o, d.o + d.n), q => { buf[n] = q; }, () => { }); } } }
+const binB = []; function bukaB() { while (binB.length) { const [j, b] = binB.pop(); for (const n in j) { const d = j[n]; idx[n] = d; bukaSuara(ctx, b, d.o, d.n).then(q => { buf[n] = q; }, () => { }); } } }
 export function mulai() {
-  if (ctx) { ctx.state !== 'running' && ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C || !idx) return; try { ctx = new C({ latencyHint: 'interactive' }); } catch { return; } utama = ctx.createDynamicsCompressor(); utama.threshold.value = -14; utama.ratio.value = 5; utama.attack.value = .003; utama.release.value = .18; utama.connect(ctx.destination); const g = v => { const n = ctx.createGain(); n.gain.value = v; n.connect(utama); return n; }; BE = g(volS); BA = g(volS * .8); BM = g(volM); BV = g(volS * 1.15); ctx.resume?.(); muatRadio(); bukaMusik();
+  if (ctx) { ctx.state !== 'running' && ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C || !idx) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } try { ctx = new C({ latencyHint: 'interactive' }); } catch { return; } for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, () => { if (ctx.state !== 'running' && !document.hidden) ctx.resume?.(); }, { capture: true, passive: true }); utama = ctx.createDynamicsCompressor(); utama.threshold.value = -14; utama.ratio.value = 5; utama.attack.value = .003; utama.release.value = .18; utama.connect(ctx.destination); const g = v => { const n = ctx.createGain(); n.gain.value = v; n.connect(utama); return n; }; BE = g(volS); BA = g(volS * .8); BM = g(volM); BV = g(volS * 1.15); ctx.resume?.(); muatRadio(); bukaMusik();
   sintesis(); bukaB(); for (const n in idx) { const d = idx[n]; if (d.o == null) continue; ctx.decodeAudioData(bin.slice(d.o, d.o + d.n), b => { buf[n] = b; if (d.l) siapLoop(n); }, () => { }); } document.addEventListener('visibilitychange', () => { if (document.hidden) { ctx.suspend?.(); musik?.pause(); } else { ctx.resume?.(); if (musik && kini?.b.j === 'lagu') musik.play().catch(() => { }); } });
 }
 // mesin pesawat, deru kereta, dan bel dibuat langsung di sini supaya tidak menambah unduhan
@@ -66,7 +69,7 @@ export function updateSuara(dt, cam, G) {
 // Tiap stasiun terus mengudara: lagu, penyiar, dan iklan berputar menurut jam, jadi saat kembali siarannya sudah berjalan.
 export const STASIUN = [['Ombak FM', 'ombak'], ['Karang FM', 'karang'], ['Radio Malam', 'malam'], ['Aspal FM', 'aspal'], ['Dataran FM', 'dataran'], ['Neon 99', 'neon'], ['Radio mati', null]];
 let st = Math.random() * 6 | 0, R = null, musik = null, simpul = null, kini = null, vol = 1, serial = 0; const mulaiU = Date.now() / 1000 - Math.random() * 4000, PR = {}; export const saatLagu = { f: null };
-async function muatRadio() { if (R) return; R = {}; try { R = await (await fetch(A + 'radio.json')).json(); } catch { R = null; } }
+async function muatRadio() { if (R) return; R = {}; try { R = JSON.parse(new TextDecoder().decode(await unduhBerkas('radio.json'))); } catch { R = null; setTimeout(muatRadio, 5000); } }
 function program(s) { if (PR[s]) return PR[s]; const L = [], G = R[s]; let t = 0; const n = G.length; for (let u = 0; u < 4; u++) G.forEach((g, i) => { const k = u * n + i; if (s !== 'kejar' && k % 3 === 2) { const q = 'iklan' + ((k / 3 | 0) * 2 + s.length) % 9, d = lamaRadio(q); if (d) { L.push({ j: 'iklan', q, t, d: d + .6 }); t += d + .6; } } const q = s !== 'kejar' && k % 2 === 1 ? 'dj_' + s + (k >> 1) % 4 : null; L.push({ j: 'lagu', g, dj: q, t, d: g[3] - .6 }); t += g[3] - .6; }); const o = { L, T: t }; if (siapRadio()) PR[s] = o; return o; }
 function naikkanVolume(v, l = .35) { simpul?.gain.setTargetAtTime(v, ctx.currentTime, l); }
 // Safari di iPad dan iPhone hanya mengizinkan musik yang pemutarnya pernah dimulai dari ketukan, jadi pemutar dibuka dengan hening saat tombol menu pertama ditekan
