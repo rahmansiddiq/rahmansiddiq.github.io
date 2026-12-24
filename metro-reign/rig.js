@@ -68,6 +68,7 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
   aksi(k, lama = .1, laju = 1, mulai = 0, akar = true) { this.S.set(this.L); this.TS.set(this.T); this.bl = lama > 0 && this.k ? 0 : 1; this.lama = lama || .01; this.k = k; this.k2 = null; this.t = mulai * INFO.klip[k].fps; this.laju = laju; this.ulang = false; this.selesai = false; this.akar = akar; this.ax = null; this.gx = this.gz = 0; }
   // pergeseran badan (dunia) sejak pengambilan terakhir
   ambilAkar(out) { const c = Math.cos(this.arah), s = Math.sin(this.arah), x = (this.gx || 0) * this.skala, z = (this.gz || 0) * this.skala; this.gx = this.gz = 0; out[0] = x * c + z * s; out[1] = -x * s + z * c; return out; }
+  get fase() { const n = INFO.klip[this.k]?.n; return n ? (this.t / n) % 1 : 0; }
   get detik() { return this.t / INFO.klip[this.k].fps; }
   // lapisan tubuh atas: tangan dan badan mengikuti klip lain sementara kaki tetap berjalan
   atas(k, o = {}) { if (this.ka !== k || o.paksa) { this.ka = k; this.ta = (o.mulai || 0) * INFO.klip[k].fps; } this.la = o.laju ?? 1; this.ua = o.ulang ?? true; this.wt = o.w ?? 1; this.fa = 1 / (o.lama || .18); }
@@ -131,19 +132,21 @@ export function updateRig(dt, cam, jauh = 120, jk = 1, fx = 0, fz = 0) {
   for (const o of orang) {
     if (!o.tampil || o.baris < 0) continue; if (o.k_) o.pos.copy(o.k_.pos); const dx = (o.bebas ? o.T[0] * o.skala : o.pos.x) - cam.x, dz = (o.bebas ? o.T[2] * o.skala : o.pos.z) - cam.z, d2 = dx * dx + dz * dz; if (d2 > jauh * jauh) continue;
     o.lewat += dt; const langkah = d2 > 3600 ? 3 : d2 > 900 ? 2 : 1; o.fr = (o.fr || 0) + 1;
-    if (o.fr % langkah === 0 || !o.pernah) { if (!o.bebas) { o.hitung(o.lewat); o.fk(); o.mod && o.mod(o, o.lewat); if (o.sn) goyah(o, o.lewat); } o.lewat = 0; o.pernah = true; o.tulis(); }
+    if (o.fr % langkah === 0 || !o.pernah) { if (!o.bebas) { if (o.bidik) o.bidik.muncul = null; o.hitung(o.lewat); o.fk(); o.mod && o.mod(o, o.lewat); if (o.sn) goyah(o, o.lewat); if (o.bc) rahang(o); } o.lewat = 0; o.pernah = true; o.tulis(); }
     if (d2 > 60 && dx * fx + dz * fz < -3) continue; const M = o.M.T[o.nm === 'raka' || d2 < j1 ? 0 : d2 < j2 ? 1 : 2]; M.b.array[M.g.instanceCount++] = o.baris;
   }
   for (const n in model) for (const M of model[n].T || []) { M.m.visible = M.g.instanceCount > 0 && M.m.material.userData.siap !== false; if (M.m.visible) { M.b.clearUpdateRanges(); M.b.addUpdateRange(0, M.g.instanceCount); M.b.needsUpdate = true; } }
   tex.needsUpdate = true;
 }
+// rahang dan anggukan kecil mengikuti keras suara yang sedang diputar
+function rahang(o) { const b = o.bc, i = (performance.now() - b.t) / 33.3 | 0; if (i >= b.e.length) { o.bc = null; return; } if (i < 0) return; const v = o.rh = (o.rh || 0) + (b.e[i] - (o.rh || 0)) * .6; o.putar(TB.Head, 1, 0, 0, (v - .3) * .05); o.fk(TB.Head + 1); o.putar(TB.MJaw, 1, 0, 0, v * .18); }
 function goyah(o, dt) { const n = o.sn; n[3] += dt; const u = n[3] / .42; if (u >= 1) { o.sn = null; return; } const a = n[2] * Math.sin(Math.min(1, u * 4) * Math.PI / 2) * (1 - u) * (1 - u) * (1 + .3 * Math.sin(u * 22)); for (const [j, w] of [[TB.Spine, .4], [TB.Spine1, .5], [TB.Neck, .55]]) { o.putar(j, n[1], 0, -n[0], a * w); o.fk(j + 1); } }
 export function lepasModel(nm) { const M = model[nm]; if (!M?.m || orang.some(o => o.nm === nm)) return false; for (const t of M.T) { t.m.parent?.remove(t.m); if (t.g !== M.g) t.g.dispose(); } const m = M.m.material; m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); M.m.customDepthMaterial?.dispose(); M.m = null; M.T = null; return true; }
 export const klip = () => INFO.klip;
 // dari boneka kain kembali ke animasi: bangun dari telentang atau tengkurap. Hasil: lama bangun (detik)
 export function bangkit(o, x, y, z, B, laju = 1.25) {
   const P = B.P, up = new THREE.Vector3().copy(P[1]).sub(P[3]), kiri = new THREE.Vector3().copy(P[4]).sub(P[7]), depan = kiri.cross(up).normalize(), telentang = depan.y > -.05, dx = P[0].x - P[3].x, dz = P[0].z - P[3].z, h = telentang ? Math.atan2(-dx, -dz) : Math.atan2(dx, dz), klip = telentang ? 'bangun1' : 'bangun2';
-  const q = new THREE.Quaternion().setFromAxisAngle(YY, -h), t = new THREE.Vector3(o.T[0], o.T[1], o.T[2]).multiplyScalar(o.skala); t.x -= x; t.y -= y; t.z -= z; t.applyQuaternion(q).multiplyScalar(1 / o.skala); o.T[0] = t.x; o.T[1] = t.y; o.T[2] = t.z; const g = new THREE.Quaternion().fromArray(o.G, 0).premultiply(q); g.toArray(o.L, 0); o.bebas = false; o.pos.set(x, y, z); o.arah = h; o.miring = null; o.S.set(o.L); o.TS.set(o.T); o.k = klip; o.t = 0; o.bl = 0; o.lama = .45; o.laju = laju; o.ulang = false; o.selesai = false; o.akar = true; o.ax = null; o.gx = o.gz = 0; o.ka = null; o.wa = 0; o.sn = null; return [h, INFO.klip[klip].n / INFO.klip[klip].fps / laju];
+  const q = new THREE.Quaternion().setFromAxisAngle(YY, -h), t = new THREE.Vector3(o.T[0], o.T[1], o.T[2]).multiplyScalar(o.skala); t.x -= x; t.y -= y; t.z -= z; t.applyQuaternion(q).multiplyScalar(1 / o.skala); o.T[0] = t.x; o.T[1] = t.y; o.T[2] = t.z; const g = new THREE.Quaternion().fromArray(o.G, 0).premultiply(q); g.toArray(o.L, 0); o.bebas = false; o.pos.set(x, y, z); o.arah = h; o.miring = null; o.S.set(o.L); o.TS.set(o.T); o.k = klip; o.t = 0; o.bl = 0; o.lama = .45; o.laju = laju; o.ulang = false; o.selesai = false; o.akar = true; o.ax = null; o.gx = o.gz = 0; o.ka = null; o.wa = 0; o.sn = null; o.fk(); /* titik tulang kembali ke ruang badan; tanpa ini tabrakan berikutnya menghitung letaknya dobel */ return [h, INFO.klip[klip].n / INFO.klip[klip].fps / laju];
 }
 // ---- boneka kain (verlet) untuk orang yang terpental atau roboh
 const PJ = ['Head', 'Neck', 'Spine2', 'Pelvis', 'L UpperArm', 'L Forearm', 'L Hand', 'R UpperArm', 'R Forearm', 'R Hand', 'L Thigh', 'L Calf', 'L Foot', 'R Thigh', 'R Calf', 'R Foot'];

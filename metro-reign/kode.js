@@ -11,6 +11,7 @@ import * as Am from './armada.js';
 import * as Jl from './jelajah.js';
 import * as Ms from './misi.js';
 import * as E from './efek.js';
+import { K } from './kendali.js';
 import * as THREE from 'three';
 export const aktif = {}; let G = null, UI = null; const v = new THREE.Vector3();
 const saklar = (n, nyala, mati) => { aktif[n] = !aktif[n]; return aktif[n] ? nyala : mati; };
@@ -33,7 +34,7 @@ export const DAFTAR = [
     ['TINJUMAUT', 'Pukulan melempar lawan', () => saklar('tinju', 'Tinjumu berbahaya', 'Tinju kembali biasa')],
     ['LANGITTUJUH', 'Terlempar ke langit dengan parasut', () => { if (!bebas()) return [0, 'Berdirilah di luar ruangan dulu']; P.punya.parasut = { mag: Math.max(1, P.punya.parasut?.mag || 0), cad: 0 }; P.pos.y += 420; Pr.mulai(Object.assign(new THREE.Vector3(Math.sin(P.h) * 6, 4, Math.cos(P.h) * 6), { salto: true }), false); P.badan && P.o.pos.copy(P.pos); return 'Selamat jatuh. Lompat untuk membuka parasut'; }]]],
   ['Senjata', [
-    ['GUDANGSENJATA', 'Semua senjata dan peluru', () => { for (const n in SENJATA) if (n !== 'tangan') { const S = SENJATA[n]; if (S.lempar) beri(n, 10); else beri(n, S.dekat ? 0 : S.mag * 8); } return 'Semua senjata masuk tas'; }],
+    ['GUDANGSENJATA', 'Semua senjata dan peluru', () => { for (const n in SENJATA) if (n !== 'tangan') { const S = SENJATA[n]; if (S.lempar) beri(n, 10); else beri(n, S.dekat ? 0 : S.mag * 8); } if (P.mode === 'kaki') P.roda = true; return K.sentuh ? 'Semua senjata siap. Ketuk yang mau dipakai' : 'Semua senjata siap. Tahan Q untuk memilih'; }],
     ['PELURUBANJIR', 'Peluru tidak pernah habis', () => saklar('peluru', 'Peluru tidak akan habis', 'Peluru kembali terbatas')]]],
   ['Polisi', [
     ['BERSIHNAMA', 'Hapus semua bintang', () => { Pl.bersih(); return 'Namamu bersih'; }],
@@ -52,7 +53,8 @@ export const DAFTAR = [
     ['BUKAPETA', 'Seluruh peta terlihat', () => { const [x, z, w, h] = Jl.batas; for (let j = 0; j <= h; j += 120) for (let i = 0; i <= w; i += 120) Jl.buka(x + i, z + j, 130); return 'Seluruh peta terbuka'; }],
     ['LOMPATKETUJUAN', 'Pindah ke tujuan yang dipasang', () => { const t = G.gpsTitik; if (!t) return [0, 'Pasang tujuan di peta dulu']; if (Ms.misiKini()) return [0, 'Tidak bisa saat menjalani misi']; if (!bebas()) return [0, 'Turun dulu dari kendaraan']; loncat(t); return 'Berangkat ke tujuan'; }]]]];
 const PETA = Object.fromEntries(DAFTAR.flatMap(g => g[1]).map(q => [q[0], q]));
-export function pasangKode(g, ui) { G = g; UI = ui; G.kode = { DAFTAR, aktif, pakai }; }
+export const matikan = k => { if (nyala(k)) PETA[k][2](); }; export const yangAktif = () => Object.keys(SAKLAR).filter(nyala);
+export function pasangKode(g, ui) { G = g; UI = ui; G.kode = { DAFTAR, aktif, pakai, matikan, yangAktif }; }
 // mengembalikan [berhasil, pesan]
 export function pakai(t) { const q = PETA[String(t).toUpperCase().replace(/[^A-Z]/g, '')]; if (!q) return [false, 'Kode tidak dikenal']; if (P.mati || G.kunci) return [false, 'Tunggu sampai adegan selesai']; const r = q[2](); if (Array.isArray(r)) return [false, r[1]]; (Ms.simpanan.kode ||= {})[q[0]] = 1; return [true, r]; }
 const SAKLAR = { KEBAL: 'kebal', KILAT: 'kilat', LOMPATBULAN: 'bulan', TINJUMAUT: 'tinju', PELURUBANJIR: 'peluru', POLISILIBUR: 'libur', MOBILBAJA: 'baja', GERAKLAMBAT: 'lambat' }; export const nyala = k => !!aktif[SAKLAR[k]];

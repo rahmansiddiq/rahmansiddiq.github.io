@@ -1,6 +1,23 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.7', KODE = 28;
+export const VERSI = '2.9', KODE = 30;
 export const CATATAN = [
+  { versi: '2.9', tanggal: '24 Desember 2026', isi: [
+    'Semua dialog cerita sekarang bersuara. Rahang, anggukan, dan gerakan tangan tokoh mengikuti ucapannya.',
+    'Radio baru: enam stasiun dengan 31 lagu, dari rock, funk, hip hop, synthwave, dansa, sampai country bervokal. Ada penyiar, iklan, dan berita kota.',
+    'Musik kejar-kejaran saat polisi memburumu, dan musik pembuka di menu.',
+    'Warga mengobrol, tertawa, marah, berteriak, dan mengaduh dengan suara masing-masing. Pedagang menjajakan dagangannya.',
+    'Klakson beragam yang saling bersahutan, sopir yang memaki, alarm mobil, dan telolet bus.',
+    'Polisi memanggil lewat toa dan radio. Kerumunan menjerit saat ada tembakan.',
+    'Efek baru: peluru mendesing dan memantul, kaca pecah, letupan knalpot, detak jantung saat sekarat, dan sengatan musik untuk misi, bintang, dan kabur.' ] },
+  { versi: '2.8', tanggal: '24 Desember 2026', isi: [
+    'Tertabrak, tertembak, atau kena ledakan tidak lagi melempar Alex ke laut. Di jembatan dan tepi pantai ia jatuh sebelum tepi, dan keluar mobil selalu di sisi yang ada tanahnya.',
+    'Keluar dari rumah sakit dan kantor polisi, Alex langsung berdiri tegak.',
+    'Gerakan senjata lengkap: mencabut dan menyimpan, memegang saat diam, jalan, lari, dan jongkok, membidik, hentakan, isi ulang, kokang, ayunan pemukul dan linggis, serta ancang-ancang melempar.',
+    'Pilih senjata lebih gampang: di HP dan iPad ketuk ikon senjata di bawah angka uang, lalu ketuk senjatanya. Di laptop tahan Q.',
+    'Kode yang sedang aktif bisa dimatikan satu per satu atau sekaligus, di HP bagian Kode.',
+    'Trotoar dan rumput yang memotong aspal di mulut jalan sudah dibersihkan.',
+    'Hujan berhenti di atap, jadi bengkel dan tempat beratap lain tetap kering.',
+    'Gambar memenuhi layar iPad sampai ke tepi bawah.' ] },
   { versi: '2.7', tanggal: '24 Desember 2026', isi: [
     'Lanjutkan membawamu ke posisi terakhir bermain, walaupun belum disimpan dan aplikasi ditutup mendadak. Berlaku juga di kapal, pesawat, helikopter, saat berenang, dan saat terjun.',
     'Memancing disusun ulang: ayunan joran, umpan disambar, tombol Strike, tarik ulur dengan ukuran tegangan, dan dua puluh delapan jenis ikan dari umum sampai legenda.',

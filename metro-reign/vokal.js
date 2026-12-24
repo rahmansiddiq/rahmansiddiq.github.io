@@ -1,0 +1,38 @@
+// Suara orang: dialog cerita, seruan warga, polisi, Alex, dan penyiar radio. Rahang mengikuti keras suaranya, badan ikut bergerak.
+import { A } from './bumi.js';
+import { alat, bunyi } from './suara.js';
+let J = null; const B = {}, buf = new Map(), jalan = []; export const naskah = () => J?.n;
+export async function muatVokal() { J = await (await fetch(A + 'ucap.json')).json(); for (const b of ['c', 's', 'r']) B[b] = await (await fetch(A + 'ucap' + b + '.mp3')).arrayBuffer(); }
+const BANK = { c: 'c', s: 's', k: 's', r: 'r' };
+// klip dibuka saat pertama dipakai; sampul kerasnya (30 per detik) dipakai untuk gerak rahang
+function ambilKlip(g, q) { const id = g + q[0]; let r = buf.get(id); if (r) { buf.delete(id); buf.set(id, r); return r; } const a = alat(), b = B[BANK[g]]; if (!a || !b) return null; r = a.ctx.decodeAudioData(b.slice(q[0], q[0] + q[1])).then(d => { const c = d.getChannelData(0), n = Math.round(d.sampleRate / 30), e = new Float32Array(Math.ceil(c.length / n)); let m = .001; for (let i = 0; i < e.length; i++) { let s = 0; const z = Math.min(c.length, (i + 1) * n); for (let k = i * n; k < z; k += 3) s += c[k] * c[k]; e[i] = Math.sqrt(s / n * 3); if (e[i] > m) m = e[i]; } for (let i = 0; i < e.length; i++) e[i] = Math.min(1, e[i] / m * 1.25); return { d, e }; }).catch(() => null); buf.set(id, r); if (buf.size > 90) buf.delete(buf.keys().next().value); return r; }
+const posisi = p => p && (p.isVector3 ? p : p.pos || (p.x != null ? p : null));
+// o: { v keras, p sumber (orang atau titik), jarak, hp suara telepon, bus, orang }
+function putar(g, q, o = {}) {
+  const a = alat(); if (!a || !q) return 0; const r = ambilKlip(g, q); if (!r) return 0; const h = { p: o.p, henti: false, s: null, akhir: performance.now() + q[2] * 1000 + 60, cerita: o.cerita }; jalan.push(h);
+  r.then(k => { if (!k || h.henti) return; const c = a.ctx, s = c.createBufferSource(), v = c.createGain(); s.buffer = k.d; let x = s; if (o.hp) { const f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 480; f2.type = 'lowpass'; f2.frequency.value = 2900; s.connect(f); f.connect(f2); x = f2; } x.connect(v); let w = null; if (c.createStereoPanner) { w = c.createStereoPanner(); v.connect(w); w.connect(o.bus || a.BV); } else v.connect(o.bus || a.BV); h.s = s; h.v = v; h.w = w; h.k = o; taruhSuara(h, a, true); s.start(); s.onended = () => { h.henti = true; }; const O = o.p?.o; if (O) O.bc = { e: k.e, t: performance.now() + 20 }; h.akhir = performance.now() + k.d.duration * 1000; });
+  return q[2];
+}
+const R2 = { x: 0, y: 0, z: 0 };
+function taruhSuara(h, a, awal) { const o = h.k, q = posisi(h.p); let g = o.v ?? 1, pn = 0; if (q && o.jarak) { const dx = q.x - a.ember.x, dy = (q.y ?? a.ember.y) + 1.5 - a.ember.y, dz = q.z - a.ember.z, d = Math.hypot(dx, dy, dz); g *= d > o.jarak ? 0 : 1 / (1 + Math.pow(d / 7, 1.5)); pn = d > 1.2 ? Math.max(-.8, Math.min(.8, (dx * a.kanan.x + dy * a.kanan.y + dz * a.kanan.z) / d)) : 0; } const t = a.ctx.currentTime; if (awal) { h.v.gain.value = g; if (h.w) h.w.pan.value = pn; } else { h.v.gain.setTargetAtTime(g, t, .06); h.w?.pan.setTargetAtTime(pn, t, .06); } }
+export function segarVokal() { const a = alat(), t = performance.now(); if (!a) return; for (let i = jalan.length - 1; i >= 0; i--) { const h = jalan[i]; if (h.henti || t > h.akhir + 200) { jalan.splice(i, 1); continue; } if (h.v && h.p && h.k.jarak) taruhSuara(h, a); } }
+export const bicaraCerita = () => jalan.some(h => h.cerita && !h.henti);
+function hentikan(h) { if (h.henti) return; h.henti = true; const O = h.p?.o; if (O) O.bc = null; if (h.s) { const a = alat(); h.v.gain.setTargetAtTime(0, a.ctx.currentTime, .025); try { h.s.stop(a.ctx.currentTime + .12); } catch { } } }
+export const hentiCerita = () => { for (const h of jalan) if (h.cerita) hentikan(h); };
+// kalimat cerita: mengembalikan lamanya (detik), atau 0 kalau tidak ada suaranya
+export function cerita(s, t, orang, hp) { hentiCerita(); const q = J?.c[s + '|' + t.replace(/\s+/g, ' ')]; if (!q) return 0; return putar('c', q, { p: orang, v: 1.05, cerita: true, hp }); }
+export const siapkanCerita = L => { for (const [s, t] of L) { const q = J?.c[s + '|' + t]; if (q) ambilKlip('c', q); } };
+// seruan warga dan polisi; suara tiap orang tetap sama
+let tj = 0; const baru = new Map();
+export function seru(p, t, v = 1) {
+  if (!J) return 0; const w = p.o ? p.o.wanita : p.wanita, A = J.s[(w ? 'P|' : 'L|') + t] || J.s[(w ? 'L|' : 'P|') + t]; if (!A) return 0; const n = performance.now(); if (n - (baru.get(t) || -1e4) < 2600) return 0; let m = 0; for (const h of jalan) if (!h.henti && !h.cerita) { if (h.p === p) hentikan(h); else m++; } if (m >= 5) return 0; baru.set(t, n); p.sv ??= Math.random() * 24 | 0; return putar('s', A[p.sv % A.length], { p, v: 1.15 * v, jarak: 42 });
+}
+export const seruAcak = (p, k, v) => { const A = J?.n.seru[k]; return A ? seru(p, A[Math.random() * A.length | 0], v) : 0; };
+export const pilihKhusus = k => { const A = Object.keys(J?.k || {}).filter(q => q.startsWith(k) && /^\d+$/.test(q.slice(k.length))); return A[Math.random() * A.length | 0]; };
+export function khusus(k, o = {}) { const n = pilihKhusus(k); return n ? putar('k', J.k[n], o) : 0; }
+// Alex: jarang, supaya tidak cerewet
+let ta = 0; export function alex(P, k, peluang = 1, sela = 9) { const n = performance.now() / 1000; if (!J || n < ta || Math.random() > peluang || bicaraCerita()) return 0; const d = khusus(k, { p: P, v: .95 }); if (d) ta = n + d + sela; return d; }
+export const radioKlip = (k, bus, v = 1) => J?.r[k] ? putar('r', J.r[k], { bus, v, radio: true }) : 0; export const lamaRadio = k => J?.r[k]?.[2] || 0; export const siapRadio = () => !!(J && B.r); export const hentiRadio = () => { for (const h of jalan) if (h.k?.radio) hentikan(h); };
+// sakit dan tewas: teriakan pendek tanpa balon tulisan
+export function sakit(p, mati) { const n = performance.now(); if (n - (p.tsk || 0) < 900) return; p.tsk = n; if (Math.random() < (mati ? .85 : .6)) seruAcak(p, mati && Math.random() < .5 ? 'jerit' : 'sakit', 1.05); }
+export const radioPolisi = n => { bunyi('ht1'); setTimeout(() => { const d = khusus('pol_radio' + n, { v: .62 }); if (d) setTimeout(() => bunyi('ht2'), d * 1000 + 60); }, 120); };

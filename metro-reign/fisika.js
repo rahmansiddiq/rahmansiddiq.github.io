@@ -1,4 +1,5 @@
 // Dunia fisika Rapier: tanah, bangunan, perabot, dan kueri tinggi/tembus pandang.
+import { tambalFisik } from './tambal.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { ambil } from './bumi.js';
@@ -16,7 +17,7 @@ export function segarkan(x, z, paksa) { // panggil berkala dengan posisi pemain
 }
 export async function initFisika(K) {
   await RAPIER.init(); W = new RAPIER.World({ x: 0, y: -14.5, z: 0 }); W.timestep = 1 / 60; const g = grup(GRUP.statis, 0xffff);
-  let ke = 0; for (const B of await Promise.all([ambil('fisik.bin'), ambil('fisikb.bin')])) { const h = new Uint32Array(B, 0, 2), nv = h[0], ni = h[1]; let o = 8; const p = new Int16Array(B, o, nv * 3), V = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) { V[i * 3] = p[i * 3] / 16; V[i * 3 + 1] = p[i * 3 + 1] / 64; V[i * 3 + 2] = p[i * 3 + 2] / 16; } if (!ke++) for (const [x0, z0, x1, z1, y] of K.ratakan) for (let i = 0; i < V.length; i += 3) if (V[i + 1] > y && V[i] > x0 && V[i] < x1 && V[i + 2] > z0 && V[i + 2] < z1) V[i + 1] = y; o += nv * 6; if (nv % 2) o += 2; const I = new Uint32Array(B.slice(o, o + ni * 12)); W.createCollider(RAPIER.ColliderDesc.trimesh(V, I).setFriction(.8).setCollisionGroups(g)); }
+  let ke = 0; for (const B of await Promise.all([ambil('fisik.bin'), ambil('fisikb.bin')])) { const h = new Uint32Array(B, 0, 2), nv = h[0], ni = h[1]; let o = 8; const p = new Int16Array(B, o, nv * 3), V = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) { V[i * 3] = p[i * 3] / 16; V[i * 3 + 1] = p[i * 3 + 1] / 64; V[i * 3 + 2] = p[i * 3 + 2] / 16; } if (!ke++) for (const [x0, z0, x1, z1, y] of K.ratakan) for (let i = 0; i < V.length; i += 3) if (V[i + 1] > y && V[i] > x0 && V[i] < x1 && V[i + 2] > z0 && V[i + 2] < z1) V[i + 1] = y; o += nv * 6; if (nv % 2) o += 2; const I = new Uint32Array(B.slice(o, o + ni * 12)); W.createCollider(RAPIER.ColliderDesc.trimesh(...tambalFisik(V, I)).setFriction(.8).setCollisionGroups(g)); }
   for (const k of K.kotak) sel(k[0], k[2], Math.hypot(k[3], k[5])).push({ k });
   for (const k in K.radius) { const d = K.perabot[k], r = K.radius[k]; if (!d || !r) continue; for (let i = 0; i < d.length / 5; i++) sel(d[i * 5], d[i * 5 + 2], r).push({ p: k, i, x: d[i * 5], y: d[i * 5 + 1], z: d[i * 5 + 2], r }); }
   // dasar laut supaya benda tidak jatuh tanpa batas
