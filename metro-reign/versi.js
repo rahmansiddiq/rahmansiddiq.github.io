@@ -1,6 +1,17 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '2.4.1', KODE = 25;
+export const VERSI = '2.5', KODE = 26;
 export const CATATAN = [
+  { versi: '2.5', tanggal: '24 Desember 2026', isi: [
+    'Bab dua: sepuluh misi cerita baru di Kota Karang, Kota Besi, dan Kota Awan, dengan akhir yang kamu pilih sendiri.',
+    'Setiap misi memberi uang dan membuka sesuatu: halte antarkota, Fokus yang memperlambat waktu, usaha dengan setoran harian, mobil baru, peredam, dan lainnya.',
+    'Kerja sampingan baru: pesanan mobil, delapan buronan, muatan antarkota, dan tiga balapan kota.',
+    'Kejadian acak di jalan: copet, pengeroyokan, orang butuh tumpangan, orang terluka, dompet jatuh, dan mobil uang.',
+    'Dua belas rahasia tersembunyi. Sebagian hanya muncul pada jam atau cuaca tertentu.',
+    'Peta tertutup kabut sampai kamu datang sendiri. Tempat baru dan peta yang terbuka memberi hadiah.',
+    'Kota Karang, Kota Besi, dan Kota Awan dibentuk ulang: garis pantai berlekuk dan jalan yang mengikuti medan.',
+    'Dua daerah baru di Pulau Vyom: Tanjung Layar dengan mercusuar, dan Teluk Purnama dengan kampung pantai.',
+    'Alex punya gerakan mengambil barang, membayar, dan bersorak saat misi selesai.',
+    'Perbaikan: warga tidak lagi berjalan ke laut, kendaraan misi yang tersangkut kembali ke jalannya, dan judul tidak menutupi peta kecil di HP.' ] },
   { versi: '2.4.1', tanggal: '24 Desember 2026', isi: [
     'Game tidak lagi berhenti total. Kalau gambar atau permainan macet, game pulih sendiri dan lanjut dari tempat terakhir.',
     'Kualitas gambar otomatis tidak lagi menyusun ulang gambar di tengah permainan, penyebab game tersendat lama.',

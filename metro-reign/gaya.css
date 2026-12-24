@@ -169,3 +169,12 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px
 .pakaian h2{margin:16px 0 9px}.pakaian h2:first-child{margin-top:4px}.pakaian .pakai{position:sticky;bottom:0;width:100%;margin-top:20px;min-height:52px;box-shadow:0 -14px 22px var(--laut1)}
 #muatT{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);z-index:60;font-size:20px;font-weight:700;color:var(--putih)}#muatT[hidden]{display:none}
 @media (orientation:portrait) and (max-width:620px){#toko.baju{inset:43vh 0 0 0;inset:43dvh 0 0 0;width:auto;border-radius:22px 22px 0 0}#toko.baju.masuk{animation:naikA .32s var(--per)}}
+
+#surat{position:fixed;left:50%;top:50%;width:min(420px,78vw);padding:26px 28px;background:#efe2c4;color:#3a2a18;transform:translate(-50%,-46%) rotate(-1.4deg);opacity:0;pointer-events:none;z-index:40;box-shadow:0 18px 50px rgba(3,13,18,.55);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}#surat.on{opacity:1;transform:translate(-50%,-50%) rotate(-.6deg)}#surat b{display:block;font-size:15px;opacity:.7;margin-bottom:8px}#surat p{margin:0;font-size:20px;line-height:1.4;font-style:italic}
+#kilat{position:fixed;inset:0;background:#fff;z-index:45;pointer-events:none;animation:kilat .65s ease-out forwards}@keyframes kilat{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+#sentuh .fk{display:none}#sentuh.adaFokus .fk{display:grid}.fk.menyala{background:var(--kuning,#ffb43a);color:#0a2530}
+#fokus{position:fixed;left:50%;bottom:16px;width:140px;height:5px;margin-left:-70px;background:rgba(3,13,18,.5);z-index:6}#fokus u{display:block;height:100%;width:100%;background:#8fe3ff;transform-origin:left}#fokus[hidden]{display:none}.lambat #k{filter:saturate(.72) contrast(1.06)}
+#petaKet .terbuka{align-self:center;padding:0 10px;font-weight:700;color:var(--putih);text-shadow:0 1px 3px #0a2530}
+
+@media (max-height:470px) and (orientation:landscape){#besar{left:calc(168px + var(--al));top:40%;max-width:calc(100vw - 340px)}#besar h2{font-size:clamp(34px,6vw,52px)}#besar .garis{margin-bottom:12px;gap:4px;width:220px}#besar .garis i{height:5px}#besar p{font-size:16px;margin-top:9px}#besar .lunas{font-size:24px;margin-top:10px}}
+#hud.sinema #besar{left:calc(6vw + var(--al))}

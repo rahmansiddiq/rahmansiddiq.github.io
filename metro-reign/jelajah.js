@@ -1,0 +1,19 @@
+// Peta berkabut: hanya daerah yang pernah didatangi yang terlihat di peta kecil dan peta besar. Jejaknya ikut tersimpan.
+import { P } from './pemain.js';
+const X0 = -2080, Z0 = -1280, S = 80, W = 56, H = 44, R = 176, PX = 10; // petak 80 m; cap kabut 10 m per piksel
+export const Jj = { B: new Uint8Array(W * H), k: null, x: null, versi: 0, tanah: null, persen: 0, saat: null, saatNama: null }; const B = Jj.B; let N = [], sm = null, tk = 0, kotor = 0;
+const kode = () => { let s = ''; for (let i = 0; i < B.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v |= (B[i + j] ? 1 : 0) << j; s += String.fromCharCode(48 + v); } return s; };
+const cap = (cx, cz) => { const x = Jj.x, u = ((cx + .5) * S) / PX, v = ((cz + .5) * S) / PX, r = R / PX, g = x.createRadialGradient(u, v, r * .52, u, v, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(u, v, r, 0, 7); x.fill(); };
+function lukisUlang() { const x = Jj.x; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#0b2c39'; x.fillRect(0, 0, Jj.k.width, Jj.k.height); x.globalCompositeOperation = 'destination-out'; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (B[j * W + i]) cap(i, j); Jj.versi++; }
+function hitung() { let n = 0, a = 0; for (let i = 0; i < B.length; i++) if (Jj.tanah[i]) { n++; if (B[i]) a++; } const p = Math.round(a / Math.max(1, n) * 100), l = Jj.persen; Jj.persen = p; return l; }
+export function init(simpanan, K, nama) {
+  sm = simpanan; N = nama; Jj.k = document.createElement('canvas'); Jj.k.width = W * S / PX; Jj.k.height = H * S / PX; Jj.x = Jj.k.getContext('2d'); const T = Jj.tanah = new Uint8Array(W * H), di = (x, z, p) => { let c = false; for (let i = 0, n = p.length, j = n - 2; i < n; j = i, i += 2) if (p[i + 1] > z !== p[j + 1] > z && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = X0 + (i + .5) * S, z = Z0 + (j + .5) * S; if (K.pantai.some(p => di(x, z, p))) T[j * W + i] = 1; } muat();
+}
+export function muat() { // baca dari simpanan; dipanggil juga setelah memuat slot lain
+  B.fill(0); const s = sm.jelajah; if (typeof s === 'string') for (let i = 0; i < s.length; i++) { const v = s.charCodeAt(i) - 48; for (let j = 0; j < 6; j++) if (v >> j & 1 && i * 6 + j < B.length) B[i * 6 + j] = 1; } sm.temuan ||= []; lukisUlang(); hitung();
+}
+export const buka = (x, z, r = 0) => { const n = Math.ceil(r / S), ci = Math.floor((x - X0) / S), cj = Math.floor((z - Z0) / S); let baru = false; for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { if (i < 0 || j < 0 || i >= W || j >= H || B[j * W + i] || n && Math.hypot(i - ci, j - cj) * S > r) continue; B[j * W + i] = 1; Jj.x.globalCompositeOperation = 'destination-out'; cap(i, j); baru = true; } if (baru) { Jj.versi++; sm.jelajah = kode(); const l = hitung(); for (const t of [25, 50, 75, 100]) if (l < t && Jj.persen >= t) Jj.saat?.(t); } return baru; };
+export function terbuka(x, z) { const ci = Math.floor((x - X0) / S), cj = Math.floor((z - Z0) / S); for (let j = cj - 2; j <= cj + 2; j++) for (let i = ci - 2; i <= ci + 2; i++) if (i >= 0 && j >= 0 && i < W && j < H && B[j * W + i] && Math.hypot(X0 + (i + .5) * S - x, Z0 + (j + .5) * S - z) < R * .8) return true; return false; }
+export const gambar = c => c.drawImage(Jj.k, X0, Z0, W * S, H * S); export const batas = [X0, Z0, W * S, H * S];
+export function update(dt, dalam) { if ((tk -= dt) > 0 || dalam) return; tk = .4; const p = P.pos; if (!isFinite(p.x) || p.x > 5000) return; buka(p.x, p.z, p.y > 45 ? 130 : 0); if (p.y < 60) for (const [n, x, z, k] of N) if (!k && !sm.temuan.includes(n) && Math.hypot(p.x - x, p.z - z) < 70) { sm.temuan.push(n); Jj.saatNama?.(n); break; } }
