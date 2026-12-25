@@ -1,0 +1,6 @@
+Mancing Lur - sumber bahan
+Three.js r160: MIT (pustaka/LICENSE-three.txt)
+Sofia Sans, Sofia Sans Condensed: SIL OFL 1.1 (folder huruf)
+Tubuh karakter: MakeHuman, CC0
+Musik dan efek suara: CC0
+Gerak jalan dan lari: data dari mocap.cs.cmu.edu, dibuat dengan dana NSF EIA-0196217
