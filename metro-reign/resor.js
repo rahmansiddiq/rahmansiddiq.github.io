@@ -1,17 +1,17 @@
-// Resor Layar Senja di pantai Tanjung Layar: papan nama, papan Jalan Vila Layar, lampu taman, dan kamar yang bisa diinapi.
+// Resor Layar Senja di pantai Tanjung Layar: papan nama di gerbang, papan Jalan Vila Layar, dan sambungan ke orang serta kegiatannya (resorisi.js).
 import * as THREE from 'three';
 import { pasang, U } from './inti.js';
 import { P } from './pemain.js';
 import { lantai } from './fisika.js';
-import * as Sr from './suara.js';
-export const RESOR = { x: -895, z: -164.2, y: 3.2, sewa: 750 };
-// [x, z, arah hadap, lebar, tulisan, tulisan kecil]
-const PAPAN = [[-877.5, -126.5 - 7.2, 0, 5.2, 'RESOR LAYAR SENJA', 'Pantai, kolam, dan bungalo'], [-757.5, -240, -1.9, 3.6, 'JALAN VILA LAYAR', 'Vila dijual']];
+import { PAPAN as GERBANG } from './resor3d.js';
+import * as Ri from './resorisi.js';
+// [x, z, arah hadap, lebar, tulisan, tulisan kecil, tinggi kalau menempel di dinding]
+const PAPAN = [[-757.5, -240, -1.9, 3.6, 'JALAN VILA LAYAR', 'Vila dijual']];
 function papan(t, k) { const c = document.createElement('canvas'); c.width = 1024; c.height = 288; const g = c.getContext('2d'); g.fillStyle = '#1d3b40'; g.fillRect(0, 0, 1024, 288); g.strokeStyle = '#d9b36a'; g.lineWidth = 8; g.strokeRect(16, 16, 992, 256); g.fillStyle = '#f3e7cf'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 104px Georgia, serif'; g.fillText(t, 512, 118, 930); g.fillStyle = '#d9b36a'; g.font = '500 50px system-ui, sans-serif'; g.fillText(k, 512, 212, 900); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; return x; }
 let grup = null, G; const isi = []; 
-function bangun(q) { const [x, z, h, w, t, k] = q, y = lantai(x, z), bh = (c, r) => pasang(new THREE.MeshStandardMaterial({ color: c, roughness: r }), null, 'dp'), g = new THREE.Group(), kt = (a, b, c, X, Y, Z, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); e.position.set(X, Y, Z); e.castShadow = e.receiveShadow = true; g.add(e); return e; }; if (y < -4) return null;
+function bangun(q) { if (q[6]) return tempel(q); const [x, z, h, w, t, k] = q, y = lantai(x, z), bh = (c, r) => pasang(new THREE.MeshStandardMaterial({ color: c, roughness: r }), null, 'dp'), g = new THREE.Group(), kt = (a, b, c, X, Y, Z, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); e.position.set(X, Y, Z); e.castShadow = e.receiveShadow = true; g.add(e); return e; }; if (y < -4) return null;
   const batu = bh('#a59c8c', .9), kayu = bh('#4a3626', .7), H = w * .28; kt(w + .7, .62, .62, 0, .22, 0, batu); for (const s of [1, -1]) kt(.22, H + .75, .22, s * (w / 2 + .06), .5 + H / 2, 0, kayu); const m = new THREE.MeshStandardMaterial({ map: papan(t, k), roughness: .6 }); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .12; pasang(m, null, 'dp'); g.muka = m; const b = kt(w, H, .12, 0, .62 + H / 2, 0, kayu), a = new THREE.Mesh(new THREE.PlaneGeometry(w - .06, H - .06), m); a.position.set(0, .62 + H / 2, .066); g.add(a); const c = a.clone(); c.rotation.y = Math.PI; c.position.z = -.066; g.add(c); g.position.set(x, y, z); g.rotation.y = h; g.updateMatrixWorld(true); grup.add(g); return g; }
-export function update(dt) { if (!grup || (update.t = (update.t || 0) - dt) > 0) return; update.t = .8; for (let i = 0; i < PAPAN.length; i++) { const d = Math.hypot(PAPAN[i][0] - P.pos.x, PAPAN[i][1] - P.pos.z), v = d < 190 && !G.dalam; if (v && !isi[i]) isi[i] = bangun(PAPAN[i]); if (isi[i]) { isi[i].visible = v; isi[i].muka.emissiveIntensity = .12 + .7 * U.uMalam.value; } } }
-export function tempat(T, luar, G_, H) { G = G_; grup = new THREE.Group(); grup.name = 'resor'; G.scene.add(grup);
-  T({ id: 'resor', x: RESOR.x, z: RESOR.z, r: 1.6, warna: 0x3ac8b0, ikon: 'rumah', nama: 'Resor Layar Senja', label: `Menginap semalam Rp ${RESOR.sewa} rb`, ada: luar, aksi: () => inap(H) }); }
-async function inap(H) { if (P.mobil || G.kunci) return; if (P.uang < RESOR.sewa) { H.pesan('Uangmu kurang untuk menginap.'); return; } P.uang -= RESOR.sewa; Sr.bunyi('uang'); G.kunci = true; await H.gelap(1, .8); if (G.jam >= 7) G.hari++; G.jam = 7; P.nyawa = 100; P.tenaga = 1; G.hj = 0; G.hujan = 0; H.simpan(true); await new Promise(r => setTimeout(r, 700)); await H.gelap(0, .9); G.kunci = false; H.pesan('Selamat pagi dari Resor Layar Senja. Nyawamu pulih dan progres tersimpan.', 'simpan'); }
+function tempel([x, z, h, w, t, k, y]) { const m = new THREE.MeshStandardMaterial({ map: papan(t, k), roughness: .55 }), a = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .28125), m); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; pasang(m, null, 'dp'); a.muka = m; a.receiveShadow = true; a.position.set(x, y, z); a.rotation.y = h; grup.add(a); return a; }
+export const batal = () => Ri.batal();
+export function update(dt) { Ri.update(dt); if (!grup || (update.t = (update.t || 0) - dt) > 0) return; update.t = .8; for (let i = 0; i < PAPAN.length; i++) { const d = Math.hypot(PAPAN[i][0] - P.pos.x, PAPAN[i][1] - P.pos.z), v = d < 190 && !G.dalam; if (v && !isi[i]) isi[i] = bangun(PAPAN[i]); if (isi[i]) { isi[i].visible = v; isi[i].muka.emissiveIntensity = .12 + .7 * U.uMalam.value; } } }
+export function tempat(T, luar, G_, H) { G = G_; grup = new THREE.Group(); grup.name = 'resor'; G.scene.add(grup); const g = GERBANG[0]; if (g) PAPAN.push([g[0], g[2], g[3], g[4], 'RESOR LAYAR SENJA', 'Pantai, laguna, spa, dan vila di atas air', g[1]]); Ri.tempat(T, luar, G, H); }

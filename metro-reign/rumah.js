@@ -7,6 +7,7 @@ import * as Hb from './hubungan.js';
 import { masuk } from './dalam.js';
 import { pasang, U } from './inti.js';
 import { P } from './pemain.js';
+import { RUMAH_RESOR } from './resor3d.js';
 export const JENIS_R = { petak: 'Satu kamar, dapur kecil, kamar mandi pancuran.', apartemen: 'Jendela lebar, dapur terbuka, kamar mandi kaca.', vila: 'Ruang tinggi, bak rendam, ruang makan panjang.' };
 export const RUMAH = [
   { id: 'gang', r: 'petak', n: 'Kontrakan Gang Pasar', kota: 'Vyom City', h: 14000, p: [-213.53, 3.16, 21.22, 3.134], w: '#3f7a78' },
@@ -17,7 +18,7 @@ export const RUMAH = [
   { id: 'awan', r: 'vila', n: 'Vila Kota Awan', kota: 'Kota Awan', h: 190000, p: [-24.80, 3.15, 1422.82, 2.795], w: '#7a3a22' },
   { id: 'teluk', r: 'vila', n: 'Vila Kolam Karang', kota: 'Kota Karang', h: 260000, p: [1200.53, 3.15, 723.58, -.07], w: '#7a4a2a' },
   // vila dan bungalo di jalan bukit dan resor; tingginya sudah di atas kontur
-  { id: 'resor', r: 'apartemen', n: 'Bungalo Resor Layar', kota: 'Tanjung Layar', h: 98000, p: [-870.62, 3.6, -156.04, -3.142], w: '#2f6f6a', naik: 2 },
+  { id: 'resor', r: 'apartemen', n: 'Vila Air Resor Layar', kota: 'Tanjung Layar', h: 98000, p: RUMAH_RESOR, w: '#2f6f6a', naik: 2 },
   { id: 'pelana', r: 'vila', n: 'Vila Pelana Awan', kota: 'Kota Awan', h: 145000, p: [-86.12, 13.88, 1551.96, -3.142], w: '#5a3a26', naik: 2 },
   { id: 'bukit', r: 'vila', n: 'Vila Bukit Layar', kota: 'Bukit Layar', h: 175000, p: [-689.29, 14.94, -205.99, 1.685], w: '#7a4a2a', naik: 2 },
   { id: 'cakrawala', r: 'vila', n: 'Vila Cakrawala', kota: 'Bukit Layar', h: 225000, p: [-734.3, 13.25, -206.52, 1.245], w: '#26323a', naik: 2 } ];

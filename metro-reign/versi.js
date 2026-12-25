@@ -1,6 +1,15 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.7', KODE = 44;
+export const VERSI = '3.8', KODE = 45;
 export const CATATAN = [
+  { versi: '3.8', tanggal: '26 Desember 2026', isi: [
+    'Resor Layar Senja dibangun ulang jadi resor mewah: lobi beratap ilalang, laguna yang bisa direnangi, klub pantai, restoran di tepi air, spa, dek yoga, dermaga panjang, dan vila di atas air.',
+    'Sebelas kegiatan di resor: perosotan laguna, bar di dalam air, berjemur di kabana, pijat, bak rendam air hangat, yoga, menari, makan, voli pantai, jet ski, dan kembang api. Coba semuanya untuk hadiah tamu istimewa.',
+    'Resepsionis punya daftar kegiatan dan bisa mengantarmu langsung ke tempatnya. Kamu juga bisa menginap di kamar taman, atau di vila atas air yang menghadap matahari terbit.',
+    'Resor sekarang ramai. Ada resepsionis, pelayan, bartender, guru yoga, DJ, pemain voli, dan tamu yang berenang, berjemur, makan, dan menari. Kembang api menyala setiap pukul delapan malam.',
+    'Kencan baru: makan malam berdua di ujung dermaga resor.',
+    'Tempat tinggal di resor sekarang berupa vila di atas air. Yang sudah membelinya tetap memilikinya.',
+    'Mobil dari garasi tidak lagi muncul di bawah tanah saat kamu berdiri lebih rendah dari jalan.',
+  ] },
   { versi: '3.7', tanggal: '26 Desember 2026', isi: [
     'Bahasa Inggris tersedia untuk semua tulisan di layar dan semua suara tokoh, warga, polisi, Alex, dan radio. Pilih lewat tombol Indonesia atau English di menu utama, di pertanyaan umur, atau di Pengaturan. Berlaku langsung tanpa memulai ulang.',
     'Nama tempat, jalan, orang, kendaraan, dan kode rahasia tetap memakai nama aslinya di kedua bahasa.',

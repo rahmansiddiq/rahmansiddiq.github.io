@@ -11,8 +11,10 @@ export function siapkanKolam(J) { // dipanggil sekali sebelum tanah dan fisika d
   for (const k of Kl.L) for (let i = Math.floor((k.x - k.r) / UK); i <= Math.floor((k.x + k.r) / UK); i++) for (let j = Math.floor((k.z - k.r) / UK); j <= Math.floor((k.z + k.r) / UK); j++) { const q = i + ',' + j; (SEL.get(q) || SEL.set(q, []).get(q)).push(k); }
   return Kl.L;
 }
+// kolam berbentuk bebas dari tempat lain (laguna resor): tanpa gambar dan tanpa lubang tanah di sini
+export function tambahKolam(k) { k.r = Math.hypot(k.hl, k.hw); for (let i = Math.floor((k.x - k.r) / UK); i <= Math.floor((k.x + k.r) / UK); i++) for (let j = Math.floor((k.z - k.r) / UK); j <= Math.floor((k.z + k.r) / UK); j++) { const q = i + ',' + j; (SEL.get(q) || SEL.set(q, []).get(q)).push(k); } }
 // kolam di titik ini (sampai m meter di luar tepinya), atau undefined
-export function kolamDi(x, z, y, m = 0) { const a = SEL.get(Math.floor(x / UK) + ',' + Math.floor(z / UK)); if (!a) return; for (const k of a) { if (y < k.yf - .6 || y > k.yt + 2.4) continue; const dx = x - k.x, dz = z - k.z; if (Math.abs(dx * k.ux + dz * k.uz) < k.hl + m && Math.abs(dz * k.ux - dx * k.uz) < k.hw + m) return k; } }
+export function kolamDi(x, z, y, m = 0) { const a = SEL.get(Math.floor(x / UK) + ',' + Math.floor(z / UK)); if (!a) return; for (const k of a) { if (y < k.yf - .6 || y > k.yt + 2.4) continue; const dx = x - k.x, dz = z - k.z; if (Math.abs(dx * k.ux + dz * k.uz) < k.hl + m && Math.abs(dz * k.ux - dx * k.uz) < k.hw + m && (!k.isi || k.isi(x, z))) return k; } }
 // tinggi muka air di titik ini: kolam, atau laut (0)
 export const airDi = (x, z, y) => kolamDi(x, z, y)?.yw ?? 0;
 // tanaman yang tumbuh di dalam kolam disingkirkan; kolam di atas bangunan tidak perlu pijakan
@@ -28,6 +30,7 @@ export function pasangKolam(K) {
 const uR = { value: [...Array(6)].map(() => new THREE.Vector4(0, 0, -99, 0)) };
 const RIAK = `uniform vec4 uRk[6];vec3 cincin(vec2 p){vec3 g=vec3(0.);for(int i=0;i<6;i++){vec4 r=uRk[i];float t=uT-r.z;if(t<0.||t>3.2)continue;vec2 d=p-r.xy;float L=length(d)+.001,w=L-t*1.35,a=r.w*exp(-w*w*7.)*exp(-t*1.15)*sin(w*15.);g.xy+=d/L*a;g.z+=abs(a);}return g;}
 vec2 alun(vec2 p){return vec2(vn(p*1.7+uT*vec2(.55,.32))-vn(p*1.9-uT*vec2(.41,.52)+7.),vn(p*1.8+uT*vec2(-.37,.6)+21.)-vn(p*1.6+uT*vec2(.5,-.44)+33.))+.5*vec2(vn(p*4.6+uT*.9)-vn(p*4.9-uT*.8+3.),vn(p*4.4-uT*.85+11.)-vn(p*5.1+uT*.95+17.));}`;
+let bhn = null; export const bahanKolam = () => bhn ||= material();
 function material() {
   // dinding dan lantai: aA = (muka air, jenis, jarak ke tepi atas); jenis 0 mosaik, 1 bibir batu, 2 besi
   const lantai = pasang(new THREE.MeshStandardMaterial({ roughness: .3 }), s => {
@@ -50,7 +53,7 @@ float bs=.62*smoothstep(.30,.62,cc.z*(.45+.9*vn(vWP.xz*13.+uT)));diffuseColor.rg
   }, 'klA'); return [lantai, air];
 }
 export function initKolam(scene, B) {
-  bunyi = B; const [mL, mA] = material(), G = {}; for (const k of Kl.L) (G[k.nm + '|' + Math.floor(k.x / 400) + ',' + Math.floor(k.z / 400)] ||= []).push(k);
+  bunyi = B; const [mL, mA] = bahanKolam(), G = {}; for (const k of Kl.L) (G[k.nm + '|' + Math.floor(k.x / 400) + ',' + Math.floor(k.z / 400)] ||= []).push(k);
   for (const q in G) {
     const P = [], N = [], A = [], W = []; for (const k of G[q]) {
       const t = (u, w, y) => [k.x + k.ux * u - k.uz * w, y, k.z + k.uz * u + k.ux * w], ar = (u, w) => [k.ux * u - k.uz * w, 0, k.uz * u + k.ux * w]; const muka = (a, b, c, d, n, j, e = [[0, 9], [0, 9], [0, 9], [0, 9]]) => { const x = b.map((v, i) => v - a[i]), z = d.map((v, i) => v - a[i]), cr = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]], s = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0; for (const i of s ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(...[a, b, c, d][i]); N.push(...n); A.push(k.yw, j, ...e[i]); } };

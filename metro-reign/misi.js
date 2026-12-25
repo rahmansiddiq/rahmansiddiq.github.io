@@ -18,7 +18,7 @@ import * as Bk from './buka.js';
 import * as Wl from './wilayah.js';
 import * as THREE from 'three';
 import { Orang, TB, orang } from './rig.js';
-import { isyarat, P, kam, pindah, naik, turun, beri, pakai, lepasMobil } from './pemain.js';
+import { lepasJepit, isyarat, P, kam, pindah, naik, turun, beri, pakai, lepasMobil } from './pemain.js';
 import { Kendaraan, kendaraan, JENIS, CAT, spek } from './kendaraan.js';
 import { TANDA as DEALER } from './dealer.js';
 import * as Mm from './masukmobil.js';
@@ -87,6 +87,7 @@ function pulihkan(T, m) {
   P.oto = P.lagi = null; kam.sinema = null; UI.layar(false); G.kunci = false; if (!T) return; if (T.u || T.tj) { kembaliLuas(T); P.nyawa = T.n ?? 100; G.hj = T.hj; G.hujan = T.hujan || 0; ulangAwal(); return; } const k0 = m && P.mobil; segarkan(T.x, T.z, true);
   if (k0 && T.k && T.k.j === k0.jenis) { kosongkan(T.k.x, T.k.z, 4 + k0.D.L / 2, ...m.barang, k0); letakkan(k0, T.k); if (T.naik) { P.nk = 0; kam.yaw = T.k.h; kam.lompat = true; } else pindah(T.x, Math.max(T.y, lantai(T.x, T.z, T.y + 1.2)) + .05, T.z, T.h); }
   else { const g = lantai(T.x, T.z, T.y + 1.2); pindah(T.x, (g > T.y - 4 ? g : T.y) + .05, T.z, T.h); let k = T.k && kendaraan.find(q => !q.mati && !q.dibuang && !q.supir && (T.k.g != null && q.garasi === T.k.g || m && m.barang.includes(q) && q.jenis === T.k.j)); if (k) { kosongkan(T.k.x, T.k.z, 4 + k.D.L / 2, ...(m?.barang || []), k); letakkan(k, T.k); } else if (T.k) k = bangunMobil(T.k, m?.barang); if (k && T.naik) duduk(k); }
+  if (P.mode === 'kaki' && !P.mobil) lepasJepit();
   P.nyawa = T.n ?? 100; G.hj = T.hj; G.hujan = T.hujan || 0; ulangAwal();
 }
 // ---------------------------------------------------------------- tokoh cerita
@@ -331,7 +332,7 @@ function sesuaikanTanah(S) { if (S.tanah) return; S.tanah = 1; const g = o => { 
 const sejenak = () => new Promise(r => setTimeout(r, 0));
 // mulai baru, atau lanjut dari simpanan. Bisa dipanggil dari menu utama maupun di tengah permainan
 export const saatMulai = []; export async function mulaiPermainan(baru) {
-  bongkar();   if (kini) { gagalkan('', true); await sejenak(); } if (baru) hapusSimpanan(); sesuaikanTanah(simpanan); const S = simpanan, T = S.tempat, J = S.jalanMisi, mj = J && MISI.find(m => m.id === J.id && !S.misi[m.id]); if (mj) { S.tunda = J.n > 0 && T ? { id: mj.id, n: J.n, t: T } : null; S.jalanMisi = null; } if (S.tunda && S.misi[S.tunda.id]) S.tunda = null; const lama = P.mobil; if (lama || P.mode !== 'kaki') pindah(P.pos.x, P.pos.y, P.pos.z, P.h);
+  bongkar(); Rs.batal();   if (kini) { gagalkan('', true); await sejenak(); } if (baru) hapusSimpanan(); sesuaikanTanah(simpanan); const S = simpanan, T = S.tempat, J = S.jalanMisi, mj = J && MISI.find(m => m.id === J.id && !S.misi[m.id]); if (mj) { S.tunda = J.n > 0 && T ? { id: mj.id, n: J.n, t: T } : null; S.jalanMisi = null; } if (S.tunda && S.misi[S.tunda.id]) S.tunda = null; const lama = P.mobil; if (lama || P.mode !== 'kaki') pindah(P.pos.x, P.pos.y, P.pos.z, P.h);
   for (const k of [...kendaraan]) if (k === lama || !k.S.pesawat && ( k === akhirM || k.garasi != null || k.milik || tinggal.includes(k))) k.buang(); tinggal.length = 0; akhirM = null; kam.sinema = null; P.oto = P.kemudi = P.lagi = null; G.kunci = false; G.gpsTitik = null; tuju = null; jalurGps = null; UI.layar(false); P.sakit = 0;
   { const t = T && !(!S.misi.m1) ? T : null; try { if (t) await Wl.siapkan(t.x ?? t.p?.[0] ?? t[0] ?? 0, t.z ?? t.p?.[2] ?? t[2] ?? 0); } catch (e) { UI.pesan(`${e.wilayah || 'Kota'} belum bisa dimuat. Periksa internet.`); } }
   P.uang = S.uang; P.zirah = S.zirah || 0; P.punya = JSON.parse(JSON.stringify(S.punya || {})); P.senjata = 'tangan'; if (Object.keys(P.punya).length) P.punya.tempel ||= { mag: 0, cad: 0 }; pakai((P.punya[S.senjata]?.mag > 0 || P.punya[S.senjata]?.cad > 0 || SENJATA[S.senjata]?.dekat) ? S.senjata : 'tangan'); P.nyawa = 100; P.mati = false; P.kenyang = P.segar = 0; Jl.muat(); Rh.reset(); for (const d of MISI) if (simpanan.misi[d.id]) for (const q of [d.buka, d.buka2]) if (q && !Bk.punya(q)) Bk.buka(q, 1); Bk.terapkan(); for (const f of saatMulai) f(); G.hari = S.hari; G.jam = S.jam; G.hj = G.hujan = 0; Pl.hapusSemua(); G.st = 'main'; otoS = 0;
@@ -342,7 +343,7 @@ export const saatMulai = []; export async function mulaiPermainan(baru) {
   else { pindah(-345, lantai(-345, 124), 124, -.9); segarkan(-345, 124, true); ulangAwal(); panggil(S.garasiPilih ?? 0, true); UI.gelap(0, 1); ajakan(); }
 }
 // ---------------------------------------------------------------- garasi
-export function panggil(i, diBengkel) { const g = simpanan.garasi[i]; if (!g) return; for (const k of [...kendaraan]) if (k.garasi != null && k !== P.mobil) k.buang(); let x, z, h; if (diBengkel || (jauh(-352, 122) < 45)) { x = -346; z = 121.6; h = -1.57; } else { const [L, s] = jalurTerdekat(P.pos.x, P.pos.z); L.g.di(Math.min(L.g.L - 3, s + 4.6 + spek(g.j).L / 2), a, b); x = a.x; z = a.z; h = Math.atan2(b.x, b.z); } bersihkanLalu(x, z, 4 + spek(g.j).L / 2); const k = new Kendaraan(g.j, x, lantai(x, z, P.pos.y + 3) + .15, z, h, { cat: g.cat, cat2: g.cat2, fisik: true }); k.naik = { ...g.naik }; k.garasi = i; k.milik = true; k.simpan = true; k.rem = 1; k.rt = 1; if (Bk.punya('besi')) { k.maksNyawa *= 1.6; k.nyawa = k.maksNyawa; } k.nama = g.nama; k.blip = 'garasi'; return k; }
+export function panggil(i, diBengkel) { const g = simpanan.garasi[i]; if (!g) return; for (const k of [...kendaraan]) if (k.garasi != null && k !== P.mobil) k.buang(); let x, z, h, yj = null; if (diBengkel || (jauh(-352, 122) < 45)) { x = -346; z = 121.6; h = -1.57; } else { const [L, s] = jalurTerdekat(P.pos.x, P.pos.z); L.g.di(Math.min(L.g.L - 3, s + 4.6 + spek(g.j).L / 2), a, b); x = a.x; z = a.z; yj = a.y; h = Math.atan2(b.x, b.z); } bersihkanLalu(x, z, 4 + spek(g.j).L / 2); /* tinggi diambil dari jalannya, bukan dari kaki pemain: di lereng keduanya bisa beda belasan meter */ let y = lantai(x, z, yj == null ? P.pos.y + 3 : yj + 1); if (yj != null && y < yj - 3) y = yj; const k = new Kendaraan(g.j, x, y + .15, z, h, { cat: g.cat, cat2: g.cat2, fisik: true }); k.naik = { ...g.naik }; k.garasi = i; k.milik = true; k.simpan = true; k.rem = 1; k.rt = 1; if (Bk.punya('besi')) { k.maksNyawa *= 1.6; k.nyawa = k.maksNyawa; } k.nama = g.nama; k.blip = 'garasi'; return k; }
 export function beliMobil(j, cat) { const h = JENIS[j].harga; if (P.uang < h) return false; P.uang -= h; simpanan.garasi.push({ j, cat, naik: { mesin: 1, rem: 1, zirah: 1 }, nama: JENIS[j].nama }); simpan(true); return true; }
 // ---------------------------------------------------------------- pembaruan tiap langkah
 let hitungS = 0, otoS = 0;
