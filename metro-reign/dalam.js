@@ -1,4 +1,5 @@
 // Tempat yang bisa dimasuki: memuat ruangan saat pintunya dibuka, cahaya panggang, pantulan, kolider, orang di dalamnya, lalu kembali ke jalan.
+import { naik as tanahNaik } from './kontur.js';
 import * as THREE from 'three';
 import { U, KUAL, pasang } from './inti.js';
 import * as Bm from './bumi.js';
@@ -73,7 +74,7 @@ export async function masuk(id, tempat, o = {}) {
   G.L.scene.environmentIntensity = 0; cahaya(G.L); G.L.scene.environmentIntensity = 0; G.L.ruang(uR.uKtP.value, G.scene.children.filter(q => q !== grupR && !q.isLight)); Sr.dalam(r.D.suara || 'ruang', r.D.suaraK ?? .5); if (G.PP) G.PP.baru = true; await tunggu(.12); G.kunci = false; Dm.sibuk = false; UI.tempatBaru?.(tempat.nama); await UI.gelap(0, .45); return true;
 }
 export async function keluar() {
-  if (Dm.sibuk || !Dm.kini || P.acara) return; Dm.sibuk = true; G.kunci = true; Sr.bunyi('pintub'); await UI.gelap(1, .32); const L = Dm.luar, lb = Dm.bintang || 0, sj = Dm.senjata; bongkar(); if (sj !== 'tangan' && P.senjata === 'tangan' && P.punya[sj] && !lb) pakai(sj); Fs.segarkan(L.x, L.z, true); pindah(L.x, Fs.lantai(L.x, L.z, L.y + 1) + .04, L.z, L.h); for (const k of bangun) if (!k.dibuang && !k.lalu && !k.supir && Math.hypot(k.pos.x - L.x, k.pos.z - L.z) < 60) k.hidup(); bangun = []; G.segarLuar?.(); Dm.bintang = 0; if (lb) Pl.naikkan(lb); await tunggu(.12); G.kunci = false; Dm.sibuk = false; await UI.gelap(0, .45);
+  if (Dm.sibuk || !Dm.kini || P.acara) return; Dm.sibuk = true; G.kunci = true; Sr.bunyi('pintub'); await UI.gelap(1, .32); const L = Dm.luar, lb = Dm.bintang || 0, sj = Dm.senjata; bongkar(); if (sj !== 'tangan' && P.senjata === 'tangan' && P.punya[sj] && !lb) pakai(sj); Fs.segarkan(L.x, L.z, true); pindah(L.x, Fs.lantai(L.x, L.z, L.y && Math.abs(L.y - 3 - tanahNaik(L.x, L.z)) < 9 ? L.y + 1 : 5 + tanahNaik(L.x, L.z)) + .04, L.z, L.h); for (const k of bangun) if (!k.dibuang && !k.lalu && !k.supir && Math.hypot(k.pos.x - L.x, k.pos.z - L.z) < 60) k.hidup(); bangun = []; G.segarLuar?.(); Dm.bintang = 0; if (lb) Pl.naikkan(lb); await tunggu(.12); G.kunci = false; Dm.sibuk = false; await UI.gelap(0, .45);
 }
 // ---------- cahaya ruangan menggantikan matahari
 export function cahaya(L) {

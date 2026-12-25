@@ -1,4 +1,5 @@
 // Liga Jalanan: balapan sampingan dengan taruhan. Sepuluh lomba di seluruh pulau: drag, sprint, sirkuit, motor, dan lawan waktu.
+import { naik as tanahNaik } from './kontur.js';
 import * as UI from './antarmuka.js';
 import * as Sr from './suara.js';
 import * as Wl from './wilayah.js';
@@ -24,7 +25,7 @@ export async function buka() {
   if (H.kini()) { UI.pesan('Selesaikan dulu urusanmu yang sekarang.'); return; } const R = S().liga || {}, n = await UI.daftar('Liga Jalanan', LOMBA.map(q => { const k = terkunci(q), r = R[q.id]; return { i: 'balap', b: q.n, t: k || `${q.j}. ${q.t} ${r ? `Rekor ${r} detik.` : `Hadiah pertama Rp ${UI.uang(q.h)}.`}`, h: k ? null : q.b, l: k ? 'Terkunci' : 'Taruhan', mati: !!k, bebas: !!k }; }), { ket: `Menang ${Object.keys(R).length} dari ${LOMBA.length}. Uang taruhan kembali dua kali lipat kalau menang, hilang kalau kalah.` }); if (n == null || terkunci(LOMBA[n]) || P.uang < LOMBA[n].b) return; H.mulai('k_liga', { ke: n });
 }
 const lomba = { id: 'k_liga', nama: 'Liga Jalanan', jenis: 'Balapan', ket: 'Datang ke garis mulai dengan kendaraan andalanmu.', jalan: async (m, o) => {
-  const q = LOMBA[o.ke], [x, z] = q.p[0]; await m.sampai(`Ke garis mulai ${q.n}`, ...H.pinggir(x, z, -2.4).slice(0, 2), 16, { y: 3.1 }); try { await Wl.siapkan(x, z); } catch { m.sebab = 'Kota ini belum bisa dimuat. Periksa internet.'; throw new H.Batal(); }
+  const q = LOMBA[o.ke], [x, z] = q.p[0]; await m.sampai(`Ke garis mulai ${q.n}`, ...H.pinggir(x, z, -2.4).slice(0, 2), 16, { y: 3.1 + tanahNaik(x, z) }); try { await Wl.siapkan(x, z); } catch { m.sebab = 'Kota ini belum bisa dimuat. Periksa internet.'; throw new H.Batal(); }
   let k = P.mobil; const cocok = k && !k.S.pesawat && !k.S.kapal && (q.motor ? k.motor : !k.motor && k.D.L < 6), bayar = Math.min(P.uang, q.b); P.uang -= bayar; Sr.bunyi('uang'); const b = pilih(KATA.buka); if (q.l.length) { UI.subtitel('Rio', b[1]); Vk.cerita(b[0], b[1], null); setTimeout(() => UI.subtitel(null), 3200); }
   if (!cocok) { UI.pesan(q.motor ? 'Rio meminjamkan motor untuk lomba ini.' : 'Mobilmu diantar ke garis mulai. Kalau belum punya, Rio meminjamkan satu.', 'balap'); } let w, u;
   if (q.l.length) { const saat = m.saatKalah = {}; try { [w, u] = await H.balapTitik(m, { titik: q.p, lawan: q.l, nama: q.n, padat: q.j === 'Drag' ? 0 : .12, sendiri: cocok, pakai: q.motor }); } catch (e) { if (/kalah|finis|Lawan/i.test(m.sebab || '')) { const c = pilih(KATA.kalah); UI.subtitel('Rio', c[1]); Vk.cerita(c[0], c[1], null); setTimeout(() => UI.subtitel(null), 2600); } throw e; } }

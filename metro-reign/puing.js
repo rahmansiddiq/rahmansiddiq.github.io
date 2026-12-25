@@ -1,5 +1,6 @@
 // Sisa kerusuhan di jalan: barikade ban, tong terbakar, serakan, barang bawaan massa, serta api dan asapnya.
 // Api dan asap digerakkan seluruhnya di kartu grafis, jadi puluhan titik api tidak membebani prosesor.
+import { naik as tanahNaik } from './kontur.js';
 import * as THREE from 'three';
 import { U, pasang } from './inti.js';
 import { W, RP, lantai } from './fisika.js';
@@ -39,7 +40,7 @@ else{float q=n(vU*2.+vS)*.6+n(vU*4.6+vS*1.7)*.4;float a=(1.-smoothstep(.30,1.,r+
   api.frustumCulled = false; api.visible = false; api.renderOrder = 7; scene.add(api); return [...Object.values(J), api];
 }
 // satu benda: { n, x, y, z, h, s, api (besar nyala), jauh, W (jumlah asap) }
-export function taruh(b) { b.y ??= lantai(b.x, b.z, 6); b.h ??= 0; if (b.n === 'barikade') { b.kol = W.createCollider(RP.ColliderDesc.cuboid(1.45, .42, .60).setTranslation(b.x, b.y + .42, b.z).setRotation(q.setFromAxisAngle(YY, b.h)).setFriction(.6).setCollisionGroups(grup(GRUP.statis, 0xffff))); } benda.push(b); kotor = true; return b; }
+export function taruh(b) { b.y ??= lantai(b.x, b.z, 6 + tanahNaik(b.x, b.z)); b.h ??= 0; if (b.n === 'barikade') { b.kol = W.createCollider(RP.ColliderDesc.cuboid(1.45, .42, .60).setTranslation(b.x, b.y + .42, b.z).setRotation(q.setFromAxisAngle(YY, b.h)).setFriction(.6).setCollisionGroups(grup(GRUP.statis, 0xffff))); } benda.push(b); kotor = true; return b; }
 export function angkat(b) { const i = benda.indexOf(b); if (i < 0) return; benda.splice(i, 1); if (b.kol) { W.removeCollider(b.kol, true); b.kol = null; } kotor = true; }
 export const bersih = () => { for (const b of [...benda]) angkat(b); };
 export const semuaBenda = () => benda;

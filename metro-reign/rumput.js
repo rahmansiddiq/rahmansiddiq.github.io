@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, KUAL, pasang } from './inti.js';
 import { gambar as muatGambar, tw } from './bumi.js';
+import { naik } from './kontur.js';
 const X0 = -960, Z0 = -1060, NX = 1760, NZ = 1600, S = 4, PX = NX / S, PZ = NZ / S;
 // tiap mutu: [jari-jari, rumpun per sisi petak, helai per rumpun, ruas, lebar] untuk dekat, tengah, jauh
 const SUSUN = { 1: [[7, 17, 5, 1, .012], [20, 11, 4, 1, .019]], 2: [[7.5, 20, 7, 2, .0095], [20, 11, 5, 1, .021], [46, 6, 4, 1, .048]], 3: [[10, 24, 9, 2, .0095], [28, 15, 6, 1, .020], [82, 7, 4, 1, .048]] };
@@ -34,7 +35,7 @@ function materi() {
 export async function initRumput(scene) { sc = scene; grup = new THREE.Group(); grup.name = 'rumput'; scene.add(grup); terapkan(); return grup; }
 async function muatPeta() {
   const [a, b] = await Promise.all([muatGambar('rumput.webp'), muatGambar('rumputh.webp')]), d = a.data(), e = b.data(), n = a.w * a.h, M = new Uint8Array(n); for (let i = 0; i < n; i++) M[i] = d[i * 4]; ada = new Uint8Array(PX * PZ); for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) if (M[z * NX + x]) ada[(z / S | 0) * PX + (x / S | 0)] = 1;
-  const t = new THREE.DataTexture(M, a.w, a.h, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.unpackAlignment = 1; t.needsUpdate = true; tM.value = t; const h = new Uint16Array(b.w * b.h); isi = new Float32Array(b.w * b.h); for (let i = 0; i < h.length; i++) { const v = (e[i * 4] * 256 + e[i * 4 + 1]) / 256 - 8; isi[i] = v; h[i] = THREE.DataUtils.toHalfFloat(v); } const q = new THREE.DataTexture(h, b.w, b.h, THREE.RedFormat, THREE.HalfFloatType); q.minFilter = q.magFilter = THREE.LinearFilter; q.needsUpdate = true; tT.value = q;
+  const t = new THREE.DataTexture(M, a.w, a.h, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.unpackAlignment = 1; t.needsUpdate = true; tM.value = t; const h = new Uint16Array(b.w * b.h); isi = new Float32Array(b.w * b.h); for (let i = 0; i < h.length; i++) { const v = (e[i * 4] * 256 + e[i * 4 + 1]) / 256 - 8 + naik(X0 + (i % b.w + .5) * NX / b.w, Z0 + ((i / b.w | 0) + .5) * NZ / b.h); isi[i] = v; h[i] = THREE.DataUtils.toHalfFloat(v); } const q = new THREE.DataTexture(h, b.w, b.h, THREE.RedFormat, THREE.HalfFloatType); q.minFilter = q.magFilter = THREE.LinearFilter; q.needsUpdate = true; tT.value = q;
 }
 export function terapkan() {
   for (const l of lapis) { grup.remove(l.m); l.m.geometry.dispose(); } lapis = []; const A = SUSUN[KUAL.rumput]; if (!A || !grup) return; (siap ||= muatPeta().catch(() => { siap = null; })).then(() => {

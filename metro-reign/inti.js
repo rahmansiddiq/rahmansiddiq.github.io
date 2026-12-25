@@ -4,7 +4,7 @@ export const U = {
   uSM: { value: new THREE.Vector3(0, 1, 0) }, uArah: { value: new THREE.Vector3(0, 1, 0) }, uWM: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlo: { value: new THREE.Color() },
   uKab: { value: new THREE.Vector4(.00032, .012, 0, 1) }, uMalam: { value: 0 }, uBasah: { value: 0 }, uT: { value: 0 }, uAwan: { value: .45 }, uLangit: { value: null }, uLampu: { value: null }, uLampuK: { value: 0 }, uAng: { value: 1 }, uKilat: { value: 0 }, uPijar: { value: new THREE.Vector4(0, 0, 0, 0) }, uPijarW: { value: new THREE.Color(1, .7, .4) }, uSorP: { value: new THREE.Vector3() }, uSorD: { value: new THREE.Vector3(0, 0, 1) }, uSorI: { value: 0 },
   uDr: { value: null }, uIrr: { value: null }, uCermin: { value: null }, uCerL: { value: new THREE.Vector2(5, 0) }, uBy0: { value: null }, uBy1: { value: null }, uBy2: { value: null }, uByN: { value: new THREE.Vector3(2048, 2048, 2048) }, uByB: { value: new THREE.Vector3(-.0004, -.0011, -.0006) }, uLaluC: { value: null }, uLaluM: { value: new THREE.Matrix4() }, uSSR: { value: new THREE.Vector4(0, 60, 0, 0) }, uFase: { value: 0 },
-  uLampuB: { value: null }, uWB: { value: new THREE.Vector4(1e7, 1e7, 1, 1) }, uWB2: { value: new THREE.Vector4(1.6, 0, 0, 0) }, uG1: { value: new THREE.Color(1, 1, 1) }, uG2: { value: new THREE.Color(0, 0, 0) }, uG3: { value: new THREE.Color(0, 0, 0) }, // peta lampu wilayah lain atau ruang dalam: x0, z0, 1/lebar, 1/dalam; kuat
+  uKon: { value: null }, uKonK: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampuB: { value: null }, uWB: { value: new THREE.Vector4(1e7, 1e7, 1, 1) }, uWB2: { value: new THREE.Vector4(1.6, 0, 0, 0) }, uG1: { value: new THREE.Color(1, 1, 1) }, uG2: { value: new THREE.Color(0, 0, 0) }, uG3: { value: new THREE.Color(0, 0, 0) }, // peta lampu wilayah lain atau ruang dalam: x0, z0, 1/lebar, 1/dalam; kuat
 };
 export const BIT = `
 uniform vec3 uSM,uWM,uZen,uHor,uGlo;uniform vec4 uKab;uniform float uMalam,uBasah,uT,uAwan,uKilat;uniform highp sampler2D uDr;
@@ -16,16 +16,16 @@ vec3 cakra(vec3 d){float s=max(dot(d,uSM),0.);s*=s;return uHor+uGlo*(.55*s*s*s+.
 const C = THREE.ShaderChunk;
 // peta bayangan hanya butuh kedalaman, jadi warnanya tidak dihitung
 THREE.ShaderLib.depth.fragmentShader = '#include <common>\n#include <packing>\n#include <uv_pars_fragment>\n#include <map_pars_fragment>\n#include <alphamap_pars_fragment>\n#include <alphatest_pars_fragment>\n#include <logdepthbuf_pars_fragment>\n#include <clipping_planes_pars_fragment>\nvoid main(){vec4 diffuseColor=vec4(1.);\n#include <map_fragment>\n#include <alphamap_fragment>\n#include <alphatest_fragment>\ngl_FragColor=vec4(1.);}';
-C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vWP;\n#endif';
+C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vWP;varying float vKh;uniform highp sampler2D uKon;uniform highp vec4 uKonK;\n#endif'; // vKh: tinggi tanah di bawah titik ini (kontur)
 C.fog_vertex = `#ifdef USE_FOG
 vec4 wpF=vec4(transformed,1.);
 #ifdef USE_INSTANCING
 wpF=instanceMatrix*wpF;
 #endif
-vWP=(modelMatrix*wpF).xyz;
+vWP=(modelMatrix*wpF).xyz;vKh=textureLod(uKon,(vWP.xz-uKonK.xy)*uKonK.zw,0.).r;
 #endif`;
 C.fog_pars_fragment = `#ifdef USE_FOG
-varying vec3 vWP;
+varying vec3 vWP;varying float vKh;
 uniform highp sampler3D uLangit;uniform sampler2D uLampu,uLampuB;uniform vec4 uWB,uWB2;uniform vec3 uG1,uG2,uG3;uniform float uLampuK,uSorI;uniform vec4 uPijar;uniform vec3 uPijarW,uSorP,uSorD;${BIT}
 float visL(vec3 p){vec3 q=vec3((p.x+960.)/1760.,(p.y-2.)/132.,(p.z+700.)/1240.);if(q.x<0.||q.z<0.||q.x>1.||q.z>1.)return 1.;return mix(texture(uLangit,q).r,1.,smoothstep(.92,1.,q.y));}
 vec4 lampuL(vec3 p){vec2 q=vec2((p.x+960.)/1760.,(p.z+1060.)/1600.);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){q=(p.xz-uWB.xy)*uWB.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0,0,0,1);vec4 t=textureLod(uLampuB,q,0.);t.rgb*=t.rgb;if(uWB2.y>0.){vec3 g=textureLod(uLampuB,q+vec2(0.,.5),0.).rgb;g*=g;t.rgb+=g.x*uG1+g.y*uG2+g.z*uG3;}t.rgb*=uWB2.x;return t;}vec4 t=texture2D(uLampu,q);t.rgb*=t.rgb*1.6;return t;}
@@ -133,7 +133,7 @@ C.aomap_fragment = `
 #ifdef LAPIS
 vec3 lapis;float Fc;
 #endif
-{float vs=visL(vWP+normal*2.5+vec3(0,1.,0));vec4 lm=lampuL(vWP+normal*1.2);float dk=vWP.y,nl=smoothstep(3.4,5.5,dk);
+{float vs=visL(vWP+normal*2.5+vec3(0,1.-vKh,0));vec4 lm=lampuL(vWP+normal*1.2);float dk=vWP.y-vKh,nl=smoothstep(3.4,5.5,dk);
 #ifdef AO_TANAH
 float ag=mix(lm.a,1.,nl);
 #else
@@ -174,7 +174,7 @@ gl_FragColor=vec4(outgoingLight,diffuseColor.a);
 }
 const asliBC = THREE.Material.prototype.onBeforeCompile;
 // setiap material dunia memanggil ini supaya seragam bersama terpasang
-export function pasang(m, f, kunci = '') { const l = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { if (l !== asliBC) l.call(m, s, r); for (const k of ['uSM', 'uArah', 'uByB', 'uWM', 'uZen', 'uHor', 'uGlo', 'uKab', 'uMalam', 'uBasah', 'uT', 'uAwan', 'uLangit', 'uLampu', 'uLampuK', 'uKilat', 'uAng', 'uPijar', 'uPijarW', 'uSorP', 'uSorD', 'uSorI', 'uDr', 'uIrr', 'uCermin', 'uCerL', 'uBy0', 'uBy1', 'uBy2', 'uByN', 'uLaluC', 'uLaluM', 'uSSR', 'uFase', 'uLampuB', 'uWB', 'uWB2', 'uG1', 'uG2', 'uG3']) s.uniforms[k] = U[k]; s.fragmentShader = `#define TAP ${KUAL.tap || 4}\n` + (KUAL.halus ? '#define RINCI\n' : '') + (KUAL.ssr && !m.userData.tanpaSSR ? `#define SSR\n#define LANGKAH_S ${KUAL.ssr > 1 ? 26 : 16}\n#define RASIO_S ${KUAL.ssr > 1 ? 1.14 : 1.26}\n` : '') + s.fragmentShader; f && f(s, r); }; m.customProgramCacheKey = () => kunci + (KUAL.halus ? 'h' : 'k') + (KUAL.tap || 4) + (KUAL.ssr && !m.userData.tanpaSSR ? 's' + KUAL.ssr : ''); PASANG.add(m); return m; }
+export function pasang(m, f, kunci = '') { const l = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { if (l !== asliBC) l.call(m, s, r); for (const k of ['uSM', 'uArah', 'uByB', 'uWM', 'uZen', 'uHor', 'uGlo', 'uKab', 'uMalam', 'uBasah', 'uT', 'uAwan', 'uLangit', 'uLampu', 'uLampuK', 'uKilat', 'uAng', 'uPijar', 'uPijarW', 'uSorP', 'uSorD', 'uSorI', 'uDr', 'uIrr', 'uCermin', 'uCerL', 'uBy0', 'uBy1', 'uBy2', 'uByN', 'uLaluC', 'uLaluM', 'uSSR', 'uFase', 'uLampuB', 'uWB', 'uWB2', 'uG1', 'uG2', 'uG3', 'uKon', 'uKonK']) s.uniforms[k] = U[k]; s.fragmentShader = `#define TAP ${KUAL.tap || 4}\n` + (KUAL.halus ? '#define RINCI\n' : '') + (KUAL.ssr && !m.userData.tanpaSSR ? `#define SSR\n#define LANGKAH_S ${KUAL.ssr > 1 ? 26 : 16}\n#define RASIO_S ${KUAL.ssr > 1 ? 1.14 : 1.26}\n` : '') + s.fragmentShader; f && f(s, r); }; m.customProgramCacheKey = () => kunci + (KUAL.halus ? 'h' : 'k') + (KUAL.tap || 4) + (KUAL.ssr && !m.userData.tanpaSSR ? 's' + KUAL.ssr : ''); PASANG.add(m); return m; }
 export const PASANG = new Set(); // semua material dunia, supaya bisa disusun ulang saat mutu diganti
 export const KUAL = { halus: true };
 // ---------------- langit

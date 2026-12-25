@@ -1,4 +1,5 @@
 // Wahana yang bisa dinaiki di kota baru: bianglala dan kereta gantung. Alex duduk di kabin, kamera bebas dilihat ke segala arah.
+import { naik as tanahNaik } from './kontur.js';
 import * as THREE from 'three';
 import { P, kam, pindah, pakai } from './pemain.js';
 import { K } from './kendali.js';
@@ -21,7 +22,7 @@ async function selesai(sampai) { const n = naik; if (!n || n.usai) return; n.usa
 export function aksi() { if (!naik) return false; if (naik.t > 1.5) selesai(false); return true; }
 export function batal() { if (naik) { P.aman = naik.aman; naik = null; P.acara = null; P.kamAcara = null; P.rendah = false; } }
 export function daftarTempat(g, T, ada) {
-  G = g; const S = {}; for (const R of Wl.R) for (const [j, x, z, n] of R.w.tempat) S[j] = { x, z, n }; const y = 3.15;
+  G = g; const S = {}; for (const R of Wl.R) for (const [j, x, z, n] of R.w.tempat) S[j] = { x, z, n }; const y = 3.15; const th = q => tanahNaik(q.x, q.z);
   if (S.bianglala) { const s = S.bianglala, A = { x: s.x, y, z: s.z, h: .62 }; T({ id: 'bianglala', x: s.x, z: s.z, r: 1.5, warna: 0xff6ab8, ikon: 'main', nama: 'Bianglala', label: 'Naik bianglala Rp 20 rb', ada, aksi: () => mulai('kabin', A, 20, 'Bianglala Dermaga Ria') }); }
-  if (S.gondola && S.gondolaatas) { const a = S.gondola, b = S.gondolaatas, h = Math.atan2(a.x - b.x, a.z - b.z), A = { x: a.x, y: 3.1, z: a.z, h }, B = { x: b.x, y: 134.1, z: b.z, h: h + Math.PI }; A.ke = B; B.ke = A; A.tx = b.x; A.tz = b.z; B.tx = a.x; B.tz = a.z; for (const [id, q] of [['gondola', A], ['gondolaatas', B]]) T({ id, x: q.x, z: q.z, y: q === B ? q.y : undefined, yy: q === B ? q.y : undefined, dekat: q === B ? () => Math.abs(P.pos.y - q.y) < 2.5 : undefined, r: 1.6, warna: 0xff6ab8, ikon: 'kereta', nama: q === A ? 'Kereta Gantung' : 'Kereta Gantung (atas)', label: q === A ? 'Naik ke Puncak Cemara Rp 25 rb' : 'Turun ke kota Rp 25 rb', ada, aksi: () => mulai('lintas', q, 25, 'Kereta Gantung Awan') }); }
+  if (S.gondola && S.gondolaatas) { const a = S.gondola, b = S.gondolaatas, h = Math.atan2(a.x - b.x, a.z - b.z), A = { x: a.x, y: 3.1 + th(a), z: a.z, h }, B = { x: b.x, y: 134.1 + th(b), z: b.z, h: h + Math.PI }; A.ke = B; B.ke = A; A.tx = b.x; A.tz = b.z; B.tx = a.x; B.tz = a.z; for (const [id, q] of [['gondola', A], ['gondolaatas', B]]) T({ id, x: q.x, z: q.z, y: q === B ? q.y : undefined, yy: q === B ? q.y : undefined, dekat: q === B ? () => Math.abs(P.pos.y - q.y) < 2.5 : undefined, r: 1.6, warna: 0xff6ab8, ikon: 'kereta', nama: q === A ? 'Kereta Gantung' : 'Kereta Gantung (atas)', label: q === A ? 'Naik ke Puncak Cemara Rp 25 rb' : 'Turun ke kota Rp 25 rb', ada, aksi: () => mulai('lintas', q, 25, 'Kereta Gantung Awan') }); }
 }

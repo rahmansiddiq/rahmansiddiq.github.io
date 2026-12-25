@@ -1,6 +1,16 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.5.1', KODE = 42;
+export const VERSI = '3.6', KODE = 43;
 export const CATATAN = [
+  { versi: '3.6', tanggal: '26 Desember 2026', isi: [
+    'Tanah sekarang naik turun. Kota, pantai, dan pinggiran punya tanjakan dan turunan sampai 18 meter, dan jalan, gedung, serta pohon mengikutinya.',
+    'Jalan yang dulu putus kini tersambung. Jalan Tebing Layar turun dari Bukit Layar ke pantai, Jalan Pelana Awan menghubungkan puncak gunung dengan Kota Awan, dan gang di kampung nelayan bertemu jalan lingkar.',
+    'Resor Layar Senja dibuka di pantai Tanjung Layar, lengkap dengan kolam, dek kayu, dan payung pantai. Kamu bisa menginap semalam di sana.',
+    'Empat tempat tinggal baru bisa dibeli: Bungalo Resor Layar, Vila Pelana Awan, Vila Bukit Layar, dan Vila Cakrawala. Vila Bukit Layar dan Vila Cakrawala punya kolam renang sendiri.',
+    'Jalan gunung yang baru punya pagar pengaman yang menahan mobil.',
+    'Papan huruf Kota Awan pindah ke bawah jalan baru dan lebih jelas terlihat dari kota.',
+    'Data peta dipadatkan, jadi unduhan kota lebih kecil dan lebih cepat dari versi sebelumnya.',
+    'Simpanan lama tetap bisa dilanjutkan. Tempat terakhirmu disesuaikan dengan tanah yang baru.',
+  ] },
   { versi: '3.5.1', tanggal: '25 Desember 2026', isi: [
     'Polisi makin cerdas di setiap bintang. Bintang 2 mengepung dari beberapa sisi dan memotong jalan. Bintang 3 berlindung, menghadang, dan menebar ranjau paku. Bintang 4 dipandu helikopter dan memakai gas air mata. Bintang 5 punya penembak di helikopter.',
     'Helikopter polisi baru: baling-baling di tempatnya, tidak menembus gedung, dan bisa ditembak jatuh.',

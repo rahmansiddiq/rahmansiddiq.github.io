@@ -1,4 +1,5 @@
 // Pangkas Senja dan Tinta Samudra: muka toko di dinding bangunan, dan pintunya di peta.
+import { naik as tanahNaik } from './kontur.js';
 import * as THREE from 'three';
 import { pasang, U } from './inti.js';
 import { P } from './pemain.js';
@@ -22,7 +23,7 @@ function bangun(q) {
   const pm = bergambar(pn, .7); const pp = new THREE.Mesh(new THREE.BoxGeometry(3.9, .67, .10), [gl, gl, gl, gl, pm, gl]); pp.position.set(0, 2.72, .20); pp.castShadow = true; g.add(pp); g.papan = pm;
   if (cukur) { // tiang cukur yang berputar
     const t = kanvas(64, 128, c => { for (let i = -2; i < 6; i++) { c.fillStyle = ['#f6f2ea', '#c5202a', '#f6f2ea', '#1f4fa8'][(i + 4) % 4]; c.beginPath(); c.moveTo(0, i * 32); c.lineTo(64, i * 32 - 32); c.lineTo(64, i * 32); c.lineTo(0, i * 32 + 32); c.fill(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); const m = bergambar(t, .5), s = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .78, 20), m); s.position.set(2.08, 1.62, .32); g.add(s); tiang.push({ t, g }); for (const Y of [1.19, 2.05]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .10, 20), bh('#d8dadc', .2)); k.position.set(2.08, Y, .32); g.add(k); kt(.06, .06, .22, 2.08, Y, .19, gl); } g.tiang = m; }
-  g.position.set(x, y, z); g.rotation.y = h; g.updateMatrixWorld(true); g.visible = false; grup.add(g); return g;
+  g.position.set(x, y + tanahNaik(x, z), z); g.rotation.y = h; g.updateMatrixWorld(true); g.visible = false; grup.add(g); return g;
 }
 export const depan = q => { const [x, y, z, h] = q.p; return { id: q.id, r: q.r, n: q.n, nama: q.n, x: x + Math.cos(h) * 1.35 + Math.sin(h) * 1.05, y: 0, z: z - Math.sin(h) * 1.35 + Math.cos(h) * 1.05, h }; };
 export function init(g) { G = g; grup = new THREE.Group(); grup.name = 'salon'; g.scene.add(grup); }

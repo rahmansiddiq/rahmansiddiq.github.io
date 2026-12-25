@@ -1,4 +1,5 @@
-// Rumah yang bisa dibeli: tujuh alamat, tiga jenis isi. Di dalamnya bisa tidur, mandi, makan, nonton, dan menerima pacar.
+// Rumah yang bisa dibeli: sebelas alamat, tiga jenis isi. Di dalamnya bisa tidur, mandi, makan, nonton, dan menerima pacar.
+import { naik as tanahNaik } from './kontur.js';
 import * as THREE from 'three';
 import * as UI from './antarmuka.js';
 import * as Sr from './suara.js';
@@ -14,7 +15,12 @@ export const RUMAH = [
   { id: 'pusat', r: 'apartemen', n: 'Apartemen Pusat Kota', kota: 'Vyom City', h: 85000, p: [192.02, 3.16, -40.74, 1.568], w: '#2c3035' },
   { id: 'marina', r: 'apartemen', n: 'Apartemen Marina Karang', kota: 'Kota Karang', h: 115000, p: [1354, 3.15, 756.56, 3.136], w: '#1f4a5a' },
   { id: 'awan', r: 'vila', n: 'Vila Kota Awan', kota: 'Kota Awan', h: 190000, p: [-24.80, 3.15, 1422.82, 2.795], w: '#7a3a22' },
-  { id: 'teluk', r: 'vila', n: 'Vila Kolam Karang', kota: 'Kota Karang', h: 260000, p: [1200.53, 3.15, 723.58, -.07], w: '#7a4a2a' } ];
+  { id: 'teluk', r: 'vila', n: 'Vila Kolam Karang', kota: 'Kota Karang', h: 260000, p: [1200.53, 3.15, 723.58, -.07], w: '#7a4a2a' },
+  // vila dan bungalo di jalan bukit dan resor; tingginya sudah di atas kontur
+  { id: 'resor', r: 'apartemen', n: 'Bungalo Resor Layar', kota: 'Tanjung Layar', h: 98000, p: [-870.62, 3.6, -156.04, -3.142], w: '#2f6f6a', naik: 2 },
+  { id: 'pelana', r: 'vila', n: 'Vila Pelana Awan', kota: 'Kota Awan', h: 145000, p: [-86.12, 13.88, 1551.96, -3.142], w: '#5a3a26', naik: 2 },
+  { id: 'bukit', r: 'vila', n: 'Vila Bukit Layar', kota: 'Bukit Layar', h: 175000, p: [-689.29, 14.94, -205.99, 1.685], w: '#7a4a2a', naik: 2 },
+  { id: 'cakrawala', r: 'vila', n: 'Vila Cakrawala', kota: 'Bukit Layar', h: 225000, p: [-734.3, 13.25, -206.52, 1.245], w: '#26323a', naik: 2 } ];
 let G, H, S = () => ({}), grup = null; const M = {}; export const punya = id => !!S().rumah?.[id]; export const jumlah = () => Object.keys(S().rumah || {}).length;
 const papan = (q, milik, dia) => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d'); g.fillStyle = milik ? '#16324a' : '#c9302c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '800 74px system-ui, sans-serif'; { const t = milik ? dia ? `ALEX & ${Hb.PACAR[dia].nama.toUpperCase()}` : 'ALEX' : 'DIJUAL'; g.fillText(t, 256, 82, 470); } if (dia) { g.fillStyle = '#ff7aa8'; for (const x of [30, 482]) { g.beginPath(); g.moveTo(x, 34); g.bezierCurveTo(x - 26, 12, x - 22, -6, x, 12); g.bezierCurveTo(x + 22, -6, x + 26, 12, x, 34); g.fill(); } g.fillStyle = '#fff'; } g.font = '600 34px system-ui, sans-serif'; g.fillText(milik ? q.n : 'Rp ' + UI.uang(q.h), 256, 134, 480); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 // plakat nama yang melayang di atas pintu rumah tempat pacar tinggal
@@ -32,5 +38,5 @@ export async function beli(q) { if (P.uang < q.h) { UI.pesan(`Uangmu kurang. Har
 async function pintu(q) { if (punya(q.id)) { S().rumahKini = q.id; masuk(q.r, depan(q)); return; } const n = await UI.daftar(q.n, [{ i: 'rumah', b: 'Beli rumah ini', t: `${JENIS_R[q.r]} ${q.kota}.`, h: q.h, l: 'Beli' }, { i: 'info', b: 'Lihat-lihat dulu', t: 'Masuk sebentar tanpa membeli.', l: 'Masuk', bebas: 1 }]); if (n === 0) beli(q); else if (n === 1) masuk(q.r, depan(q), { lihat: true }); }
 export async function agen() { // dari HP: daftar rumah
   const n = await UI.daftar('Agen Rumah', RUMAH.map(q => ({ i: 'rumah', b: q.n, t: `${q.kota}. ${JENIS_R[q.r]}`, h: punya(q.id) ? 0 : 0, l: punya(q.id) ? 'Pasang tujuan' : `Lihat, ${UI.uang(q.h)}`, bebas: 1 })), { ket: 'Pilih rumah untuk memasang tujuan di peta. Rumah dibeli di depan pintunya.' }); if (n == null) return; const d = depan(RUMAH[n]); G.gpsTitik = { x: d.x, z: d.z }; H.hitungGps(); UI.pesan(`Tujuan dipasang: ${RUMAH[n].n}.`, 'peta'); }
-export function buat(h) { H = h; G = h.G; S = () => h.simpanan; }
-export function tempat(T, luar, scene) { grup = new THREE.Group(); grup.name = 'rumahAlex'; scene.add(grup); for (const q of RUMAH) { const d = depan(q); T({ id: 'rm_' + q.id, x: d.x, z: d.z, r: 1.25, warna: 0x9a8cff, get ikon() { return punya(q.id) && Hb.penghuni(q.id) ? 'hati' : 'rumah'; }, get nama() { const d = punya(q.id) && Hb.tamu(q.id); return d ? `${q.n} (${Hb.PACAR[d].nama})` : q.n; }, get label() { const d = punya(q.id) && Hb.tamu(q.id); return d ? `Masuk rumah, ada ${Hb.PACAR[d].nama}` : punya(q.id) ? 'Masuk rumah' : 'Lihat rumah dijual'; }, get st() { return !punya(q.id); }, ada: luar, aksi: () => pintu(q) }); } }
+export function buat(h) { for (const q of RUMAH) if (!q.naik) { q.naik = 1; q.p[1] += tanahNaik(q.p[0], q.p[2]); } H = h; G = h.G; S = () => h.simpanan; }
+export function tempat(T, luar, scene) { grup = new THREE.Group(); grup.name = 'rumahAlex'; scene.add(grup); for (const q of RUMAH) { const d = depan(q); T({ id: 'rm_' + q.id, x: d.x, z: d.z, y: q.naik === 2 ? d.y : undefined, r: 1.25, warna: 0x9a8cff, get ikon() { return punya(q.id) && Hb.penghuni(q.id) ? 'hati' : 'rumah'; }, get nama() { const d = punya(q.id) && Hb.tamu(q.id); return d ? `${q.n} (${Hb.PACAR[d].nama})` : q.n; }, get label() { const d = punya(q.id) && Hb.tamu(q.id); return d ? `Masuk rumah, ada ${Hb.PACAR[d].nama}` : punya(q.id) ? 'Masuk rumah' : 'Lihat rumah dijual'; }, get st() { return !punya(q.id); }, ada: luar, aksi: () => pintu(q) }); } }

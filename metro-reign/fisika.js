@@ -3,6 +3,7 @@ import { tambalFisik } from './tambal.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { ambil } from './bumi.js';
+import { naik } from './kontur.js';
 import { GRUP, grup } from './kendaraan.js';
 export let W; export const RP = RAPIER; const DN = { x: 0, y: -1, z: 0 }; let ray;
 export const benda = new Map(); // collider perabot -> {k,i}
@@ -29,7 +30,7 @@ export const buangPotongan = c => W.removeCollider(c, false);
 const GS = () => grup(0xffff, GRUP.statis);
 export function tinggi(x, z, y = 200, jauh = 260) { ray.origin.x = x; ray.origin.y = y; ray.origin.z = z; ray.dir = DN; const h = W.castRay(ray, jauh, false, undefined, GS()); return h ? y - h.timeOfImpact : -8; }
 // tinggi jalan/trotoar di sekitar ketinggian y (tidak menempel ke atap)
-export const lantai = (x, z, y = 5) => tinggi(x, z, y + 1.2, 14);
+export const lantai = (x, z, y = 5 + naik(x, z)) => tinggi(x, z, y + 1.2, 14);
 const r2 = { origin: { x: 0, y: 0, z: 0 }, dir: { x: 0, y: 0, z: 0 } };
 export function sinar(a, d, L, mask = GRUP.statis, kecuali) { r2.origin.x = a.x; r2.origin.y = a.y; r2.origin.z = a.z; r2.dir.x = d.x; r2.dir.y = d.y; r2.dir.z = d.z; return W.castRayAndGetNormal(new RAPIER.Ray(r2.origin, r2.dir), L, true, undefined, grup(0xffff, mask), undefined, kecuali); }
 const dv = new THREE.Vector3();
