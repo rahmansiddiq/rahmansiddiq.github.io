@@ -49,6 +49,7 @@ export const DAFTAR = [
     ['GUDANGSENJATA', 'Semua senjata dan peluru', () => { for (const n in SENJATA) if (n !== 'tangan' && !SENJATA[n].rahasia) { const S = SENJATA[n]; if (S.lempar) beri(n, 10); else beri(n, S.dekat ? 0 : S.mag * 8); } if (P.mode === 'kaki') P.roda = true; return K.sentuh ? 'Semua senjata siap. Ketuk yang mau dipakai' : 'Semua senjata siap. Tahan Q untuk memilih'; }],
     ['PELURUBANJIR', 'Peluru tidak pernah habis', () => saklar('peluru', 'Peluru tidak akan habis', 'Peluru kembali terbatas')]]],
   ['Polisi', [
+    ['ULANGDARIKLINIK', 'Kembali ke klinik, sehat penuh dan tanpa bintang', () => { if (G.dalam) return [0, 'Keluar dulu dari ruangan']; if (P.mode === 'terjun') return [0, 'Tunggu sampai mendarat']; G.akhiri('ulang'); return 'Kembali ke klinik'; }],
     ['BERSIHNAMA', 'Hapus semua bintang', () => { Pl.bersih(); return 'Namamu bersih'; }],
     ['BURONAN', 'Tambah satu bintang', () => { Pl.naikkan(Math.min(5, Pl.S.level + 1)); return 'Polisi makin marah'; }],
     ['POLISILIBUR', 'Polisi tidak pernah mengejar', () => saklar('libur', 'Polisi sedang libur', 'Polisi masuk kerja lagi')]]],

@@ -1,6 +1,17 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.5', KODE = 40;
+export const VERSI = '3.5.1', KODE = 42;
 export const CATATAN = [
+  { versi: '3.5.1', tanggal: '25 Desember 2026', isi: [
+    'Polisi makin cerdas di setiap bintang. Bintang 2 mengepung dari beberapa sisi dan memotong jalan. Bintang 3 berlindung, menghadang, dan menebar ranjau paku. Bintang 4 dipandu helikopter dan memakai gas air mata. Bintang 5 punya penembak di helikopter.',
+    'Helikopter polisi baru: baling-baling di tempatnya, tidak menembus gedung, dan bisa ditembak jatuh.',
+    'Pesawat bisa mundur: tahan rem saat berhenti. Pesawat besar di bandara parkir menghadap landasan. Pesawat yang tersangkut ditarik ke tempat lapang.',
+    'Vermak dan bengkel menampilkan bagian mobil yang sedang diubah. Mesin, turbo, nitro, dan pelat bodi terlihat menembus bodi. Geser layar untuk memutar mobil.',
+    'Lampu kolong sekarang selebar bodi mobil.',
+    'Memancing tidak error lagi. Badan bisa berputar dan melangkah untuk mencari arah, dan titik jatuh umpan terlihat.',
+    'Papan dan tiang di tengah jalan disingkirkan. Dermaga di dekat bianglala tergambar di peta.',
+    'Pintu mobil berayun, terbanting, dan berbunyi saat naik dan turun. Truk, angkot, pemadam, dan ambulans punya pintu yang benar-benar terbuka.',
+    'Kamera tidak lagi masuk ke badan bus atau truk di dekatmu. Sopir di mobil dekat sekarang orang sungguhan.',
+    'Kode baru ULANGDARIKLINIK: kembali ke klinik dengan kesehatan penuh dan tanpa bintang.'] },
   { versi: '3.5', tanggal: '25 Desember 2026', isi: [
     'Misi, kerja, dan balapan hanya mulai kalau kamu mendatangi tandanya, membaca kartunya, lalu menekan Mulai. Tidak ada lagi misi yang tiba-tiba berjalan di jalan. Saat misi berjalan ada tombol silang untuk berhenti.',
     '98 kolam di kota sekarang kolam sungguhan: berair, berdinding, bertangga, dan bisa direnangi.',
