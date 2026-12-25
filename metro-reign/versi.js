@@ -1,6 +1,18 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.4.1', KODE = 39;
+export const VERSI = '3.5', KODE = 40;
 export const CATATAN = [
+  { versi: '3.5', tanggal: '25 Desember 2026', isi: [
+    'Misi, kerja, dan balapan hanya mulai kalau kamu mendatangi tandanya, membaca kartunya, lalu menekan Mulai. Tidak ada lagi misi yang tiba-tiba berjalan di jalan. Saat misi berjalan ada tombol silang untuk berhenti.',
+    '98 kolam di kota sekarang kolam sungguhan: berair, berdinding, bertangga, dan bisa direnangi.',
+    'Pohon, lampu, dan benda lain dikeluarkan dari badan jalan. Garis lajur, panah, dan zebra cross digambar ulang di semua persimpangan.',
+    'Kode KIAMAT dibuat ulang: massa dengan spanduk, barikade terbakar, mobil dibakar dan dijarah, polisi bertameng dengan gas air mata, asap di seluruh kota, dan suara massa.',
+    'Kendali mobil dan motor lebih ringan saat mengerem sambil berbelok. Jempol bisa digeser dari gas ke rem tanpa diangkat, pedal lebih besar, dan ada pilihan setir pakai tombol di Pengaturan.',
+    'Masuk dan keluar kendaraan sekarang berjalan ke pintu, membukanya, duduk, lalu menutupnya.',
+    'Animasi baru untuk makan, minum, mandi, mendapat ikan, selfie, pangkas rambut, tato, dan membeli baju.',
+    'Pacar dijemput dulu di tempatnya sebelum dibawa ke rumah. Rumah tempat dia tinggal ditandai dengan namanya. Percakapan baru yang lebih wajar, mandi berdua, dan tombol Lewati di adegan berdua.',
+    'Menu utama baru, tab HP berlabel, dan daftar kode yang langsung jalan dengan sekali ketuk.',
+    'Malam diterangi lampu jalan yang hangat, bayangan dan pohon tidak lagi terlalu gelap, dan aspal punya tambalan serta retakan.',
+    'Game ini sekarang ditandai 18+. Umur ditanyakan sekali saat pertama dibuka.'] },
   { versi: '3.4.1', tanggal: '25 Desember 2026', isi: ['Kode KIAMAT sekarang murni kerusuhan: warga berkelahi, baku tembak, dan membakar mobil dengan botol api di mana-mana. Meteor dan langit merah dihapus.', 'Perbaikan bug lama: warga yang mulai berkelahi di dekat tembok bisa merusak posisi mobil dan orang di sekitarnya, lalu membuat game macet atau orang terlempar jauh.', 'Bangkai motor yang meledak tidak lagi berputar terlalu kencang.'] },
   { versi: '3.4', tanggal: '25 Desember 2026', isi: [
     'Kode BANTENGBESI memanggil tank Banteng: menara berputar mengikuti pandangan, meriam dan senapan mesin, dan mobil yang digilas menjadi pipih.',
