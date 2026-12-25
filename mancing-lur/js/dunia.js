@@ -10,14 +10,14 @@ export const CUACA={
  kabut:{n:'Berkabut',el:16,az:-50,zen:'#a9b7bd',hor:'#ccd3d2',sun:'#ffe2b4',is:2.1,ih:.95,awan:.6,wA:'#dfe4e4',wB:'#b3bcbf',fog:.017,amp:.4,hujan:0,ex:.86,gigit:1.35},
  malam:{n:'Malam',el:33,az:-18,zen:'#050a1c',hor:'#1d3358',sun:'#a9c4ff',is:1.25,ih:1.1,awan:.36,wA:'#33425f',wB:'#0c1426',fog:.0016,amp:.7,hujan:0,ex:1.35,gigit:1.6}};
 export const SPOT=[
- {id:'raja',n:'Raja Ampat',neg:'Indonesia',lat:-.5,lon:130.6,mode:'pantai',bio:'tropis',lv:1,air:['#03435c','#1fb5b0'],cu:'cerah',ikan:['kerapu','kakap','barakuda','gt'],ket:'Jalan bebas di pasir putih, bisa masuk air sampai lutut.'},
- {id:'natuna',n:'Laut Natuna',neg:'Indonesia',lat:4.2,lon:108.3,mode:'kapal',bio:'laut',lv:4,air:['#03304f','#0e7c96'],cu:'senja',ikan:['tenggiri','barakuda','tuna','marlin'],ket:'Mancing dari kapal nelayan. Geser ke haluan, buritan, kiri, atau kanan.'},
- {id:'lofoten',n:'Lofoten',neg:'Norwegia',lat:68.1,lon:13.7,mode:'dermaga',bio:'fjord',lv:7,air:['#052c38','#1b5f66'],cu:'mendung',ikan:['kod','salmon','halibut'],ket:'Dermaga kayu di fjord bersalju.'},
- {id:'moraine',n:'Danau Moraine',neg:'Kanada',lat:51.3,lon:-116.2,mode:'dermaga',bio:'pinus',lv:3,air:['#046079','#2cc3c4'],cu:'cerah',ikan:['trout','pike','tembaga'],ket:'Danau tenang dikelilingi pinus. Ikan mudah terlihat menyambar.'},
- {id:'amazon',n:'Sungai Amazon',neg:'Brasil',lat:-3.3,lon:-60.2,mode:'sungai',bio:'rimba',lv:9,air:['#2b2410','#7a6430'],cu:'kabut',ikan:['piranha','bass','arapaima'],ket:'Tepi sungai berlumpur. Senar mudah putus oleh gigi piranha.'},
- {id:'florida',n:'Florida Keys',neg:'Amerika Serikat',lat:24.6,lon:-81.3,mode:'kapal',bio:'laut',lv:12,air:['#045a78','#22b9bd'],cu:'cerah',ikan:['mahi','barakuda','tarpon'],ket:'Perairan dangkal biru muda, tarpon melompat saat ditarik.'},
- {id:'biwa',n:'Danau Biwa',neg:'Jepang',lat:35.3,lon:136.1,mode:'dermaga',bio:'gugur',lv:15,air:['#0c3a44','#3d8a86'],cu:'kabut',ikan:['mas','bass','koi'],ket:'Musim gugur. Kabarnya ada koi emas purba di sini.'},
- {id:'karang',n:'Great Barrier Reef',neg:'Australia',lat:-16.9,lon:146.2,mode:'pantai',bio:'tropis',lv:18,air:['#04517a','#2ccfc6'],cu:'senja',ikan:['sunu','gt','barakuda','marlin'],ket:'Pantai karang dengan ikan besar dekat tepi.'}];
+ {id:'raja',n:'Raja Ampat',neg:'Indonesia',lat:-.5,lon:130.6,mode:'pantai',bio:'tropis',lv:1,air:['#03435c','#1fb5b0'],cu:'cerah',ikan:['kerapu','kakap','kakatua','barakuda','gt'],ket:'Jalan bebas di pasir putih, bisa masuk air sampai lutut.'},
+ {id:'natuna',n:'Laut Natuna',neg:'Indonesia',lat:4.2,lon:108.3,mode:'kapal',bio:'laut',lv:4,air:['#03304f','#0e7c96'],cu:'senja',ikan:['tenggiri','cakalang','barakuda','tuna','layaran','marlin'],ket:'Mancing dari kapal nelayan. Geser ke haluan, buritan, kiri, atau kanan.'},
+ {id:'lofoten',n:'Lofoten',neg:'Norwegia',lat:68.1,lon:13.7,mode:'dermaga',bio:'fjord',lv:7,air:['#052c38','#1b5f66'],cu:'mendung',ikan:['kod','salmon','redfish','halibut','halibutat'],ket:'Dermaga kayu di fjord bersalju.'},
+ {id:'moraine',n:'Danau Moraine',neg:'Kanada',lat:51.3,lon:-116.2,mode:'dermaga',bio:'pinus',lv:3,air:['#046079','#2cc3c4'],cu:'cerah',ikan:['trout','brook','pike','tembaga'],ket:'Danau tenang dikelilingi pinus. Ikan mudah terlihat menyambar.'},
+ {id:'amazon',n:'Sungai Amazon',neg:'Brasil',lat:-3.3,lon:-60.2,mode:'sungai',bio:'rimba',lv:9,air:['#2b2410','#7a6430'],cu:'kabut',ikan:['piranha','bass','arowana','redtail','arapaima'],ket:'Tepi sungai berlumpur. Senar mudah putus oleh gigi piranha.'},
+ {id:'florida',n:'Florida Keys',neg:'Amerika Serikat',lat:24.6,lon:-81.3,mode:'kapal',bio:'laut',lv:12,air:['#045a78','#22b9bd'],cu:'cerah',ikan:['ekorkuning','mahi','barakuda','permit','tarpon'],ket:'Perairan dangkal biru muda, tarpon melompat saat ditarik.'},
+ {id:'biwa',n:'Danau Biwa',neg:'Jepang',lat:35.3,lon:136.1,mode:'dermaga',bio:'gugur',lv:15,air:['#0c3a44','#3d8a86'],cu:'kabut',ikan:['mas','bass','lmb','lele','koi'],ket:'Musim gugur. Kabarnya ada koi emas purba di sini.'},
+ {id:'karang',n:'Great Barrier Reef',neg:'Australia',lat:-16.9,lon:146.2,mode:'pantai',bio:'tropis',lv:18,air:['#04517a','#2ccfc6'],cu:'senja',ikan:['sunu','emperor','barakuda','barramundi','gt','marlin'],ket:'Pantai karang dengan ikan besar dekat tepi.'}];
 
 const LANGIT=`uniform vec3 uSun,uZen,uHor,uSunC,uWA,uWB;uniform float uAwan,uT,uMalam;uniform sampler2D uN,uAw;
 vec3 langit(vec3 d,float halus){float y=max(d.y,0.);vec3 c=mix(uHor,uZen,pow(clamp(y*1.25,0.,1.),.52));

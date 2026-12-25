@@ -4,70 +4,69 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const C=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 export const TIER={biasa:['Biasa','#9fb0b3',1],langka:['Langka','#4fb8e8',2],epik:['Epik','#b48bff',3],legendaris:['Legendaris','#ffc23d',4],mitos:['Mitos','#ff6b5e',5]};
 // tinggi: tebal badan / panjang; ekor: garpu, bulan, kipas
+// baru:1 ikan tambahan (tidak mengurangi peluang ikan yang dicari cerita), dasar:1 ikan dasar, tidak melompat
 export const IKAN={
- kerapu:{n:'Kerapu macan',r:'biasa',kg:[1,9],cm:[35,95],t:.34,w:.5,ekor:'kipas',a:'#5b3a24',b:'#b98f63',pola:'bintik',p:'#33190c',har:28},
- kakap:{n:'Kakap merah',r:'biasa',kg:[1,8],cm:[30,85],t:.37,w:.42,ekor:'garpu',a:'#b3301f',b:'#f0b09c',pola:'polos',p:'#8e1f14',har:34},
- barakuda:{n:'Barakuda',r:'langka',kg:[3,20],cm:[70,160],t:.15,w:.75,ekor:'garpu',a:'#34474e',b:'#dfe8e8',pola:'belang',p:'#1d2b30',har:26},
- gt:{n:'Giant trevally',r:'epik',kg:[8,48],cm:[70,150],t:.38,w:.4,ekor:'bulan',a:'#4c5a63',b:'#dfe5e6',pola:'polos',p:'#20282c',har:42},
- tenggiri:{n:'Tenggiri',r:'biasa',kg:[2,18],cm:[60,150],t:.17,w:.62,ekor:'bulan',a:'#1f4b63',b:'#e8eef0',pola:'belang',p:'#27556b',har:30},
- tuna:{n:'Tuna sirip kuning',r:'epik',kg:[15,95],cm:[90,200],t:.28,w:.72,ekor:'bulan',a:'#12283f',b:'#e4e4dc',pola:'polos',p:'#d9a514',sirip:'#f0b81c',har:48},
- marlin:{n:'Marlin biru',r:'legendaris',kg:[80,380],cm:[210,420],t:.19,w:.7,ekor:'bulan',a:'#10305c',b:'#d9e3ea',pola:'belang',p:'#2b6ea8',paruh:1,layar:1,har:36},
- mahi:{n:'Mahi-mahi',r:'langka',kg:[4,24],cm:[70,150],t:.27,w:.36,ekor:'garpu',a:'#0f7f8c',b:'#e6d23a',pola:'bintik',p:'#1b5fa8',layar:.6,sirip:'#2a86b8',har:33},
- tarpon:{n:'Tarpon',r:'legendaris',kg:[25,120],cm:[120,230],t:.26,w:.45,ekor:'garpu',a:'#40545c',b:'#f2f5f4',pola:'sisik',p:'#8a9aa0',har:22},
- kod:{n:'Kod Atlantik',r:'biasa',kg:[2,25],cm:[50,130],t:.23,w:.7,ekor:'kipas',a:'#6b5a34',b:'#d9cfae',pola:'bintik',p:'#4a3a1c',har:20},
- salmon:{n:'Salmon Atlantik',r:'langka',kg:[3,22],cm:[60,125],t:.23,w:.58,ekor:'garpu',a:'#3f5560',b:'#e9ecea',pola:'titik',p:'#141c20',har:38},
- halibut:{n:'Pollock emas',r:'epik',kg:[4,18],cm:[60,110],t:.25,w:.55,ekor:'garpu',a:'#7a6a1e',b:'#f0dc86',pola:'polos',p:'#4a4010',har:60},
- trout:{n:'Trout pelangi',r:'biasa',kg:[1,9],cm:[30,80],t:.24,w:.55,ekor:'kipas',a:'#56683a',b:'#e6dcc4',pola:'titik',p:'#1d2413',strip:'#d8566a',har:24},
- pike:{n:'Pike utara',r:'langka',kg:[3,18],cm:[60,130],t:.16,w:.62,ekor:'garpu',a:'#455226',b:'#d8d49a',pola:'bintik',p:'#c8c67a',har:27},
- tembaga:{n:'Lake trout raksasa',r:'legendaris',kg:[15,32],cm:[95,135],t:.26,w:.62,ekor:'garpu',a:'#33424a',b:'#e2b58a',pola:'titik',p:'#e8e4cf',sirip:'#d9763a',har:70},
- piranha:{n:'Piranha merah',r:'biasa',kg:[1,3],cm:[20,38],t:.56,w:.32,ekor:'garpu',a:'#4a5358',b:'#d6432a',pola:'titik',p:'#9ab0b8',har:36},
- bass:{n:'Peacock bass',r:'langka',kg:[2,12],cm:[40,85],t:.33,w:.46,ekor:'kipas',a:'#5d7a1e',b:'#f0c63a',pola:'belang',p:'#1c2408',sirip:'#e0552a',har:35},
- arapaima:{n:'Arapaima',r:'legendaris',kg:[50,200],cm:[150,300],t:.17,w:.72,ekor:'kipas',a:'#33443f',b:'#c9553c',pola:'sisik',p:'#a83222',har:24},
- mas:{n:'Ikan mas',r:'biasa',kg:[2,16],cm:[40,95],t:.34,w:.6,ekor:'garpu',a:'#6b5226',b:'#e2c27a',pola:'sisik',p:'#3f2f12',har:18},
- koi:{n:'Koi emas purba',r:'mitos',kg:[18,40],cm:[90,130],t:.32,w:.62,ekor:'garpu',a:'#f0a51a',b:'#fff0c8',pola:'koi',p:'#e8421c',sirip:'#ffe2a0',har:160},
- sunu:{n:'Kerapu sunu',r:'langka',kg:[2,14],cm:[40,100],t:.29,w:.52,ekor:'kipas',a:'#c43a22',b:'#f2a88c',pola:'titik',p:'#3fa0e0',har:46}};
-function kulit(k){const o=IKAN[k],[c,x]=C(1024,512),[b,y]=C(1024,512);const g=x.createLinearGradient(0,0,0,512);
-  g.addColorStop(0,o.a);g.addColorStop(.32,o.a);g.addColorStop(.62,o.b);g.addColorStop(1,o.b);x.fillStyle=g;x.fillRect(0,0,1024,512);
-  const R=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();
-  if(o.strip){x.globalAlpha=.6;const s=x.createLinearGradient(0,210,0,310);s.addColorStop(0,o.strip+'00');s.addColorStop(.5,o.strip);s.addColorStop(1,o.strip+'00');x.fillStyle=s;x.fillRect(0,210,1024,100);x.globalAlpha=1}
-  x.fillStyle=o.p;x.strokeStyle=o.p;
-  if(o.pola=='bintik')for(let i=0;i<230;i++){x.globalAlpha=.25+R()*.5;x.beginPath();x.ellipse(R()*1024,R()*400,6+R()*20,5+R()*12,R()*3,0,7);x.fill()}
-  if(o.pola=='titik')for(let i=0;i<420;i++){x.globalAlpha=.75;x.beginPath();x.arc(R()*1024,R()*R()*470,2+R()*4.5,0,7);x.fill()}
-  if(o.pola=='belang')for(let i=0;i<20;i++){x.globalAlpha=.5;x.lineWidth=10+R()*10;x.beginPath();const a=90+i*46;x.moveTo(a,20);x.bezierCurveTo(a-14,110,a+16,170,a-6,260+R()*60);x.stroke()}
-  if(o.pola=='koi')for(let i=0;i<11;i++){x.globalAlpha=.92;x.beginPath();const a=60+i*88,h=60+R()*150;for(let j=0;j<=14;j++){const t=j/14*6.283,r=38+R()*30;x.lineTo(a+Math.cos(t)*r*1.4,h+Math.sin(t)*r)}x.fill()}
-  x.globalAlpha=1;y.fillStyle='#808080';y.fillRect(0,0,1024,512);
-  const u=o.pola=='sisik'?26:13;for(let j=0;j*u*.5<512;j++)for(let i=0;i<1024/u+1;i++){const px=i*u+(j%2)*u/2,py=j*u*.5;if(px>830)continue;
-    x.strokeStyle=o.pola=='sisik'?o.p+'99':'rgba(0,0,0,.13)';x.lineWidth=o.pola=='sisik'?2:1;x.beginPath();x.arc(px,py,u*.55,-1.3,1.3);x.stroke();
-    y.strokeStyle='#3a3a3a';y.lineWidth=1.6;y.beginPath();y.arc(px,py,u*.55,-1.3,1.3);y.stroke()}
-  // tutup insang, mulut
-  x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=5;x.beginPath();x.ellipse(850,250,38,150,0,-1.35,1.35,true);x.stroke();y.strokeStyle='#111';y.lineWidth=7;y.beginPath();y.ellipse(850,250,38,150,0,-1.35,1.35,true);y.stroke();
-  x.strokeStyle='rgba(20,5,5,.75)';x.lineWidth=4;x.beginPath();x.moveTo(1024,292);x.quadraticCurveTo(985,300,962,330);x.stroke();
-  const T=(q,s)=>{const t=new THREE.CanvasTexture(q);if(s)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};return[T(c,1),T(b)]}
-function siripTex(col){const[c,x]=C(128,128);x.fillStyle=col;x.globalAlpha=.86;x.fillRect(0,0,128,128);x.globalAlpha=.5;x.strokeStyle='#1a1410';for(let i=0;i<18;i++){x.lineWidth=1.4;x.beginPath();x.moveTo(i*7.4,0);x.lineTo(i*7.4,128);x.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-const memo={};
-// panjang 1 satuan, kepala ke +x
-export function ikan(k){if(!memo[k]){const o=IKAN[k],n=44,m=28,P=[],U=[],I=[];
-  const prof=t=>{const f=Math.pow(Math.sin(Math.PI*Math.pow(t,1.32)),.72);return Math.max(.075*(1-THREE.MathUtils.smoothstep(t,.1,.5))+.02,f)*(1)};
-  for(let i=0;i<=n;i++){const t=i/n,h=prof(t)*o.t*.5*(t>.985?.55:1),w=h*o.w*(.55+.6*Math.min(1,t*1.8));
-    for(let j=0;j<=m;j++){const a=j/m*Math.PI*2,c=Math.cos(a),s=Math.sin(a);P.push(t-.5,c*h+(c<0?-.0:.0)-h*.06,Math.sign(s)*Math.pow(Math.abs(s),.85)*w);U.push(t,1-(1-c)/2)}}
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j;I.push(a,a+m+1,a+1,a+1,a+m+1,a+m+2)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
-  const tail=new THREE.SphereGeometry(o.t*.012+.004,4,4);
-  const fin=(pts,z=0)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));const q=new THREE.ShapeGeometry(s,6);const a=q.attributes.position,u=q.attributes.uv;q.computeBoundingBox();const b=q.boundingBox;for(let i=0;i<a.count;i++)u.setXY(i,(a.getX(i)-b.min.x)/(b.max.x-b.min.x)*.9,(a.getY(i)-b.min.y)/(b.max.y-b.min.y));return q};
-  const curve=(p)=>{const c=new THREE.SplineCurve(p.map(q=>new THREE.Vector2(...q)));return c.getPoints(24).map(v=>[v.x,v.y])};
-  const H=o.t*.5,top=t=>prof(t)*H*.93,F=[];const L=o.layar||0;
-  F.push(fin([[-.2,top(.3)*.8],...curve([[-.2,top(.3)],[-.02,top(.48)+H*.32],[.13,top(.63)+H*(.55+L*1.5)],[.2,top(.7)+H*(.42+L*1.3)],[.26,top(.76)]]),[.2,top(.7)*.7]]));
-  F.push(fin([[-.33,-top(.17)*.7],...curve([[-.36,-top(.14)*.9],[-.27,-top(.23)-H*.5],[-.16,-top(.34)*.95]])]));
-  const e={garpu:[[-.44,.03],[-.56,H*.78],[-.68,H*1.05],[-.585,0],[-.68,-H*1.05],[-.56,-H*.78],[-.44,-.03]],bulan:[[-.45,.018],[-.53,H*.75],[-.62,H*1.35],[-.54,0],[-.62,-H*1.35],[-.53,-H*.75],[-.45,-.018]],kipas:[[-.43,.05],[-.53,H*.6],[-.62,H*.55],[-.655,0],[-.62,-H*.55],[-.53,-H*.6],[-.43,-.05]]}[o.ekor];
-  F.push(fin(e));
-  for(const s of[1,-1]){const q=fin(curve([[0,.02],[-.07,.036],[-.14,0],[-.08,-.024],[0,-.02]]));q.scale(1,Math.min(1.1,o.t*2.8),1);q.rotateY(-s*.45);q.translate(.21,-H*.34,s*H*o.w*1.02);F.push(q);
-    const v=fin([[0,0],[-.05,-H*.5],[-.11,-H*.35],[-.08,0]]);v.rotateX(-s*.4);v.translate(.12,-top(.6)*.93,s*.012);F.push(v)}
-  const[mp,bp]=kulit(k);const M=[new THREE.MeshPhysicalMaterial({map:mp,bumpMap:bp,bumpScale:1.2,roughness:.34,metalness:.28,clearcoat:.7,clearcoatRoughness:.2}),new THREE.MeshStandardMaterial({map:siripTex(o.sirip||o.a),side:2,roughness:.45,transparent:true})];
-  memo[k]={g,f:mergeGeometries(F.map(q=>q.index?q.toNonIndexed():q)),M,o,H,prof}}
-  const{g,f,M,o,H,prof}=memo[k],G=new THREE.Group();for(const[a,m]of[[g,M[0]],[f,M[1]]]){const x=new THREE.Mesh(a,m);x.castShadow=true;G.add(x)}
-  const ex=.385,hh=prof(ex+.5)*H,r=Math.min(.02,hh*.24);for(const s of[1,-1]){const a=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshStandardMaterial({color:o.r=='mitos'?'#fff':'#d9c06a',roughness:.1}));a.position.set(ex,hh*.28,s*hh*o.w*1.02);a.scale.z=.6;G.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(r*.62,12,10),new THREE.MeshStandardMaterial({color:'#050505',roughness:.05}));b.position.copy(a.position);b.position.z+=s*r*.34;b.scale.z=.6;G.add(b)}
-  if(o.paruh){const p=new THREE.Mesh(new THREE.ConeGeometry(.013,.3,10),M[0]);p.rotation.z=-Math.PI/2;p.position.set(.62,0,0);p.castShadow=true;G.add(p)}
-  return G}
+ kerapu:{n:'Kerapu macan',r:'biasa',kg:[1,9],cm:[35,95],t:.34},
+ kakap:{n:'Kakap merah',r:'biasa',kg:[1,8],cm:[30,85],t:.37},
+ barakuda:{n:'Barakuda',r:'langka',kg:[3,20],cm:[70,160],t:.15},
+ gt:{n:'Giant trevally',r:'epik',kg:[8,48],cm:[70,150],t:.38},
+ tenggiri:{n:'Tenggiri',r:'biasa',kg:[2,18],cm:[60,150],t:.17},
+ tuna:{n:'Tuna sirip kuning',r:'epik',kg:[15,95],cm:[90,200],t:.28},
+ marlin:{n:'Marlin biru',r:'legendaris',kg:[80,380],cm:[210,420],t:.19},
+ mahi:{n:'Mahi-mahi',r:'langka',kg:[4,24],cm:[70,150],t:.27},
+ tarpon:{n:'Tarpon',r:'legendaris',kg:[25,120],cm:[120,230],t:.26},
+ kod:{n:'Kod Atlantik',r:'biasa',kg:[2,25],cm:[50,130],t:.23,dasar:1},
+ salmon:{n:'Salmon Atlantik',r:'langka',kg:[3,22],cm:[60,125],t:.23},
+ halibut:{n:'Pollock emas',r:'epik',kg:[4,18],cm:[60,110],t:.25},
+ trout:{n:'Trout pelangi',r:'biasa',kg:[1,9],cm:[30,80],t:.24},
+ pike:{n:'Pike utara',r:'langka',kg:[3,18],cm:[60,130],t:.16},
+ tembaga:{n:'Lake trout raksasa',r:'legendaris',kg:[15,32],cm:[95,135],t:.26},
+ piranha:{n:'Piranha merah',r:'biasa',kg:[1,3],cm:[20,38],t:.56},
+ bass:{n:'Peacock bass',r:'langka',kg:[2,12],cm:[40,85],t:.33},
+ arapaima:{n:'Arapaima',r:'legendaris',kg:[50,200],cm:[150,300],t:.17},
+ mas:{n:'Ikan mas',r:'biasa',kg:[2,16],cm:[40,95],t:.34},
+ koi:{n:'Koi emas purba',r:'mitos',kg:[18,40],cm:[90,130],t:.32},
+ sunu:{n:'Kerapu sunu',r:'langka',kg:[2,14],cm:[40,100],t:.29},
+ kakatua:{n:'Ikan kakatua',r:'biasa',kg:[.6,6],cm:[30,75],t:.31,baru:1},
+ cakalang:{n:'Cakalang',r:'biasa',kg:[2,12],cm:[45,85],t:.26,baru:1},
+ layaran:{n:'Ikan layaran',r:'epik',kg:[18,65],cm:[170,280],t:.13,baru:1},
+ redfish:{n:'Redfish Atlantik',r:'langka',kg:[1,7],cm:[35,75],t:.30,baru:1},
+ halibutat:{n:'Halibut Atlantik',r:'legendaris',kg:[20,150],cm:[110,220],t:.31,baru:1,dasar:1},
+ brook:{n:'Trout bintik',r:'biasa',kg:[.3,2.5],cm:[25,55],t:.22,baru:1},
+ arowana:{n:'Arwana perak',r:'langka',kg:[1,5],cm:[50,90],t:.17,baru:1},
+ redtail:{n:'Lele ekor merah',r:'epik',kg:[8,44],cm:[70,130],t:.21,baru:1,dasar:1},
+ ekorkuning:{n:'Kakap ekor kuning',r:'langka',kg:[.5,4],cm:[35,75],t:.22,baru:1},
+ permit:{n:'Permit',r:'epik',kg:[4,25],cm:[55,110],t:.38,baru:1},
+ lmb:{n:'Bass mulut lebar',r:'langka',kg:[1,10],cm:[35,73],t:.27,baru:1},
+ lele:{n:'Lele raksasa Biwa',r:'epik',kg:[6,17],cm:[80,118],t:.15,baru:1,dasar:1},
+ barramundi:{n:'Barramundi',r:'epik',kg:[4,35],cm:[60,130],t:.27,baru:1},
+ emperor:{n:'Red emperor',r:'langka',kg:[2,18],cm:[40,95],t:.37,baru:1}};
+// Bentuk dan kulit tiap jenis dibuat lebih dulu oleh sumber/ikan (lihat LISENSI.txt), lalu dimuat saat dibutuhkan.
+const TLi=new THREE.TextureLoader(),memo={},antre={};
+const pecah=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+// satu lapis jala: titik, uv, dan sisi cermin
+function susunG(m,buf,t){const P=[],N=[],U=[],I=[];let o=0,d=0;for(const[tt,nu,nv,c]of m.l){const n=nu*nv,p=new Int16Array(buf,o,n*3);o+=n*6;const u=new Uint16Array(buf,o,n*2);o+=n*4;if(tt!=t){d++;continue}
+  const g=new THREE.BufferGeometry(),q=new Float32Array(n*3),v=new Float32Array(n*2),ix=[];for(let i=0;i<n*3;i++)q[i]=p[i]*m.sk;for(let i=0;i<n*2;i++)v[i]=u[i]/65535;for(let i=0;i<nu-1;i++)for(let j=0;j<nv-1;j++){const a=i*nv+j;ix.push(a,a+1,a+nv,a+1,a+nv+1,a+nv)}
+  g.setAttribute('position',new THREE.BufferAttribute(q,3));g.setIndex(ix);g.computeVertexNormals();const r=g.attributes.normal.array;
+  if(d==0||d==1&&m.pi)for(let i=0;i<nu;i++)for(const j of[0,nv-1]){const k=(i*nv+j)*3,l=Math.hypot(r[k],r[k+1])||1;r[k]/=l;r[k+1]/=l;r[k+2]=0}
+  let bl=0;if(t==2){let s=0;for(let i=2;i<n*3;i+=3)s+=r[i];if(s<0){bl=1;for(let i=0;i<n*3;i++)r[i]=-r[i]}}
+  for(const s of c?[1,-1]:[1]){const b=P.length/3;for(let i=0;i<n;i++){P.push(q[i*3],q[i*3+1],q[i*3+2]*s);N.push(r[i*3],r[i*3+1],r[i*3+2]*s);U.push(v[i*2],v[i*2+1])}const f=(s<0)!=!!bl;for(let i=0;i<ix.length;i+=3)f?I.push(b+ix[i],b+ix[i+2],b+ix[i+1]):I.push(b+ix[i],b+ix[i+1],b+ix[i+2])}d++}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
+// badan melentur dari kepala ke ekor; peta normal menyimpan kilap perak di saluran biru
+const LENTUR='float lk=.5-position.x;transformed.z+=uL.x*lk*abs(lk)*sin(uL.y-lk*3.);';
+function lentur(m,u,perak){m.onBeforeCompile=s=>{s.uniforms.uL=u;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uL;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);'+LENTUR);
+  if(perak)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','vec3 pN=texture2D(normalMap,vNormalMapUv).rgb;float roughnessFactor=mix(roughness,roughness*.62,pN.b);').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*pN.b;')
+   .replace('#include <normal_fragment_maps>','vec2 pX=(pN.rg*2.-1.)*normalScale;normal=normalize(tbn*vec3(pX,sqrt(max(.05,1.-dot(pX,pX)))));')};m.customProgramCacheKey=()=>'ikan'+perak;return m}
+export function siapIkan(k){if(!IKAN[k])return Promise.resolve();return antre[k]??=(async()=>{const[a,t,n]=await Promise.all([import(`../data/ikan/${k}.js`),TLi.loadAsync(`tex/ikan/${k}.webp`),TLi.loadAsync(`tex/ikan/${k}-n.webp`)]);
+  await Promise.all([t,n].map(x=>x.image.decode?.().catch(()=>{})));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;n.anisotropy=4;const u={value:new THREE.Vector2},b=pecah(a.b64),o=IKAN[k],kl=o.kl??.5;
+  const M=[lentur(new THREE.MeshPhysicalMaterial({map:t,normalMap:n,roughness:o.ks??.46,metalness:kl,clearcoat:.45,clearcoatRoughness:.26}),u,1),lentur(new THREE.MeshStandardMaterial({map:t,normalMap:n,roughness:.5,metalness:.35,side:2,transparent:true,alphaTest:.04,forceSinglePass:true}),u,1),lentur(new THREE.MeshPhysicalMaterial({map:t,roughness:.12,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.1}),u,0)];
+  const bay=lentur(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.4}),u,0);memo[k]={g:[0,1,2].map(i=>susunG(a.m,b,i)),M,u,bay,m:a.m,T:[t,n]};
+  return memo[k]})().catch(e=>{delete antre[k];throw e})}
+// lepaskan ikan spot lain dari memori
+export function sisaIkan(L){for(const k in memo)if(!L.includes(k)){const a=memo[k];a.g.forEach(g=>g.dispose());a.M.forEach(m=>m.dispose());a.bay.dispose();a.T.forEach(t=>{t.dispose();t.image=null});delete memo[k];delete antre[k]}}
+// panjang 1 satuan dari moncong ke ujung ekor, kepala ke +x
+export function ikan(k){const G=new THREE.Group(),isi=()=>{const a=memo[k];if(!a||G.children.length)return;a.g.forEach((g,i)=>{const x=new THREE.Mesh(g,a.M[i]);x.castShadow=i<2;x.receiveShadow=i<2;if(i==1)x.customDepthMaterial=a.bay;else x.customDepthMaterial=a.bay;x.layers.enable(2);G.add(x)});G.userData.uL=a.u.value.set(0,0);G.userData.m=a.m;G.userData.atas=Math.max(...a.g.map(g=>(g.boundingBox||(g.computeBoundingBox(),g.boundingBox)).max.y))};
+  if(memo[k])isi();else siapIkan(k).then(isi,()=>{});return G}
 
 const std=(c,r=.4,m=0,e={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...e});
 export const JORAN={
