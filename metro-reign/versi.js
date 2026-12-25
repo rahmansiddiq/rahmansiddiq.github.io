@@ -1,6 +1,13 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.3', KODE = 37;
+export const VERSI = '3.4', KODE = 38;
 export const CATATAN = [
+  { versi: '3.4', tanggal: '25 Desember 2026', isi: [
+    'Kode BANTENGBESI memanggil tank Banteng: menara berputar mengikuti pandangan, meriam dan senapan mesin, dan mobil yang digilas menjadi pipih.',
+    'Kode SERGAPLANGIT memanggil jet tempur Sergap dengan meriam dan rudal pengejar sasaran.',
+    'Kode RANGKONGTERBANG dan RAKSASALANGIT memanggil pesawat penumpang Rangkong dan pesawat dua lantai Cenderawasih. Di dekat landasan bandara pesawat menunggu di ujung landasan, di tempat lain langsung mengudara.',
+    'Kode KIAMAT: langit merah, meteor, mobil meledak, dan kerusuhan di mana-mana. Kode WARGABERSENJATA: semua warga membawa pistol dan membalas.',
+    'Senjata baru: bazoka Bima, penyembur api Salamander, dan APAR yang memadamkan api di tanah, kendaraan, dan orang.',
+    'Ikon toko dan kerja di peta tidak lagi hilang saat misi berjalan. Ikonnya tampil redup, dan nama misi yang berjalan terlihat di peta.'] },
   { versi: '3.3', tanggal: '25 Desember 2026', isi: [
     'Toko baju Benang Merah sekarang menjual 12 model pakaian yang berbeda: kaus, kaus garis dengan celana pendek, singlet, kemeja, jaket denim, jaket olahraga, sweter, rompi, kemeja berdasi, blazer, dan lainnya. Tiap model bisa memakai warna asli kain atau warna pilihanmu.',
     'Tukang cukur Pangkas Senja buka di Vyom City dan Kota Karang: 11 model rambut, 11 warna rambut, dan 7 model jenggot.',
