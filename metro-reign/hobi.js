@@ -15,7 +15,7 @@ import { pasangPancing } from './pancing.js';
 import { ambil } from './bumi.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = Math.random, sud = x => Math.atan2(Math.sin(x), Math.cos(x)), jepit = (x, a, b) => Math.max(a, Math.min(b, x)), a = V(), b = V(), c = V();
 const bahan = (o, k = 'dp') => pasang(new THREE.MeshStandardMaterial(o), null, k);
-const TEBING = [[632, 179, 0], [-498.5, 431.3, 3.93], [1118.9, 587, 3.14], [750.7, -37.3, 2.36], [914.3, 909.8, 4.71], [696.1, 539.6, 2.36]];
+const TEBING = [[632, 179, 0], [-480.5, 434.3, 5.89], [1118.9, 587, 3.93], [750.7, -37.3, 1.57], [914.3, 909.8, 4.71], [696.1, 539.6, 2.36]];
 export function buat(H) {
   const { P, G, jauh, pindah, turun, naik, lantai, kendaraan, simpanan: sm, simpan, pakai } = H, S = () => sm;
   const siap = async (m, x, z) => { try { await Wl.siapkan(x, z); } catch { m.sebab = 'Wilayah ini belum bisa dimuat. Periksa internet.'; throw new H.Batal(); } };

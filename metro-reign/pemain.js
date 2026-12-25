@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Orang, TB, bangkit } from './rig.js';
 import { W, RP, sinar, lantai, tinggi } from './fisika.js';
-import { GRUP, grup, kendaraan, bukaPintu } from './kendaraan.js';
+import { GRUP, grup, kendaraan, bukaPintu, saatTutup } from './kendaraan.js';
 import { K, tekan } from './kendali.js';
 import { SENJATA, URUT, GOLONGAN, SATU, tembak, moncong, poseBidik, kilat, petarung, robohkan, lepasBoneka, cabut, sasaranSinar, basahi, pentalan, boneka, pegangTangan } from './laga.js';
 import { Tarung, JURUS, poseTangkis } from './tarung.js';
@@ -44,6 +44,7 @@ function poseKaki(o, dt) {
 // bersiap melempar: tangan kanan ditarik ke belakang kepala, tangan kiri menunjuk sasaran
 function ancang(o, dt) { const on = (P.bidik || P.lmpH > 0) && SENJATA[P.senjata]?.lempar && !(P.lmp > 0) && P.mode === 'kaki'; P.anc = Math.max(0, Math.min(1, (P.anc || 0) + (on ? dt * 5 : -dt * (P.lmp > 0 ? 20 : 6)))); if (P.anc < .01) return; const w = halus(P.anc), y = sud(kam.yaw - o.arah); for (const j of [TB.Spine, TB.Spine1, TB.Spine2]) { o.putar(j, 0, 1, 0, (y - .5) / 3 * w); o.fk(j + 1); } const s = Math.sin(y), c2 = Math.cos(y); a.fromArray(o.X, TB.Neck * 3); const T = (n, x, u, z) => { b.fromArray(o.X, TB[n + ' Hand'] * 3); c.set(a.x + x * c2 + z * s, a.y + u, a.z - x * s + z * c2); b.lerp(c, w); d.set(n === 'R' ? -1 : .5, -.3, -.4); o.ik(TB[n + ' UpperArm'], TB[n + ' Forearm'], TB[n + ' Hand'], b, d); o.fk(TB[n + ' Hand']); }; T('R', -.30, .14 + Math.sin(P.jam * 2) * .008, -.22); { /* tangan kiri mencabut pin, lalu menunjuk sasaran */ const u = P.lmpH > 0 ? halus((P.lmpH - .10) / .28) : 1; T('L', .10 - .30 * (1 - u), .10 * (1 - u), .46 - .52 * (1 - u)); } }
 const LM = new Float32Array(1024), halus = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+saatTutup((k, s) => P.bunyi('pintu', k.titik(s * k.D.W / 2, .8, k.D.kursi[0][2], V())));
 const bunyiPintu = (st, n) => { P.bunyi(n ? 'pintu' : 'pintub', P.o.pos); if (!n && P.sopirM) { const [k, m] = P.sopirM; P.sopirM = null; keluarkan(k, m); } };
 function poseMobil(o, dt) {
   if (P.st) { if (P.nk > 0 && P.mobil === P.st.k) { Mm.pose(o, P.st, dt, bunyiPintu); return; } if (P.sopirM) bunyiPintu(P.st, 0); if (!P.st.keluar) o.main('duduk', .12); bukaPintu(P.st.k, P.st.s, 0); P.st = null; }
