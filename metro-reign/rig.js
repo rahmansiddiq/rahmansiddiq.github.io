@@ -1,6 +1,6 @@
 // Karakter: pose tulang dihitung di typed array, matriksnya disimpan di satu tekstur, lalu tiap model digambar sekali untuk semua orangnya.
 import * as THREE from 'three';
-const MAX = 104, NF = new Float32Array(4);
+const MAX = 190, NF = new Float32Array(4);
 let INFO, KB, NB, IND, texArr, tex, LT; const model = {}, slot = [];
 export const TB = {}; // nama tulang -> indeks
 export const orang = [];
@@ -109,7 +109,7 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
   }
   fk1(j) { const p = IND[j], o = this.d.ofs; qm(this.G, j * 4, this.G, p * 4, this.L, j * 4); rot(this.X, j * 3, this.G, p * 4, o[j * 3], o[j * 3 + 1], o[j * 3 + 2]); for (let x = 0; x < 3; x++) this.X[j * 3 + x] += this.X[p * 3 + x]; }
   tulis() {
-    if (this.baris < 0) return; const { G, X } = this, I = this.d.inv, s = this.skala, cy = Math.cos(this.arah), sy = Math.sin(this.arah), P = this.pos; let r = this.baris * LT, R = null; { const w = this.warna, q = r + NB * 12; texArr[q] = w ? w[0] : 1; texArr[q + 1] = w ? w[1] : 1; texArr[q + 2] = w ? w[2] : 1; }
+    if (this.baris < 0) return; const { G, X } = this, I = this.d.inv, s = this.skala, sl = s * (this.lebar || 1), cy = Math.cos(this.arah), sy = Math.sin(this.arah), P = this.pos; let r = this.baris * LT, R = null; { const w = this.warna, q = r + NB * 12; texArr[q] = w ? w[0] : 1; texArr[q + 1] = w ? w[1] : 1; texArr[q + 2] = w ? w[2] : 1; }
     if (this.miring) { const q = this.miring, x = q.x, y = q.y, z = q.z, w = q.w; R = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]; }
     else R = RY; if (R === RY) { RY[0] = cy; RY[2] = sy; RY[6] = -sy; RY[8] = cy; }
     for (let j = 0; j < NB; j++, r += 12) {
@@ -117,7 +117,7 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
       const a0 = 1 - 2 * (yy + zz), a1 = 2 * (x * y - z * w), a2 = 2 * (x * z + y * w), b0 = 2 * (x * y + z * w), b1 = 1 - 2 * (xx + zz), b2 = 2 * (y * z - x * w), c0 = 2 * (x * z - y * w), c1 = 2 * (y * z + x * w), c2 = 1 - 2 * (xx + yy), k = j * 12;
       for (let c = 0; c < 4; c++) {
         const i0 = I[k + c], i1 = I[k + 4 + c], i2 = I[k + 8 + c]; let m0 = a0 * i0 + a1 * i1 + a2 * i2, m1 = b0 * i0 + b1 * i1 + b2 * i2, m2 = c0 * i0 + c1 * i1 + c2 * i2;
-        if (c === 3) { m0 += X[j * 3]; m1 += X[j * 3 + 1]; m2 += X[j * 3 + 2]; } m0 *= s; m1 *= s; m2 *= s;
+        if (c === 3) { m0 += X[j * 3]; m1 += X[j * 3 + 1]; m2 += X[j * 3 + 2]; } m0 *= sl; m1 *= s; m2 *= sl;
         texArr[r + c] = R[0] * m0 + R[1] * m1 + R[2] * m2 + (c === 3 ? P.x : 0); texArr[r + 4 + c] = R[3] * m0 + R[4] * m1 + R[5] * m2 + (c === 3 ? P.y : 0); texArr[r + 8 + c] = R[6] * m0 + R[7] * m1 + R[8] * m2 + (c === 3 ? P.z : 0);
       }
     }
@@ -127,11 +127,11 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
   duniaQ(j, out) { out.fromArray(this.G, j * 4); if (this.miring) out.premultiply(this.miring); else out.premultiply(q0.setFromAxisAngle(YY, this.arah)); return out; }
 }
 const RY = [1, 0, 0, 0, 1, 0, 0, 0, 1], YY = new THREE.Vector3(0, 1, 0);
-export function updateRig(dt, cam, jauh = 120, jk = 1, fx = 0, fz = 0) {
+export function updateRig(dt, cam, jauh = 120, jk = 1, fx = 0, fz = 0, zm = 1) { jk *= zm; const z2 = zm * zm; if (zm > 1.5) jauh = Math.max(jauh, 240);
   for (const n in model) model[n].T?.forEach(t => t.g.instanceCount = 0); const j1 = (11 * jk) ** 2, j2 = Math.max(30, 32 * jk) ** 2;
   for (const o of orang) {
     if (!o.tampil || o.baris < 0) continue; if (o.k_) o.pos.copy(o.k_.pos); const dx = (o.bebas ? o.T[0] * o.skala : o.pos.x) - cam.x, dz = (o.bebas ? o.T[2] * o.skala : o.pos.z) - cam.z, d2 = dx * dx + dz * dz; if (d2 > jauh * jauh) continue;
-    o.lewat += dt; const langkah = d2 > 3600 ? 3 : d2 > 900 ? 2 : 1; o.fr = (o.fr || 0) + 1;
+    o.lewat += dt; const langkah = d2 > 3600 * z2 ? 3 : d2 > 900 * z2 ? 2 : 1; o.fr = (o.fr || 0) + 1;
     if (o.fr % langkah === 0 || !o.pernah) { if (!o.bebas) { if (o.bidik) o.bidik.muncul = null; o.hitung(o.lewat); o.fk(); o.mod && o.mod(o, o.lewat); if (o.sn) goyah(o, o.lewat); if (o.bc) rahang(o); } o.lewat = 0; o.pernah = true; o.tulis(); }
     if (d2 > 60 && dx * fx + dz * fz < -3) continue; const M = o.M.T[o.nm === 'raka' || d2 < j1 ? 0 : d2 < j2 ? 1 : 2]; M.b.array[M.g.instanceCount++] = o.baris;
   }

@@ -1,6 +1,18 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.1', KODE = 35;
+export const VERSI = '3.2', KODE = 36;
 export const CATATAN = [
+  { versi: '3.2', tanggal: '25 Desember 2026', isi: [
+    'Bidikan dibuat ulang supaya halus: kamera tidak lagi diseret paksa ke sasaran, melambat sendiri di dekat musuh, dan pandangan berpindah mulus ke belakang bahu.',
+    'Di HP dan iPad, ketuk tombol bidik untuk mengunci bidikan, lalu tembak sambil menggeser. Ada tombol tembak kedua di kiri. Tombol bahu memindahkan kamera ke sisi lain.',
+    'Granat, botol api, asap, dan bom tempel ditahan dulu: garis lintasan, titik jatuh, dan batas ledakan terlihat. Merah berarti kamu ikut kena. Lepas untuk melempar, tanda silang untuk batal.',
+    'Senapan runduk membuka tampilan teropong penuh dengan jarak sasaran. Zoom berbeda tiap senjata: Mata Elang 4x, 8x, 12x. Napas bisa ditahan supaya bidikan tenang.',
+    'Dua senapan baru: Merpati 7 semi-otomatis dengan zoom 3x dan 6x, dan Garuda .50 dengan zoom 6x, 12x, dan 20x.',
+    'Hentakan senjata naik dan pulih dengan halus. Alex melangkah menyamping dan mundur sambil tetap membidik. Tanda kena berwarna: putih kena, kuning kepala, merah jatuh.',
+    'Musik dan suara game tetap berbunyi saat aplikasi lain seperti pemutar musik sedang memutar lagu.',
+    'Sorot lampu kendaraan di jalan tidak lagi terbalik: paling terang di depan bumper, lalu melebar dan meredup ke kejauhan.',
+    'Bom tempel, granat, botol api, dan bom asap tidak lagi hilang dari roda senjata setelah habis. Tempatnya tetap ada dan diberi keterangan habis.',
+    'Warga kota dua kali lebih banyak dan lebih beragam: tinggi, badan, dan warna baju berbeda, dengan topi, caping, ransel, tas belanja, atau koper. Ada pelari, pengamen dengan penonton, dan obrolan bertiga. Saat hujan mereka membuka payung.',
+    'Pengaturan baru: kepekaan saat membidik, kepekaan teropong, dan kekuatan bantuan bidik.' ] },
   { versi: '3.1', tanggal: '25 Desember 2026', isi: [
     'Bom tempel punya detonator: tombol merah Ledakkan muncul setelah bom dilempar, atau tekan U di laptop. Berfungsi dengan senjata apa pun, juga dari kendaraan.',
     'Menembak dan memukul berfungsi lagi. Sebelumnya serangan terkunci setelah keluar dari rumah atau bangunan lain. Senjata juga tidak lagi macet saat diganti di dalam kendaraan. Ketukan singkat tombol tembak kini selalu melepas satu tembakan.',
