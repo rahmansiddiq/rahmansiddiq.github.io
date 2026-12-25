@@ -25,4 +25,11 @@ export function rancang(jv,bi,nB,s){
   // cubit gagang gulungan di antara ibu jari dan telunjuk
   const cubit=r=>{const o=tk(1.05);const S={2:[.62,.95,.5],3:[.72,1.05,.55]};for(const a of[2,3]){const[x,y,z]=S[a];o[`finger${a}-1`]=put(cx[a],x);o[`finger${a}-2`]=put(cx[a],y);o[`finger${a}-3`]=put(cx[a],z)}
     const ti=a=>fk(a,put(cx[a],S[a][0]),S[a][1],S[a][2],cx[a])[3],T=ti(2).lerp(ti(3),.35),ar=J[1][0].clone().sub(T).normalize(),C=T.clone().addScaledVector(ar,r+TB*.8),to=C.clone().addScaledVector(ar,r+TB*.8),j=jempol(to,p=>p.distanceTo(C),r+TB*.7);delete j.tip;return{q:{...o,...j},C,al:ac.clone(),h}};
-  const cache={};return{h,ac,pn,Kc,tekuk:c=>cache[c=Math.round(c*20)/20]??={q:tk(c),C:Kc.clone().addScaledVector(pn,.3),al:ac,h},joran:genggam(.128),cubit:cubit(.1)}}
+  // bungkus: jari menutup satu per satu sampai kulitnya menyentuh permukaan sembarang. jr(p): jarak ke permukaan, minus di dalam
+  const bungkus=(jr,C,to,batas=9,mk=[1.35,1.55,1.05])=>{const o={};
+    for(const a of JR){const aman=(q1,t2,t3,i)=>{const p=fk(a,q1,t2,t3,cx[a]);return[.4,.7,1].every(u=>jr(p[i].clone().lerp(p[i+1],u))>=TB-.004)};
+      let t1=-.5,t2=.06,t3=.04;while(t1<mk[0]&&[0,1,2].every(i=>aman(put(cx[a],t1+.03),t2,t3,i)))t1+=.03;const q1=put(cx[a],t1);while(t2<mk[1]&&[1,2].every(i=>aman(q1,t2+.03,t3,i)))t2+=.03;while(t3<mk[2]&&aman(q1,t2,t3+.03,2))t3+=.03;
+      o[`finger${a}-1`]=q1;o[`finger${a}-2`]=put(cx[a],t2);o[`finger${a}-3`]=put(cx[a],t3)}
+    let tb=0,di='';for(const a of JR){const p=fk(a,o[`finger${a}-1`],2*Math.acos(o[`finger${a}-2`].w),2*Math.acos(o[`finger${a}-3`].w),cx[a]);for(let i=0;i<3;i++)for(const u of[.4,.7,1]){const g=TB-jr(p[i].clone().lerp(p[i+1],u));if(g>tb){tb=g;di=a+'-'+i+'@'+u}}}
+    if(tb>batas)return{tb,di};const j=jempol(to,jr,TB);delete j.tip;return{q:{...o,...j},C,al:ac.clone(),h,tb,di}};
+  const cache={};return{h,ac,pn,Kc,bungkus,tekuk:c=>cache[c=Math.round(c*20)/20]??={q:tk(c),C:Kc.clone().addScaledVector(pn,.3),al:ac,h},joran:genggam(.128),cubit:cubit(.1)}}

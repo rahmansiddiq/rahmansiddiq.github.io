@@ -228,6 +228,8 @@ export class Orang{
       s.position.set(0,y-hd.y,z+.13-hd.z);h.add(s);}
   }
   bone(n){return this.b[bi(n)]}
+  // tonjolan perut paling depan, untuk jarak ikan yang dipegang
+  perut(){if(this._pr?.J===this.J)return this._pr.z;const P=this.m.badan.geometry.attributes.position.array,y=this.jv(bi('spine02')).y;let z=0;for(let i=0;i<P.length;i+=3)if(Math.abs(P[i])<1.1&&P[i+1]>y-2.4&&P[i+1]<y+1.4)z=Math.max(z,P[i+2]);this._pr={J:this.J,z};return z}
   // ---- pegas: gerak luwes yang bisa disela kapan saja
   P(k,to,w,z,dt){const s=this.s[k]??={x:to,v:0};const n=Math.max(1,Math.ceil(dt*w/.35)),h=dt/n;for(let i=0;i<n;i++){s.v+=(w*w*(to-s.x)-2*z*w*s.v)*h;s.x+=s.v*h}return s.x}
   PV(k,to,w,z,dt,o=new V3){return o.set(this.P(k+'x',to.x,w,z,dt),this.P(k+'y',to.y,w,z,dt),this.P(k+'z',to.z,w,z,dt))}
@@ -239,7 +241,7 @@ export class Orang{
     const ax=pole.clone().addScaledVector(v,-pole.dot(v)).normalize(),aL=(this.arahS??={})[ua.name];if(aL){const k=1-Math.exp(-(this._dt||.016)*(ua.name[0]=='u'&&ua.name.includes('arm')?10:34));aL.lerp(ax,k);if(aL.lengthSq()<.01)aL.copy(ax);ax.copy(aL).addScaledVector(v,-aL.dot(v)).normalize();aL.copy(ax)}else this.arahS[ua.name]=ax.clone();const E=v.clone().multiplyScalar(Math.cos(a)*l1).addScaledVector(ax,Math.sin(a)*l1),H=v.multiplyScalar(d).sub(E).normalize();
     const q1=new Q().setFromUnitVectors(d1.normalize(),E.normalize()),q2=new Q().setFromUnitVectors(d2.normalize(),H);ua.quaternion.copy(R.q.invert().multiply(q1));la.quaternion.copy(q1.invert().multiply(q2));return q2}
   // tangan: o.G titik genggam atau o.W pergelangan; o.d arah ibu jari, o.f arah buku jari; o.pola 'joran' | 'cubit', selain itu o.curl
-  tangan(s,o){const R=this.rt[s],wr=this.bone('wrist'+s),dt=this._dt||.016,po=o.pola?R[o.pola]:R.tekuk(o.curl??.5);let Qw,W=o.W;
+  tangan(s,o){const R=this.rt[s],wr=this.bone('wrist'+s),dt=this._dt||.016,po=o.po||(o.pola?R[o.pola]:R.tekuk(o.curl??.5));let Qw,W=o.W;
     if(o.f){const D=o.d.clone().normalize(),F=o.f.clone().normalize(),H=this.hasta?.[s];if(o.pola=='joran'&&H)F.multiplyScalar(.45).add(H);if(H||o.pola){const S=(this.fS??={})[s];if(S&&o.pola)F.copy(S.lerp(F.normalize(),1-Math.exp(-dt*12)));else(this.fS)[s]=F.clone()}
       F.addScaledVector(D,-F.dot(D)).normalize();const h=po.h.clone().addScaledVector(po.al,-po.h.dot(po.al)).normalize(),a=new THREE.Matrix4().makeBasis(h,po.al,h.clone().cross(po.al)),b=new THREE.Matrix4().makeBasis(F,D,F.clone().cross(D));
       Qw=new Q().setFromRotationMatrix(b).multiply(new Q().setFromRotationMatrix(a).invert());if(o.G)W=o.G.clone().sub(po.C.clone().applyQuaternion(Qw))}
@@ -262,11 +264,11 @@ export class Orang{
     const jk=(p.jongkok||0)+Math.max(-.6,-dg);
     // panggul
     const c2=Math.cos(ph*2),sx=Math.sin(ph),nf=Math.sin(t*.47)+.5*Math.sin(t*.83+1),idle=1-w;
-    const py=-.34*idle-w*(1-lp(GERAK.jalan.tinggi,GERAK.lari.tinggi,lari)+.012)*LM+w*ML[1]*LM*lp(Math.min(1,kz*kz),1,lari)-jk*1.5+ud*.15,pxs=idle*nf*.26+w*ML[0]*LM;
-    const co=(p.condong||0),r=B('root');r.position.set(this.J[0]+pxs,this.rootY+py,this.J[2]-co*.9+w*(lari*.2+ML[2]*LM));
-    const md=mb?-1:1;r.rotation.set(co*.35+w*(lari*.09+ML[3])+jk*.12,w*ML[4]*md+(p.putar||0)*.3,idle*nf*.018+w*ML[5]*.8+(p.miring||0)*.4);const dY=w*(ML[7]-ML[4])*md,dZ=w*(ML[8]-ML[5]*.8),dX=w*(ML[6]-ML[3]),kY=w*(ML[10]-ML[7])*md;
+    const lbk=this.P('lbk',p.kuda||0,8,1,dt),tyl=k=>this.s['ty'+k]?.x??0,py=-(.075+.13*lbk*lbk+.05*lbk+.92*Math.max(0,-Math.min(tyl('.L'),tyl('.R'))))*idle-w*(1-lp(GERAK.jalan.tinggi,GERAK.lari.tinggi,lari)+.012)*LM+w*ML[1]*LM*lp(Math.min(1,kz*kz),1,lari)-jk*1.5+ud*.15,pxs=idle*nf*.26+w*ML[0]*LM;
+    const co=(p.condong||0),r=B('root');r.position.set(this.J[0]+pxs,this.rootY+py,this.J[2]-co*(co<0?.45:.9)+w*(lari*.2+ML[2]*LM));
+    const md=mb?-1:1;r.rotation.set(co*.35+w*(lari*.10+.02+ML[3])+jk*.12,w*ML[4]*md+(p.putar||0)*.3,idle*nf*.018+w*ML[5]*.8+(p.miring||0)*.4);const dY=w*(ML[7]-ML[4])*md,dZ=w*(ML[8]-ML[5]*.8),dX=w*(ML[6]-ML[3]),kY=w*(ML[10]-ML[7])*md;
     const pk=this.kk?.[0]?.x!=null&&!this.lepasKaki?idle*THREE.MathUtils.clamp((Math.sin(this.kk[0].y-this.g.rotation.y)+Math.sin(this.kk[1].y-this.g.rotation.y))*.5,-.6,.6)*.45:0;r.rotation.y+=pk;const nap=Math.sin(t*(1.5+(p.lelah||0)*2.6)),nd=.012+(p.lelah||0)*.03;
-    B('spine04').rotation.set(co*.35+nap*nd*.5+w*lari*.08+jk*.1+dX*.45,(p.putar||0)*.35+dY*.45-pk*.6,(p.miring||0)*.4-idle*nf*.012+dZ*.45);
+    B('spine04').rotation.set(co*.35+nap*nd*.5+w*lari*.09+jk*.1+dX*.45,(p.putar||0)*.35+dY*.45-pk*.6,(p.miring||0)*.4-idle*nf*.012+dZ*.45);
     B('spine02').rotation.set(co*.3-nap*nd+dX*.55,(p.putar||0)*.4+dY*.55,(p.miring||0)*.35+dZ*.55);
     const cl=nap*nd*.6+(p.bahu||0);for(const q of['.L','.R'])B('clavicle'+q).rotation.set(0,0,(q=='.L'?1:-1)*cl);
     const th=this.P('th',p.toleh||0,8,.85,dt),ag=this.P('ag',p.angguk||0,9,.8,dt);B('neck01').rotation.set(ag*.35-co*.2,th*.35-(p.putar||0)*.4+kY*.45,-(p.miring||0)*.4-w*ML[8]*.4);B('head').rotation.set(ag*.6-co*.35-w*lari*.12+w*(ML[9]-ML[6])*.8,th*.6-(p.putar||0)*.45+kY*.55,-(p.miring||0)*.4+idle*nf*.01+(p.miringK||0));
@@ -292,7 +294,7 @@ export class Orang{
     // tangan bebas berayun mengikuti langkah berlawanan
     for(const[q,sd]of[['.L',1],['.R',-1]]){const o=q=='.L'?p.L:p.R;if(o){this.tangan(q,o);continue}
       const R=this.ruang(B('clavicle'+q)),S=B('upperarm01'+q).position.clone().applyMatrix4(R.M),M=q=='.L'?ML:MR,AL=this.AL||5,sg=mb?-1:1,W=new V3(S.x+sd*(M[16]*AL+.5+lari*.45),S.y+M[17]*AL*.97,S.z+M[18]*AL*sg+.15),E=new V3(sd*(M[19]+.16),M[20],M[21]).addScaledVector(new V3(sd*M[16],M[17],M[18]),-.55);
-      const W0=new V3(S.x+sd*.62,S.y-4.45,S.z+.55);W0.lerp(W,w);W0.y+=ud*1.2;this.tangan(q,{W:W0,pole:new V3(sd*.35,-.1,-1).lerp(E.normalize(),w),curl:lp(.42,1.2,lari*w)})}
+      const W0=new V3(S.x+sd*.62,S.y-4.82,S.z+.42);W0.lerp(W,w);W0.y+=ud*1.2;this.tangan(q,{W:W0,pole:new V3(sd*.35,-.1,-1).lerp(E.normalize(),w),curl:lp(.42,1.2,lari*w)})}
     {const u=this.u,U=u.uAy.value,ry=r.position.y,vy=this._ry==null?0:THREE.MathUtils.clamp((ry-this._ry)/Math.max(dt,.004),-9,9);this._ry=ry;const yw=this.g.rotation.y,wy=this._yw==null?0:THREE.MathUtils.clamp((((yw-this._yw+Math.PI)%6.28319+6.28319)%6.28319-Math.PI)/Math.max(dt,.004),-7,7);this._yw=yw;
       const an=Math.sin(t*.9)+.6*Math.sin(t*2.3+1);U.set(this.P('ayx',-p.vx*.085-wy*.05+an*.025,10,.32,dt),this.P('ayy',-vy*.03+(p.udara?.28:0),13,.3,dt),this.P('ayz',-p.vz*.085+an*.02,10,.32,dt));
       const lt2=k=>THREE.MathUtils.clamp(2*Math.acos(Math.min(1,Math.abs(B(k).quaternion.w)))/1.5,0,1.2);u.uRn.value.set(t%200,THREE.MathUtils.clamp(v*.2+Math.abs(wy)*.08,0,1)*.9+.06,(B('spine02').rotation.y+B('spine04').rotation.y)*1.6+dY,0);u.uTk.value.set(lt2('lowerleg01.L'),lt2('lowerleg01.R'),0,Math.max(lt2('lowerarm01.L'),lt2('lowerarm01.R'))*.6)}

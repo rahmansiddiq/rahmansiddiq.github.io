@@ -1,5 +1,6 @@
 // Ikan, joran, reel, dan umpan 3D.
 import * as THREE from 'three';
+import {penampang} from './pegang.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const C=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 export const TIER={biasa:['Biasa','#9fb0b3',1],langka:['Langka','#4fb8e8',2],epik:['Epik','#b48bff',3],legendaris:['Legendaris','#ffc23d',4],mitos:['Mitos','#ff6b5e',5]};
@@ -41,31 +42,30 @@ export const IKAN={
  lele:{n:'Lele raksasa Biwa',r:'epik',kg:[6,17],cm:[80,118],t:.15,baru:1,dasar:1},
  barramundi:{n:'Barramundi',r:'epik',kg:[4,35],cm:[60,130],t:.27,baru:1},
  emperor:{n:'Red emperor',r:'langka',kg:[2,18],cm:[40,95],t:.37,baru:1}};
-// Bentuk dan kulit tiap jenis dibuat lebih dulu oleh sumber/ikan (lihat LISENSI.txt), lalu dimuat saat dibutuhkan.
+// Bentuk dan kulit tiap jenis diolah dari pindaian ikan asli oleh sumber/ikan (lihat LISENSI.txt), lalu dimuat saat dibutuhkan.
 const TLi=new THREE.TextureLoader(),memo={},antre={};
 const pecah=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-// satu lapis jala: titik, uv, dan sisi cermin
-function susunG(m,buf,t){const P=[],N=[],U=[],I=[];let o=0,d=0;for(const[tt,nu,nv,c]of m.l){const n=nu*nv,p=new Int16Array(buf,o,n*3);o+=n*6;const u=new Uint16Array(buf,o,n*2);o+=n*4;if(tt!=t){d++;continue}
-  const g=new THREE.BufferGeometry(),q=new Float32Array(n*3),v=new Float32Array(n*2),ix=[];for(let i=0;i<n*3;i++)q[i]=p[i]*m.sk;for(let i=0;i<n*2;i++)v[i]=u[i]/65535;for(let i=0;i<nu-1;i++)for(let j=0;j<nv-1;j++){const a=i*nv+j;ix.push(a,a+1,a+nv,a+1,a+nv+1,a+nv)}
-  g.setAttribute('position',new THREE.BufferAttribute(q,3));g.setIndex(ix);g.computeVertexNormals();const r=g.attributes.normal.array;
-  if(d==0||d==1&&m.pi)for(let i=0;i<nu;i++)for(const j of[0,nv-1]){const k=(i*nv+j)*3,l=Math.hypot(r[k],r[k+1])||1;r[k]/=l;r[k+1]/=l;r[k+2]=0}
-  let bl=0;if(t==2){let s=0;for(let i=2;i<n*3;i+=3)s+=r[i];if(s<0){bl=1;for(let i=0;i<n*3;i++)r[i]=-r[i]}}
-  for(const s of c?[1,-1]:[1]){const b=P.length/3;for(let i=0;i<n;i++){P.push(q[i*3],q[i*3+1],q[i*3+2]*s);N.push(r[i*3],r[i*3+1],r[i*3+2]*s);U.push(v[i*2],v[i*2+1])}const f=(s<0)!=!!bl;for(let i=0;i<ix.length;i+=3)f?I.push(b+ix[i],b+ix[i+2],b+ix[i+1]):I.push(b+ix[i],b+ix[i+1],b+ix[i+2])}d++}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
-// badan melentur dari kepala ke ekor; peta normal menyimpan kilap perak di saluran biru
-const LENTUR='float lk=.5-position.x;transformed.z+=uL.x*lk*abs(lk)*sin(uL.y-lk*3.);';
-function lentur(m,u,perak){m.onBeforeCompile=s=>{s.uniforms.uL=u;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uL;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);'+LENTUR);
-  if(perak)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','vec3 pN=texture2D(normalMap,vNormalMapUv).rgb;float roughnessFactor=mix(roughness,roughness*.62,pN.b);').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*pN.b;')
-   .replace('#include <normal_fragment_maps>','vec2 pX=(pN.rg*2.-1.)*normalScale;normal=normalize(tbn*vec3(pX,sqrt(max(.05,1.-dot(pX,pX)))));')};m.customProgramCacheKey=()=>'ikan'+perak;return m}
+function susunG(m,b){const n=m.v,t=m.t;let o=0;const p=new Int16Array(b,o,n*3);o+=n*6;const u=new Uint16Array(b,o,n*2);o+=n*4;const ix=new Uint16Array(b,o,t*3);o+=t*6;const N=new Int8Array(b,o,n*3),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]*m.sk;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(u,2,true));g.setIndex(new THREE.BufferAttribute(ix,1));return g}
+// Tulang punggung melengkung utuh, kepala kaku. uL: kuat ayunan, fase, lengkung badan (C), lemas ke bawah. s: 0 moncong, 1 ujung ekor
+const TULANG=`uniform vec4 uL;
+float sudutI(float s){float e=max(0.,s-.16);return uL.x*e*(.55+1.5*e)*sin(uL.y-s*4.6)*2.1+uL.z*(smoothstep(.12,.95,s)-.36);}
+vec2 garisI(float s){float a=.36,h=(s-a)/9.;vec2 p=vec2(0.);for(int i=0;i<9;i++){float k=sudutI(a+h*(float(i)+.5));p+=vec2(cos(k),sin(k))*h;}return p;}`;
+function lentur(m,u,kulit,air){m.onBeforeCompile=s=>{s.uniforms.uL=u;if(kulit)Object.assign(s.uniforms,air);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+TULANG)
+  .replace('#include <beginnormal_vertex>','float sI=.5-position.x,kI=sudutI(sI),cI=cos(kI),nI=sin(kI);vec3 objectNormal=vec3(normal.x*cI+normal.z*nI,normal.y,normal.z*cI-normal.x*nI);')
+  .replace('#include <begin_vertex>',(kulit?'':'float sI=.5-position.x,kI=sudutI(sI),cI=cos(kI),nI=sin(kI);')+'vec2 gI=garisI(sI);vec3 transformed=vec3(.14-gI.x+position.z*nI,position.y-uL.w*(sI-.45)*(sI-.45),gI.y+position.z*cI);');
+  if(kulit){s.vertexShader='varying float yI;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nyI=(modelMatrix*vec4(transformed,1.)).y;');s.fragmentShader='varying float yI;uniform vec4 uAir;uniform vec2 uAirY;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>','if(uAir.w>.5){float dI=max(0.,uAirY.x-yI);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(mix(uAir.rgb,vec3(dot(uAir.rgb,vec3(.3,.6,.1))),.45)*.5,gl_FragColor.rgb*.62*vec3(exp(-dI*.3),exp(-dI*.13),exp(-dI*.13)),exp(-dI*uAirY.y)),smoothstep(0.,.12,dI));}\n#include <tonemapping_fragment>')}
+  if(kulit)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','vec3 pN=texture2D(normalMap,vNormalMapUv).rgb;float mtI=smoothstep(.93,.99,pN.b);float roughnessFactor=mix(mix(.62,roughness,pN.b),.08,mtI);').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*pN.b*(1.-mtI);')
+   .replace('#include <normal_fragment_maps>','vec2 pX=(pN.rg*2.-1.)*normalScale;normal=normalize(tbn*vec3(pX,sqrt(max(.05,1.-dot(pX,pX)))));')};m.customProgramCacheKey=()=>'ikan3'+kulit;return m}
 export function siapIkan(k){if(!IKAN[k])return Promise.resolve();return antre[k]??=(async()=>{const[a,t,n]=await Promise.all([import(`../data/ikan/${k}.js`),TLi.loadAsync(`tex/ikan/${k}.webp`),TLi.loadAsync(`tex/ikan/${k}-n.webp`)]);
-  await Promise.all([t,n].map(x=>x.image.decode?.().catch(()=>{})));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;n.anisotropy=4;const u={value:new THREE.Vector2},b=pecah(a.b64),o=IKAN[k],kl=o.kl??.5;
-  const M=[lentur(new THREE.MeshPhysicalMaterial({map:t,normalMap:n,roughness:o.ks??.46,metalness:kl,clearcoat:.45,clearcoatRoughness:.26}),u,1),lentur(new THREE.MeshStandardMaterial({map:t,normalMap:n,roughness:.5,metalness:.35,side:2,transparent:true,alphaTest:.04,forceSinglePass:true}),u,1),lentur(new THREE.MeshPhysicalMaterial({map:t,roughness:.12,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.1}),u,0)];
-  const bay=lentur(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.4}),u,0);memo[k]={g:[0,1,2].map(i=>susunG(a.m,b,i)),M,u,bay,m:a.m,T:[t,n]};
+  await Promise.all([t,n].map(x=>x.image.decode?.().catch(()=>{})));t.colorSpace=THREE.SRGBColorSpace;for(const x of[t,n]){x.flipY=false;x.anisotropy=x==t?8:4}const u={value:new THREE.Vector4},air={uAir:{value:new THREE.Vector4},uAirY:{value:new THREE.Vector2}},o=IKAN[k];
+  const M=[lentur(new THREE.MeshPhysicalMaterial({map:t,normalMap:n,roughness:o.ks??.4,metalness:o.kl??.12,clearcoat:.42,clearcoatRoughness:.2,envMapIntensity:.9,side:2}),u,1,air)];M[0].shadowSide=2;
+  const bay=lentur(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2}),u,0);memo[k]={g:[susunG(a.m,pecah(a.b64))],M,u,air,bay,m:a.m,pp:penampang(a.pp),T:[t,n]};
   return memo[k]})().catch(e=>{delete antre[k];throw e})}
 // lepaskan ikan spot lain dari memori
 export function sisaIkan(L){for(const k in memo)if(!L.includes(k)){const a=memo[k];a.g.forEach(g=>g.dispose());a.M.forEach(m=>m.dispose());a.bay.dispose();a.T.forEach(t=>{t.dispose();t.image=null});delete memo[k];delete antre[k]}}
 // panjang 1 satuan dari moncong ke ujung ekor, kepala ke +x
-export function ikan(k){const G=new THREE.Group(),isi=()=>{const a=memo[k];if(!a||G.children.length)return;a.g.forEach((g,i)=>{const x=new THREE.Mesh(g,a.M[i]);x.castShadow=i<2;x.receiveShadow=i<2;if(i==1)x.customDepthMaterial=a.bay;else x.customDepthMaterial=a.bay;x.layers.enable(2);G.add(x)});G.userData.uL=a.u.value.set(0,0);G.userData.m=a.m;G.userData.atas=Math.max(...a.g.map(g=>(g.boundingBox||(g.computeBoundingBox(),g.boundingBox)).max.y))};
+export function ikan(k){const G=new THREE.Group(),isi=()=>{const a=memo[k];if(!a||G.children.length)return;const x=new THREE.Mesh(a.g[0],a.M[0]);x.castShadow=x.receiveShadow=true;x.customDepthMaterial=a.bay;x.layers.enable(2);G.add(x);G.userData.uL=a.u.value.set(0,0,0,0);a.air.uAir.value.w=0;G.userData.air=(c,y,k)=>{a.air.uAir.value.set(c.r,c.g,c.b,1);a.air.uAirY.value.set(y,k)};G.userData.m=a.m;G.userData.pp=a.pp;const b=a.g[0].boundingBox||(a.g[0].computeBoundingBox(),a.g[0].boundingBox);G.userData.atas=b.max.y;G.userData.bawah=b.min.y};
   if(memo[k])isi();else siapIkan(k).then(isi,()=>{});return G}
 
 const std=(c,r=.4,m=0,e={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...e});

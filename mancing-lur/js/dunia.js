@@ -44,7 +44,7 @@ export class Dunia{
 
   constructor(scene,tex,ren){this.s=scene;this.ren=ren;this.tex=tex;const c=v=>({value:new Col(v)}),f=v=>({value:v});
     this.u={uSun:{value:new V3(0,1,0)},uZen:c('#000'),uHor:c('#000'),uSunC:c('#000'),uWA:c('#000'),uWB:c('#000'),uAwan:f(.4),uT:f(0),uMalam:f(0),uN:f(tex.derau),uAw:f(tex.awan),uO:f(tex.ombak),uAmp:f(1),uHujan:f(0),uFog:f(.001),
-      uDalam:c('#034'),uDangkal:c('#2bb'),uD:f(null),uRef:f(null),uRM:f(new THREE.Matrix4()),uRefOn:f(0),uKeruh:f(0),uTenang:f(1),uAngin:f(1),uKilat:f(0),uRim:c('#345')};
+      uDalam:c('#034'),uDangkal:c('#2bb'),uD:f(null),uRef:f(null),uRM:f(new THREE.Matrix4()),uRefOn:f(0),uKeruh:f(0),uTenang:f(1),uAngin:f(1),uKilat:f(0),uRim:c('#345'),uIkan:f(new THREE.Vector4(0,0,1,0)),uIkanD:f(.3)};
     this.sky=new THREE.Mesh(new THREE.SphereGeometry(3500,48,32),new THREE.ShaderMaterial({uniforms:this.u,side:1,depthWrite:false,vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader:LANGIT+`uniform float uKilat;varying vec3 d;void main(){gl_FragColor=vec4(langit(normalize(d),1.)+uKilat*vec3(.5,.55,.65),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
     this.sky.frustumCulled=false;this.sky.renderOrder=-10;scene.add(this.sky);
@@ -73,7 +73,7 @@ export class Dunia{
     this.laut=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:true,vertexShader:`uniform float uT,uAmp;uniform sampler2D uD;varying vec3 P;varying vec2 S;varying float D,Hh;varying vec4 R;uniform mat4 uRM;
       void main(){vec4 w=modelMatrix*vec4(position,1.);vec2 p=w.xz;D=-texture2D(uD,p/200.+.5).r;float h=0.;vec2 n=vec2(0.);${G}
       float f=uAmp*(smoothstep(-.1,3.5,D)*.92+.08)*(1.-smoothstep(120.,700.,length(p)));h*=f;S=n*f;Hh=h;w.y=h;P=w.xyz;R=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader:LANGIT+`uniform sampler2D uO,uD,uRef;uniform vec3 uDalam,uDangkal;uniform float uAmp,uHujan,uFog,uRefOn,uKeruh,uTenang,uKilat;varying vec3 P;varying vec2 S;varying float D,Hh;varying vec4 R;
+      fragmentShader:LANGIT+`uniform vec4 uIkan;uniform float uIkanD;uniform sampler2D uO,uD,uRef;uniform vec3 uDalam,uDangkal;uniform float uAmp,uHujan,uFog,uRefOn,uKeruh,uTenang,uKilat;varying vec3 P;varying vec2 S;varying float D,Hh;varying vec4 R;
       vec2 s(vec2 p){return texture2D(uO,p).rg-.502;}
       void main(){vec3 v=cameraPosition-P;float L=length(v);v/=L;vec2 p=P.xz;float d=-texture2D(uD,p/200.+.5).r;if(d<-.6)discard;
        vec2 q=s(p*.021+uT*vec2(.004,.007))*1.1+s(p.yx*.057+uT*vec2(-.011,.006))*.9+s(p*.17+uT*vec2(.021,.017))*.62+s(p.yx*.47-uT*vec2(.03,.041))*.42;
@@ -86,7 +86,7 @@ export class Dunia{
        vec3 body=mix(uDangkal,uDalam,1.-exp(-de*.24))*lit;body+=uDangkal*lit*clamp(Hh*1.1+.06,0.,.5)*(.4+.6*pow(max(dot(-v,uSun),0.),2.));
        float tr=exp(-de*mix(.42,2.2,uKeruh));
        vec3 h=normalize(v+uSun);float sp=pow(max(dot(N,h),0.),420.)*7.+pow(max(dot(N,h),0.),70.)*.16;
-       vec3 c=mix(body,sk,F)+uSunC*sp*smoothstep(-.02,.06,uSun.y);float A=1.-tr*(1.-F);
+       vec3 c=mix(body,sk,F)+uSunC*sp*smoothstep(-.02,.06,uSun.y);float A=1.-tr*(1.-F);{float mi=uIkan.w*(1.-smoothstep(uIkan.z*.35,uIkan.z,length(p-v.xz*min(uIkanD/max(v.y,.04),uIkanD*9.)-uIkan.xy)))*smoothstep(.02,.3,de);if(mi>.001){float g2=min(1.,sp*.5),a2=clamp(F+g2*(1.-F),0.,1.),a3=mix(A,a2,mi);c=mix(c*A,sk*F+uSunC*sp,mi)/max(a3,.02);A=a3;}}
        float b=texture2D(uO,p*.09+uT*.01).b,b2=texture2D(uN,p*.31-uT*.012).b;
        float w=sin(de*5.2-uT*1.05+b*5.)*.5+.5;float bu=smoothstep(.62,.0,de)*smoothstep(.35,.75,w*.65+b2*.5)*.85+smoothstep(.1,.0,de)*.7*step(-.02,d);
        bu+=smoothstep(.34,.75,Hh*.75+(b-.5)*.9*uAmp*.55)*smoothstep(1.2,2.4,uAmp)*smoothstep(.4,.66,b2);

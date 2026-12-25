@@ -4,4 +4,76 @@ Sofia Sans, Sofia Sans Condensed: SIL OFL 1.1 (folder huruf)
 Tubuh karakter: MakeHuman, CC0
 Musik dan efek suara: CC0
 Gerak jalan dan lari: data dari mocap.cs.cmu.edu, dibuat dengan dana NSF EIA-0196217
-Ikan (data/ikan, tex/ikan, img/ikan): dibuat khusus untuk game ini dengan rumus (sumber/ikan). Tidak ada foto yang ditempel. Foto di Wikimedia Commons dan data ukuran di FishBase hanya dilihat sebagai acuan
+
+IKAN (data/ikan, tex/ikan, img/ikan)
+Bentuk dan kulit dibuat dari model 3D di bawah ini, lalu bentuk dan warnanya disesuaikan untuk tiap jenis.
+Pindaian ikan asli: ffish.asia / floraZia.com, di Sketchfab, CC0 1.0 (bebas hak cipta).
+
+Arapaima: Spotted Snakehead, Channa argus (kerabat, disesuaikan; sirip dipendekkan ke belakang, sisik dan warna dibuat ulang)
+  https://sketchfab.com/3d-models/cc0-spotted-snakehead-channa-argus-f00d3f9e6f59431e9a438f5d7571645d
+Barakuda: Red Barracuda, Sphyraena pinguis (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-red-barracuda-sphyraena-pinguis-8771a3aa9d1a40a19e31a45da2b4e2ef
+Peacock bass: Micropterus sp. (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-micropterus-sp-62e182cf1f2d4d5692dde7348e648f76
+Trout bintik: White-spotted Charr (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-white-spotted-charr-605079fc074f451db012579f67457629
+Cakalang: Skipjack Tuna, Katsuwonus pelamis (jenis yang sama)
+  https://sketchfab.com/3d-models/cc0-skipjack-tuna-katsuwonus-pelamis-9431157b2fce4ea9a72d9cfe3ce37a6d
+Kakap ekor kuning: Japanese Snapper, P. caerulea (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-japanese-snapper-p-caerulea-b762ecdee0e7448983c3e5165d750913
+Red emperor: Crescent Sweetlips, P. cinctus (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-crescent-sweetlips-p-cinctus-03f6838ca0d643d6bd4265434105eb77
+Giant trevally: Giant Trevally, Caranx ignobilis (jenis yang sama)
+  https://sketchfab.com/3d-models/cc0-giant-trevally-caranx-ignobilis-e6446df50ba746ed8ce8a3dd66b3b8e8
+Pollock emas: Pacific Cod, Gadus macrocephalus (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-pacific-cod-gadus-macrocephalus-cf5d4d0e5a814a7fad01acde343f0a57
+Halibut Atlantik: Sohachi Flounder, C. pinetorum (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-sohachi-flounder-c-pinetorum-0bea71d1d5124f6ebb7f866310761c8c
+Kakap merah: Blacktail Snapper, Lutjanus fulvus (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-blacktail-snapper-lutjanus-fulvus-fcd035d681c74e1ea597cefb5caec202
+Ikan kakatua: Steephead Parrots (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-steephead-parrots-9026105871bd49069936b6ac569e5c85
+Kerapu macan: Bar Cod, Epinephelus septemfasciatus (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-bar-cod-epinephelus-septemfasciatus-edd5fda5a44c4acdbae1f1241b80dcc9
+Kod Atlantik: Pacific Cod, Gadus macrocephalus (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-pacific-cod-gadus-macrocephalus-cf5d4d0e5a814a7fad01acde343f0a57
+Koi emas purba: Carp, Cyprinus carpio (jenis yang sama)
+  https://sketchfab.com/3d-models/cc0-carp-cyprinus-carpio-6b404d20bab34fa99fba848060c42ca7
+Ikan layaran: Yellowfin Tuna, Thunnus albacares (kerabat, disesuaikan; badan tuna dirampingkan; moncong dan layar dibentuk sendiri)
+  https://sketchfab.com/3d-models/cc0-yellowfin-tuna-thunnus-albacares-d4eeea976932414d91fc786ce6cec547
+Lele raksasa Biwa: Amur Catfish, Silurus asotus (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-amur-catfish-silurus-asotus-0b28048d20ea4883990b0a8de2166c6f
+Bass mulut lebar: Micropterus sp. (jenis yang sama)
+  https://sketchfab.com/3d-models/cc0-micropterus-sp-62e182cf1f2d4d5692dde7348e648f76
+Mahi-mahi: Horsehead Tilefish, B. japonicus (kerabat, disesuaikan; ekor cagak dan sirip punggung dibentuk sendiri)
+  https://sketchfab.com/3d-models/cc0-horsehead-tilefish-b-japonicus-bea2b43a6c1d4cc5a8aafcbb227fdd25
+Marlin biru: Yellowfin Tuna, Thunnus albacares (kerabat, disesuaikan; badan tuna dipanjangkan; moncong dan sirip punggung dibentuk sendiri)
+  https://sketchfab.com/3d-models/cc0-yellowfin-tuna-thunnus-albacares-d4eeea976932414d91fc786ce6cec547
+Ikan mas: Carp, Cyprinus carpio (jenis yang sama)
+  https://sketchfab.com/3d-models/cc0-carp-cyprinus-carpio-6b404d20bab34fa99fba848060c42ca7
+Permit: Snubnose Pompano, T. blochii (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-snubnose-pompano-t-blochii-f7de82231a4d4f7abc8ba64adb50b1f3
+Pike utara: Red Barracuda, Sphyraena pinguis (kerabat, disesuaikan; sirip punggung depan dihilangkan, sirip dimundurkan, moncong dilebarkan)
+  https://sketchfab.com/3d-models/cc0-red-barracuda-sphyraena-pinguis-8771a3aa9d1a40a19e31a45da2b4e2ef
+Redfish Atlantik: Yellow Body Rockfish (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-yellow-body-rockfish-d15ae0adf2224ea791beeace02a30af1
+Lele ekor merah: Ariake Stream Catfish (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-ariake-stream-catfish-c98e5a70abc14dbab73637f0d2203361
+Salmon Atlantik: Biwa Masu Salmon (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-biwa-masu-salmon-126ba459d6dd4d2db660882a3c68a17b
+Kerapu sunu: Yellow Grouper, Epinephelus awoara (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-yellow-grouper-epinephelus-awoara-17f6e5eb3efa4c969d3857881b35a62f
+Tarpon: Indo-Pacific Tarpon, M. cyprinoides (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-indo-pacific-tarpon-m-cyprinoides-20b2d6ec5aef451a8948712627b2d580
+Lake trout raksasa: White-spotted Charr (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-white-spotted-charr-605079fc074f451db012579f67457629
+Tenggiri: Japanese Spanish Mackerel (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-japanese-spanish-mackerel-517178970aec4501a1e5cb7c8d21d14b
+Trout pelangi: Yamame Masu Salmon (kerabat, disesuaikan)
+  https://sketchfab.com/3d-models/cc0-yamame-masu-salmon-f1400a8f2c894a5281d2684389e557b1
+Tuna sirip kuning: Yellowfin Tuna, Thunnus albacares (jenis yang sama)
+  https://sketchfab.com/3d-models/cc0-yellowfin-tuna-thunnus-albacares-d4eeea976932414d91fc786ce6cec547
+Piranha merah, Arwana perak: Fish Pack, Polyy.AI, CC0 1.0 (model 3D, dibuat dengan bantuan AI menurut halaman pembuatnya)
+  https://polyyai.itch.io/3d-fish-pack
+Barramundi: BarramundiFish, glTF Sample Assets (Khronos Group), CC0 1.0
+  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish
