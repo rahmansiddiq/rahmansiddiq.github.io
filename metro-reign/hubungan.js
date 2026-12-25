@@ -34,7 +34,7 @@ function siapkanLetak() { const K = G.D.K, pt = r => K.pintu.find(q => q.r === r
 let berdiri = null; const siapM = id => Promise.race([Promise.resolve(G.siapModel([PACAR[id].model])).catch(() => { }), new Promise(r => setTimeout(r, 5000))]);
 export function update(dt) { // yang belum dikenal berdiri di tempatnya
   if (!G || (update.t = (update.t || 0) - dt) > 0) return; update.t = .5; const sibuk = H.kini() || G.dalam || !S().misi?.m1; let id = null; if (!sibuk) for (const k in PACAR) if (!kenal(k) && jauh(...letak[k]) < 75) { id = k; break; }
-  if (berdiri && (berdiri.id !== id || berdiri.t?.dibuang)) { berdiri.t?.buang?.(); berdiri = null; } if (id && !berdiri) { const b = berdiri = { id, t: null }; siapM(id).then(() => { if (berdiri !== b || H.kini()) return; const [x, z] = letak[id]; b.t = H.tokohBaru(PACAR[id].model, x, z, rnd() * 6, null, 6); }); } if (berdiri?.t && jauh(...letak[berdiri.id]) < 9) berdiri.t.hadap(P);
+  if (berdiri && (berdiri.id !== id || berdiri.t?.dibuang)) { berdiri.t?.buang?.(); berdiri = null; } if (id && !berdiri) { const b = berdiri = { id, t: null }; siapM(id).then(() => { if (berdiri !== b || H.kini()) return; const [x, z] = letak[id]; try { b.t = H.tokohBaru(PACAR[id].model, x, z, rnd() * 6, null, 6); } catch { berdiri = null; } }); /* modelnya belum selesai diunduh: dicoba lagi */ } if (berdiri?.t && jauh(...letak[berdiri.id]) < 9) berdiri.t.hadap(P);
 }
 // ---------- misi kecil: kenalan dan kencan
 const pilihJawab = async (m, id, judul, L) => { const n = await UI.daftar(judul, L.map(q => ({ i: 'pesan', b: q[0], t: q.t || '', l: 'Pilih', bebas: 1 })), { ket: `Jawabanmu memengaruhi perasaan ${PACAR[id].nama}.` }); return n == null ? L.length - 1 : n; };
