@@ -82,7 +82,7 @@ export function updateSuara(dt, cam, G) {
 // ---------- radio & musik
 // Tiap stasiun terus mengudara: lagu, penyiar, dan iklan berputar menurut jam, jadi saat kembali siarannya sudah berjalan.
 export const STASIUN = [['Ombak FM', 'ombak'], ['Karang FM', 'karang'], ['Radio Malam', 'malam'], ['Aspal FM', 'aspal'], ['Dataran FM', 'dataran'], ['Neon 99', 'neon'], ['Radio mati', null]];
-let st = Math.random() * 6 | 0, R = null, musik = null, simpul = null, kini = null, vol = 1, serial = 0; const mulaiU = Date.now() / 1000 - Math.random() * 4000, PR = {}; export const saatLagu = { f: null };
+let st = Math.random() * 6 | 0, R = null, musik = null, simpul = null, kini = null, vol = 1, serial = 0; export const segarRadio = () => { for (const k in PR) delete PR[k]; }; const mulaiU = Date.now() / 1000 - Math.random() * 4000, PR = {}; export const saatLagu = { f: null };
 async function muatRadio() { if (R) return; R = {}; try { R = JSON.parse(new TextDecoder().decode(await unduhBerkas('radio.json'))); } catch { R = null; setTimeout(muatRadio, 5000); } }
 function program(s) { if (PR[s]) return PR[s]; const L = [], G = R[s]; let t = 0; const n = G.length; for (let u = 0; u < 4; u++) G.forEach((g, i) => { const k = u * n + i; if (s !== 'kejar' && k % 3 === 2) { const q = 'iklan' + ((k / 3 | 0) * 2 + s.length) % 9, d = lamaRadio(q); if (d) { L.push({ j: 'iklan', q, t, d: d + .6 }); t += d + .6; } } const q = s !== 'kejar' && k % 2 === 1 ? 'dj_' + s + (k >> 1) % 4 : null; L.push({ j: 'lagu', g, dj: q, t, d: g[3] - .6 }); t += g[3] - .6; }); const o = { L, T: t }; if (siapRadio()) PR[s] = o; return o; }
 function naikkanVolume(v, l = .35) { simpul?.gain.setTargetAtTime(v, ctx.currentTime, l); }

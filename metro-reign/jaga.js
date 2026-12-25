@@ -1,5 +1,6 @@
 // Penjaga permainan: kesalahan satu gambar tidak boleh menghentikan game. Bila tetap macet, game dimuat ulang sendiri lalu dilanjutkan dari tempat terakhir.
 // Kejadian terakhir dicatat supaya sebabnya bisa dilihat di Pengaturan.
+import { LOK } from './bahasa.js';
 const KS = 'mr.sesi', KC = 'mr.catat', KL = 'mr.lanjut', baca = (k, s = localStorage) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } }, tulis = (k, v, s = localStorage) => { try { v == null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch { } };
 export const Jg = { gagal: 0, sejak: 0, kunci: 0, gelap: 0, pulih: false, catatan: baca(KC) || [], ket: null };
 let ambilKet = () => ({}), simpan = () => { }, tk = 0;
@@ -20,4 +21,4 @@ export function pulihkan(sebab) {
 }
 // dipanggil setelah semua termuat: apakah tadi sedang bermain dan harus langsung dilanjutkan?
 export function lanjutkan() { const l = baca(KL, sessionStorage); if (!l || Date.now() - l.w > 240000 || l.pakai) return null; l.pakai = 1; tulis(KL, { ...l, w: Date.now() }, sessionStorage); return l; }
-export const teks = () => Jg.catatan.map(c => `${new Date(c.w).toLocaleString('id-ID')} | ${c.j}${c.n ? ' x' + c.n : ''} | ${c.i} | ${[c.versi, c.mutu, c.fps && c.fps + ' FPS', c.di, c.mem && c.mem + ' MB', c.kartu].filter(Boolean).join(', ')}`).join('\n');
+export const teks = () => Jg.catatan.map(c => `${new Date(c.w).toLocaleString(LOK())} | ${c.j}${c.n ? ' x' + c.n : ''} | ${c.i} | ${[c.versi, c.mutu, c.fps && c.fps + ' FPS', c.di, c.mem && c.mem + ' MB', c.kartu].filter(Boolean).join(', ')}`).join('\n');

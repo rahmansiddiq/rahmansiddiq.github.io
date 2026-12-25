@@ -1,12 +1,15 @@
 // Suara orang: dialog cerita, seruan warga, polisi, Alex, dan penyiar radio. Rahang mengikuti keras suaranya, badan ikut bergerak.
 import { unduhBerkas } from './bumi.js';
+import { inggris } from './bahasa.js';
 import { alat, bunyi, bukaSuara } from './suara.js';
-let J = null; const B = {}, buf = new Map(), jalan = []; export const naskah = () => J?.n;
+let J = null, B = {}, ganti = 0; const buf = new Map(), jalan = []; export const naskah = () => J?.n;
 export const status = { siap: {}, gagal: {}, buka: 0, rusak: 0, main: 0, sebab: '' };
 const tidur = ms => new Promise(r => setTimeout(r, ms)), teks = o => new TextDecoder().decode(o);
 // tiap bagian dicoba terus sampai berhasil; suara cerita dan warga lebih dulu, penyiar radio terakhir. Mengalah pada data kota paling lama 12 detik.
-async function tarik(n, kerja) { for (let ke = 0; ; ke++) { try { const r = await kerja(); status.siap[n] = true; delete status.gagal[n]; return r; } catch (e) { status.gagal[n] = String(e?.message || e).slice(0, 80); await tidur(Math.min(30000, 2500 * (ke + 1))); } } }
-export async function muatVokal(sibuk) { J = await tarik('naskah', async () => JSON.parse(teks(await unduhBerkas('ucap.json')))); for (const b of ['c', 's', 'r']) { for (let i = 0; i < 24 && sibuk?.(); i++) await tidur(500); B[b] = await tarik(b, () => unduhBerkas('ucap' + b + '.mp3')); } }
+async function tarik(n, kerja) { const g = ganti; for (let ke = 0; ; ke++) { try { const r = await kerja(); if (g !== ganti) return null; status.siap[n] = true; delete status.gagal[n]; return r; } catch (e) { if (g !== ganti) return null; status.gagal[n] = String(e?.message || e).slice(0, 80); await tidur(Math.min(30000, 2500 * (ke + 1))); } } }
+export async function muatVokal(sibuk) { const g = ganti, x = inggris() ? 'e' : '', j = await tarik('naskah', async () => JSON.parse(teks(await unduhBerkas('ucap' + x + '.json')))); if (g !== ganti) return; J = j; for (const b of ['c', 's', 'r']) { for (let i = 0; i < 24 && sibuk?.(); i++) await tidur(500); const d = await tarik(b, () => unduhBerkas('ucap' + x + b + '.mp3')); if (g !== ganti) return; B[b] = d; } }
+// bahasa diganti: suara yang sedang jalan dihentikan, lalu bank suara bahasa itu dimuat
+export function gantiSuara() { ganti++; for (const h of jalan) hentikan(h); J = null; B = {}; buf.clear(); status.siap = {}; status.gagal = {}; muatVokal(); }
 const BANK = { c: 'c', s: 's', k: 's', r: 'r' };
 // klip dibuka saat pertama dipakai; sampul kerasnya (30 per detik) dipakai untuk gerak rahang
 function ambilKlip(g, q) { const id = g + q[0]; let r = buf.get(id); if (r) { buf.delete(id); buf.set(id, r); return r; } const a = alat(), b = B[BANK[g]]; if (!a || !b) return null; r = bukaSuara(a.ctx, b, q[0], q[1]).then(d => { status.buka++; const c = d.getChannelData(0), n = Math.round(d.sampleRate / 30), e = new Float32Array(Math.ceil(c.length / n)); let m = .001; for (let i = 0; i < e.length; i++) { let s = 0; const z = Math.min(c.length, (i + 1) * n); for (let k = i * n; k < z; k += 3) s += c[k] * c[k]; e[i] = Math.sqrt(s / n * 3); if (e[i] > m) m = e[i]; } for (let i = 0; i < e.length; i++) e[i] = Math.min(1, e[i] / m * 1.25); return { d, e }; }).catch(e => { status.rusak++; status.sebab = String(e?.message || e || 'tidak terbaca').slice(0, 80); buf.delete(id); return null; }); buf.set(id, r); if (buf.size > 90) buf.delete(buf.keys().next().value); return r; }

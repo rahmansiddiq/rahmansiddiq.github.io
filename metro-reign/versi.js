@@ -1,6 +1,11 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.6', KODE = 43;
+export const VERSI = '3.7', KODE = 44;
 export const CATATAN = [
+  { versi: '3.7', tanggal: '26 Desember 2026', isi: [
+    'Bahasa Inggris tersedia untuk semua tulisan di layar dan semua suara tokoh, warga, polisi, Alex, dan radio. Pilih lewat tombol Indonesia atau English di menu utama, di pertanyaan umur, atau di Pengaturan. Berlaku langsung tanpa memulai ulang.',
+    'Nama tempat, jalan, orang, kendaraan, dan kode rahasia tetap memakai nama aslinya di kedua bahasa.',
+    'Harga menginap di Resor Layar Senja kini tertulis lengkap di tombolnya.',
+  ] },
   { versi: '3.6', tanggal: '26 Desember 2026', isi: [
     'Tanah sekarang naik turun. Kota, pantai, dan pinggiran punya tanjakan dan turunan sampai 18 meter, dan jalan, gedung, serta pohon mengikutinya.',
     'Jalan yang dulu putus kini tersambung. Jalan Tebing Layar turun dari Bukit Layar ke pantai, Jalan Pelana Awan menghubungkan puncak gunung dengan Kota Awan, dan gang di kampung nelayan bertemu jalan lingkar.',
