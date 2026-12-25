@@ -1,4 +1,4 @@
-Pustaka yang dipakai RMap Mobile
+Pustaka yang dipakai RMAP-DXF
 
 leaflet 1.9.4 (BSD-2-Clause)
 BSD 2-Clause License
