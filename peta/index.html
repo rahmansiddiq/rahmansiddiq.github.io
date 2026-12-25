@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#17313f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RMap">
-<link rel="stylesheet" href="app.css?v=1.0.1"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css?v=1.1.0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 </head>
 <body>
 <header id="atas">
@@ -99,7 +99,7 @@
   </div>
 </aside>
 <div id="sulih" role="alert" hidden></div>
-<script>(function(){var n=0;function t(e){var s=document.getElementById('sulih');if(!s||n++>2)return;var m=String((e&&e.message)||e||'');s.className='salah';s.hidden=false;s.textContent=/webgl/i.test(m)?'Peta tidak bisa tampil karena browser ini tidak mendukung WebGL 2. Perbarui browser atau Android System WebView, lalu buka lagi.':'Aplikasi gagal dimuat: '+m.slice(0,300);}window.addEventListener('error',function(e){if(!window.__rmap)t(e.error||e.message);});})();</script>
-<script src="app.js?v=1.0.1"></script>
+<script>(function(){var n=0;function t(e){var s=document.getElementById('sulih');if(!s||n++>2)return;var m=String((e&&e.message)||e||'');s.className='salah';s.hidden=false;s.textContent='Aplikasi gagal dimuat: '+m.slice(0,300);}window.addEventListener('error',function(e){if(!window.__rmap)t(e.error||e.message);});})();</script>
+<script src="app.js?v=1.1.0"></script>
 </body>
 </html>
