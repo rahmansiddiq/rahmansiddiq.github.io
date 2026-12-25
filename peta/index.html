@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>RMap Mobile</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pilih area di peta, centang data, unduh DXF atau SHP dengan koordinat UTM.">
+<meta name="theme-color" content="#17313f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RMap">
+<link rel="stylesheet" href="app.css?v=1.0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+<header id="atas">
+  <div id="merek"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g transform="translate(-46.079999999999984,-46.079999999999984) scale(1.18)">
+<rect x="84" y="84" width="344" height="344" rx="6" fill="#f4f8f9"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g clip-path="url(#lc)">
+<path d="M70 330c60-10 70 40 130 40s70 60 60 90" stroke="#2b8cc4" stroke-width="20"/>
+<g stroke="#a9693a" stroke-width="9"><path d="M330 84c-90 20-150 60-130 120s110 60 150 30 60-30 90-20"/><path d="M345 84c-60 30-118 58-104 104s80 42 108 18 50-34 90-30"/><path d="M372 84c-50 30-90 52-82 86s54 26 74 6 40-28 80-30"/></g></g>
+<path d="M176 352 150 214 262 148 374 236 330 360z" stroke="#fff" stroke-width="34"/><path d="M176 352 150 214 262 148 374 236 330 360z" fill="#c2187a" fill-opacity=".16" stroke="#c2187a" stroke-width="18"/></g>
+<g fill="#fff" stroke="#c2187a" stroke-width="10"><circle cx="176" cy="352" r="17"/><circle cx="150" cy="214" r="17"/><circle cx="262" cy="148" r="17"/><circle cx="374" cy="236" r="17"/><circle cx="330" cy="360" r="17"/></g>
+<g stroke="#f4f8f9" stroke-width="10" stroke-linecap="square"><path d="M170 60v-8M256 60v-8M342 60v-8M170 460v-8M256 460v-8M342 460v-8M60 170h-8M60 256h-8M60 342h-8M460 170h-8M460 256h-8M460 342h-8"/></g></g>
+<clipPath id="lc"><rect x="84" y="84" width="344" height="344"/></clipPath></svg><span>RMap <i>Mobile</i></span></div>
+  <form id="cari" role="search"><input id="cariTeks" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cari tempat atau koordinat" aria-label="Cari tempat atau koordinat"><button aria-label="Cari"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></form>
+  <button id="bukaLapisan" aria-expanded="false" aria-controls="lapisan"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></svg><span>Lapisan</span></button>
+  <ul id="cariHasil" hidden></ul>
+</header>
+<main id="tengah">
+  <div id="peta" aria-label="Peta"></div>
+  <canvas id="bingkai" aria-hidden="true"></canvas>
+  <div id="alat">
+    <button data-alat="besar" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-alat="kecil" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button data-alat="lokasi" aria-label="Lokasi saya"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  </div>
+  <div id="pandu" role="status" hidden><p></p><div><button data-pandu="urung">Urungkan</button><button data-pandu="selesai" class="utama">Selesai</button><button data-pandu="batal">Batal</button></div></div>
+  <div id="info" hidden><header><h2></h2><button aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div></div></div>
+  <p id="sumberPeta"></p>
+</main>
+<section id="panel" data-tinggi="sedang" aria-label="Ambil data">
+  <button id="gagang" aria-label="Ubah tinggi panel"><span></span></button>
+  <nav role="tablist">
+    <button role="tab" data-tab="area" aria-selected="true">1. Area</button><button role="tab" data-tab="data" aria-selected="false">2. Data</button><button role="tab" data-tab="unduh" aria-selected="false">3. Unduh</button><button role="tab" data-tab="citra" aria-selected="false">Citra</button>
+  </nav>
+  <div id="isi">
+    <section id="tab-area" data-aktif>
+      <h2>1. Area</h2>
+      <p class="label">Ketuk wilayah di peta</p>
+      <div class="deret tiga"><button data-wilayah="desa">Desa / kelurahan</button><button data-wilayah="kecamatan">Kecamatan</button><button data-wilayah="kabkota">Kabupaten / kota</button></div>
+      <p class="label">Gambar sendiri atau dari file</p>
+      <div class="deret tiga"><button data-gambar="kotak"><svg viewBox="0 0 24 24"><path d="M5 6h14v12H5z"/></svg>Kotak</button><button data-gambar="poligon"><svg viewBox="0 0 24 24"><path d="m4 15 5-10 10 3 1 8-9 4z"/></svg>Poligon</button><label class="tombol"><svg viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M5 14v6h14v-6"/></svg>SHP / KML<input id="fileArea" type="file" multiple></label></div>
+      <div id="kosongArea" class="kosong">Belum ada area. Pilih salah satu cara di atas.</div>
+      <div id="adaArea" hidden><label for="namaArea">Nama, dipakai sebagai nama file</label><input id="namaArea" maxlength="70" autocomplete="off"><dl id="ukuranArea"></dl><p id="catatanArea" class="catatan" hidden></p><div class="deret"><button id="lihatArea">Lihat di peta</button><button id="hapusArea" class="hapus">Hapus area</button></div><button id="keData" class="utama lebar">Pilih data</button></div>
+    </section>
+    <section id="tab-data">
+      <h2>2. Data</h2>
+      <div id="daftarData"></div>
+      <fieldset class="pilihan"><legend>Pilihan</legend>
+        <label class="centang"><input type="checkbox" id="oPotong" checked><span>Potong tepat di batas area</span></label>
+        <label class="centang"><input type="checkbox" id="oArea" checked><span>Sertakan garis batas area</span></label>
+        <label class="centang"><input type="checkbox" id="oTeks" checked><span>Sertakan teks nama dan elevasi (DXF)</span></label>
+        <label class="pilih" for="oOsm">Sumber OpenStreetMap<select id="oOsm"><option value="auto">Salinan bulanan (cepat)</option><option value="langsung">Server OSM (paling baru)</option></select></label>
+      </fieldset>
+      <button id="keUnduh" class="utama lebar">Lanjut ke unduh</button>
+    </section>
+    <section id="tab-unduh">
+      <h2>3. Unduh</h2>
+      <fieldset class="kartu2"><legend>Format</legend><label><input type="radio" name="format" value="dxf" checked><span><b>AutoCAD DXF</b>Satu layer per jenis data</span></label><label><input type="radio" name="format" value="shp"><span><b>Shapefile SHP</b>Satu ZIP dengan atribut</span></label></fieldset>
+      <div id="barisSatuan"><label class="pilih" for="oSatuan">Satuan dan posisi<select id="oSatuan"><option value="utm">Meter, koordinat UTM asli</option><option value="lokal">Milimeter, titik 0,0 di pojok area</option></select></label></div>
+      <label class="pilih" for="oZona">Zona<select id="oZona"></select></label>
+      <button id="unduh" class="utama lebar besar">Unduh</button>
+      <button id="batalUnduh" class="lebar" hidden>Batalkan</button>
+      <p id="pesanUnduh" class="catatan" role="status"></p>
+      <ul id="kemajuan"></ul>
+      <div id="selesaiUnduh" class="deret" hidden><button id="simpanLagi">Simpan file</button><button id="bagikan">Bagikan</button><button id="bacaSaya">Sumber data</button></div>
+    </section>
+    <section id="tab-citra">
+      <h2>Citra satelit</h2>
+      <label class="pilih" for="cProduk">Jenis citra<select id="cProduk"></select></label><p id="cKet" class="catatan"></p>
+      <div id="cTanggal"><div class="deret dua"><label for="cDari">Dari<input type="date" id="cDari"></label><label for="cSampai">Sampai<input type="date" id="cSampai"></label></div><button id="cCari" class="lebar">Cari tanggal yang bersih</button></div>
+      <ul id="cDaftar"></ul>
+      <button id="cUnduh" class="utama lebar" disabled>Unduh GeoTIFF</button><button id="cBatal" class="lebar" hidden>Batalkan</button>
+      <p id="cPesan" class="catatan" role="status"></p>
+      <div id="cSelesai" class="deret" hidden><button id="cSimpan">Simpan file</button><button id="cBagikan">Bagikan</button><button id="cTampil">Sembunyikan dari peta</button></div>
+    </section>
+  </div>
+</section>
+<aside id="lapisan" hidden aria-label="Lapisan peta">
+  <header><h2>Lapisan peta</h2><button id="tutupLapisan" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <div id="isiLapisan">
+    <div class="ruas" role="radiogroup" aria-label="Peta dasar"><button role="radio" data-dasar="peta" aria-checked="true">Peta</button><button role="radio" data-dasar="satelit" aria-checked="false">Citra satelit</button><button role="radio" data-dasar="polos" aria-checked="false">Polos</button></div>
+    <label class="tombol lebar"><svg viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M5 14v6h14v-6"/></svg>Tampilkan file saya (SHP, KML, GeoJSON)<input id="fileTampil" type="file" multiple></label>
+    <ul id="fileSaya"></ul>
+    <div id="aktif" hidden><h3>Sedang tampil</h3><ul></ul></div>
+    <input id="saringLapisan" type="search" placeholder="Cari lapisan, misal banjir, RTRW, jalan tol" aria-label="Cari lapisan" autocomplete="off">
+    <p id="pesanKatalog" class="catatan" role="status"></p>
+    <div id="katalog"></div>
+    <details id="tambahLayanan"><summary>Tambah layanan peta sendiri</summary><p class="catatan">Tempel alamat ArcGIS REST yang berakhiran MapServer, FeatureServer, atau ImageServer.</p><form><input type="url" placeholder="https://…/MapServer" aria-label="Alamat layanan" required><button>Tambah</button></form></details>
+  </div>
+</aside>
+<div id="sulih" role="alert" hidden></div>
+<script src="app.js?v=1.0"></script>
+</body>
+</html>
