@@ -10,7 +10,7 @@ import { geo, mat } from './bumi.js';
 import * as E from './efek.js';
 import { pasang } from './inti.js';
 import { Tarung, otakTarung, poseTangkis, geserN, tapak } from './tarung.js';
-import { kejarPintu } from './warga.js';
+import { kejarPintu, Wg } from './warga.js';
 import { bentukSenjata } from './lempar.js';
 export const SENJATA = {
   tangan: { nama: 'Tangan kosong', dmg: 10, jeda: .42, jarak: 1.5, mag: 0, ikon: 'tangan' }, pistol: { nama: 'Elang 9', dmg: 26, jeda: .20, jarak: 80, sebar: .011, mag: 12, isi: 1.2, tendang: .018, harga: 3500, amunisi: 220, ikon: 'pistol', bunyi: 'pistol' }, smg: { nama: 'Kilat', dmg: 15, jeda: .078, jarak: 60, sebar: .026, mag: 32, isi: 1.7, tendang: .010, oto: 1, harga: 9500, amunisi: 420, ikon: 'smg', bunyi: 'smg' },
@@ -109,7 +109,7 @@ const rubuh = []; export function rubuhkan(p, dr, h) {
 }
 function updateRubuh(dt) { for (let i = rubuh.length - 1; i >= 0; i--) { const r = rubuh[i], p = r.p; r.t -= dt; if (p.dibuang || p.o.baris < 0 || p.B) { rubuh.splice(i, 1); continue; } if (r.t <= 0) { p.B = robohkan(p.o, r.vx, 0, r.vz, .5); rubuh.splice(i, 1); } } }
 export function lukaWarga(p, dm, dr, dari, vk) {
-  if (p.tewas) return; if (p.kebal) dm = 0; p.nyawa -= dm; if (dm > 3) sakit(p, p.nyawa <= 0); if (dari === pemain) pemain.jahat?.('warga', p.x, p.z); if (p.st === 'duduk') p.y = p.yg = lantai(p.x, p.z, p.y + .6);
+  if (p.tewas) return; if (p.kebal) dm = 0; p.nyawa -= dm; if (p.nyawa <= 0 && dari !== pemain && Wg.tahan?.(p)) { p.nyawa = 6; if (p.st !== 'jatuh') vk ||= { x: dr.x * 2 + .3, y: .8, z: dr.z * 2 + .3 }; } if (dm > 3) sakit(p, p.nyawa <= 0); if (dari === pemain) pemain.jahat?.('warga', p.x, p.z); if (p.st === 'duduk') p.y = p.yg = lantai(p.x, p.z, p.y + .6);
   if (p.nyawa <= 0) { if (p.st === 'jatuh') { p.tewas = true; p.bangun = 0; p.B?.dorong(dr.x * 1.2, .4, dr.z * 1.2); } else { p.lepas(); p.tewas = true; p.st = 'jatuh'; p.t = 0; p.bangun = 0; if (vk || !rubuhkan(p, dr, p.h)) p.B = robohkan(p.o, vk ? vk.x : dr.x * 2.2, vk ? vk.y : .8, vk ? vk.z : dr.z * 2.2, vk ? 5 : 2); p.saatJatuh?.(); } } else if (p.st === 'jatuh') { if (vk) p.B?.dorong(vk.x * .4, vk.y * .5, vk.z * .4); } else if (vk) p.jatuh(vk.x, vk.y, vk.z, .9); else { p.luka = true; const C = Math.cos(p.h), S = Math.sin(p.h); p.o.sentak(dr.x * C - dr.z * S, dr.x * S + dr.z * C, .5); if (p.senjataku && dari === pemain) { p.lepas(); p.jadiPetarung(pemain); } else { p.kapok = true; p.takut(p.x - dr.x * 4, p.z - dr.z * 4, 12); } } takuti(p.x, p.z, 38);
 }
 export function updateBoneka(dt) { updateRubuh(dt); for (let i = boneka.length - 1; i >= 0; i--) { const b = boneka[i]; if (b.o.baris < 0 || !b.o.bebas) { boneka.splice(i, 1); continue; } const c = b.P[3]; b.x0 ??= c.x; b.z0 ??= c.z; const jauh = Math.hypot(c.x - b.x0, c.z - b.z0) > 11; if (b.t < 4 && b.diam < .6 && !jauh) tindih(b); /* tidak terseret kendaraan lebih dari belasan meter */ if (jauh) for (let j = 0; j < 16; j++) { const p = b.P[j], q = b.Q[j], r = Math.pow(.02, dt); q.x = p.x - (p.x - q.x) * r; q.z = p.z - (p.z - q.z) * r; } b.update(dt, lantai, sinar); } }
