@@ -1,6 +1,11 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.2', KODE = 36;
+export const VERSI = '3.3', KODE = 37;
 export const CATATAN = [
+  { versi: '3.3', tanggal: '25 Desember 2026', isi: [
+    'Toko baju Benang Merah sekarang menjual 12 model pakaian yang berbeda: kaus, kaus garis dengan celana pendek, singlet, kemeja, jaket denim, jaket olahraga, sweter, rompi, kemeja berdasi, blazer, dan lainnya. Tiap model bisa memakai warna asli kain atau warna pilihanmu.',
+    'Tukang cukur Pangkas Senja buka di Vyom City dan Kota Karang: 11 model rambut, 11 warna rambut, dan 7 model jenggot.',
+    'Studio tato Tinta Samudra buka di dua tempat di Vyom City: 15 gambar untuk lengan kanan, lengan kiri, dada, punggung, dan leher. Tato bisa dihapus.',
+    'Pilihan langsung terlihat pada Alex sebelum dibayar. Pakaian yang sudah dibeli bisa diganti gratis di lemari rumah.'] },
   { versi: '3.2', tanggal: '25 Desember 2026', isi: [
     'Bidikan dibuat ulang supaya halus: kamera tidak lagi diseret paksa ke sasaran, melambat sendiri di dekat musuh, dan pandangan berpindah mulus ke belakang bahu.',
     'Di HP dan iPad, ketuk tombol bidik untuk mengunci bidikan, lalu tembak sambil menggeser. Ada tombol tembak kedua di kiri. Tombol bahu memindahkan kamera ke sisi lain.',

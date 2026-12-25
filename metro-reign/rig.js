@@ -41,6 +41,9 @@ function muatMesh(daftar, mesh) {
     model[nm] = { d, g, b, nm, m: null };
   }
 }
+export const bentukModel = nm => model[nm];
+// matriks akhir satu tulang (ruang bentuk asal ke dunia), sama persis dengan yang dipakai kartu grafis; berlaku juga saat badan terkulai
+export function matriksKulit(o, j, M) { const r = o.baris * LT + j * 12, a = texArr; return M.set(a[r], a[r + 1], a[r + 2], a[r + 3], a[r + 4], a[r + 5], a[r + 6], a[r + 7], a[r + 8], a[r + 9], a[r + 10], a[r + 11], 0, 0, 0, 1); }
 export const adaModel = nm => !!model[nm];
 export function initRig(info, gerak, mesh, scene, buatMat) {
   INFO = info; NB = info.tulang.length; IND = info.induk; info.tulang.forEach((n, i) => TB[n] = i);
