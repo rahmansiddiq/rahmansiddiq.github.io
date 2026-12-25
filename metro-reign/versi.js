@@ -1,6 +1,14 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.0', KODE = 34;
+export const VERSI = '3.1', KODE = 35;
 export const CATATAN = [
+  { versi: '3.1', tanggal: '25 Desember 2026', isi: [
+    'Bom tempel punya detonator: tombol merah Ledakkan muncul setelah bom dilempar, atau tekan U di laptop. Berfungsi dengan senjata apa pun, juga dari kendaraan.',
+    'Menembak dan memukul berfungsi lagi. Sebelumnya serangan terkunci setelah keluar dari rumah atau bangunan lain. Senjata juga tidak lagi macet saat diganti di dalam kendaraan. Ketukan singkat tombol tembak kini selalu melepas satu tembakan.',
+    'Ikan dibuat ulang dari pemindaian 3D ikan asli. Jenisnya bertambah dari 28 menjadi 43, dan buku ikan memakai fotonya.',
+    'Ikan menggelepar saat ditarik dan dipegang. Adegan tangkapan kini berlatar laut, tidak lagi terhalang pagar.',
+    'Laut bawah air lebih jernih, dengan cahaya yang menari di pasir, kawanan ikan karang, hiu, dan pari manta.',
+    'Kapal: Alex melompat naik dan turun, tidak lagi menembus lambung. Air tidak lagi masuk ke perahu, buih memanjang di belakang buritan, dan tangan menggenggam setang dan kemudi.',
+    'Potongan rumput di dasar laut dekat pantai sudah dihapus. Dua kapal yang tersangkut di dermaga dipindahkan.' ] },
   { versi: '3.0', tanggal: '24 Desember 2026', isi: [
     'Kontak: tombol HP lebih besar, dan isinya langsung membuka daftar kontak. Telepon pacar, agen rumah, Rio, derek, taksi, klinik, atau Mira.',
     'Pacar: kenalan dengan Dinda, Maya, Sari, dan Nadia. Telepon, kirim hadiah, ajak kencan, lalu ajak ke rumah. Tiap orang memberi bantuan berbeda.',

@@ -1,4 +1,5 @@
 // Kendaraan: gambar (instancing per jenis), fisika roda dengan Rapier, kerusakan, lampu, dan pengemudi.
+import { initRiak, gambarRiak } from './riak.js';
 import * as THREE from 'three';
 import { U, pasang, KUAL, PASANG } from './inti.js';
 import { ambil, tekstur } from './bumi.js';
@@ -76,7 +77,7 @@ class Kelompok { // satu geometri, banyak kendaraan; data semua kelompok menumpa
 }
 const SEWA = { n: 0, k: [], a: null, b: null, p: 0, tata() { this.a = new Float32Array(this.n * 26); this.b = new THREE.InstancedInterleavedBuffer(this.a, 26, 1); this.b.setUsage(THREE.StreamDrawUsage); const f = (s, o) => new THREE.InterleavedBufferAttribute(this.b, s, o); for (const k of this.k) { const o = k.o * 26; k.m.instanceMatrix = f(16, o); k.g.setAttribute('iA', f(3, o + 16)); k.g.setAttribute('iB', f(3, o + 19)); k.g.setAttribute('iC', f(4, o + 22)); } for (const n in J) J[n].K.forEach(q => { if (q.k) { q.k.m.instanceMatrix = q.a.m.instanceMatrix; for (const x of ['iA', 'iB', 'iC']) q.k.g.setAttribute(x, q.a.g.attributes[x]); } }); }, kirim() { if (!this.p) return; this.b.clearUpdateRanges(); this.b.addUpdateRange(0, this.p); this.b.needsUpdate = true; this.p = 0; } };
 export async function initKendaraan(sc, rapier, world) {
-  scene = sc; RP = rapier; W = world; const [j, B, wj, WBn, aj, AB, s, p] = await Promise.all([ambil('mobil.json', 'json'), ambil('mobil.bin'), ambil('wahana.json', 'json'), ambil('wahana.bin'), ambil('armada.json', 'json'), ambil('armada.bin'), tekstur('stiker.webp', { srgb: true }), tekstur('pelat.webp', { srgb: true })]); J = Object.assign(j, wj, aj); Mf.init(sc, pasang); stk = s; plt = p; const ma = material(false), mk = material(true); mk.side = THREE.FrontSide;
+  scene = sc; RP = rapier; W = world; const [j, B, wj, WBn, aj, AB, s, p] = await Promise.all([ambil('mobil.json', 'json'), ambil('mobil.bin'), ambil('wahana.json', 'json'), ambil('wahana.bin'), ambil('armada.json', 'json'), ambil('armada.bin'), tekstur('stiker.webp', { srgb: true }), tekstur('pelat.webp', { srgb: true })]); J = Object.assign(j, wj, aj); Mf.init(sc, pasang); initRiak(sc); stk = s; plt = p; const ma = material(false), mk = material(true); mk.side = THREE.FrontSide;
   for (const n in J) { const d = J[n]; d.g = d.lod.map(l => bacaGeo(aj[n] ? AB : wj[n] ? WBn : B, l)); if (d.g.length === 1) d.g.push(d.g[0]); const roda = n.includes('_') && /^(palang|garpu|pisau|baja|multi|dop|gurun|trail|jari|r_)/.test(n); { const g = d.g[1], P = g.attributes.position.array; let r = 0; for (let i = 0; i < P.length; i++) r = Math.max(r, Math.abs(P[i])); d.g.push(g.index.count > 900 ? sederhana(g, n.startsWith('ker_') ? .48 : r > 9 ? .55 : r > 4 ? .32 : r > 1.6 ? .20 : r > .8 ? .13 : .10) : g); } d.K = d.g.map((g, i) => { const a = new Kelompok(g, ma, roda ? (i === 1 ? 96 : 160) : n.startsWith('ker_') ? MAXI : 40); return { a, k: g.kaca ? new Kelompok(g, mk, MAXI, a) : null }; }); d.K.forEach(q => q.k && (q.k.m.renderOrder = 3)); d.K[2].a.m.castShadow = false; } SEWA.tata();
   // bayangan lunak di bawah mobil
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), im = x.createImageData(64, 64); for (let i = 0; i < 64; i++) for (let k = 0; k < 64; k++) { const u = Math.abs(k - 31.5) / 32, v = Math.abs(i - 31.5) / 32, q = Math.max(0, 1 - Math.max(u, v) ** 3.2) * Math.max(0, 1 - Math.hypot(Math.max(0, u - .55), Math.max(0, v - .7)) * 2.4); im.data.set([0, 0, 0, 255 * .82 * q], (i * 64 + k) * 4); } x.putImageData(im, 0, 0);
@@ -137,6 +138,7 @@ export const peta = new Map(); // collider -> kendaraan/orang
 export function gantiMaterial() { const a = material(false), k = material(true), L = new Set(); for (const n in J) J[n].K.forEach(q => { L.add(q.a.m.material); q.a.m.material = a; if (q.k) { L.add(q.k.m.material); q.k.m.material = k; } }); for (const m of L) { PASANG.delete(m); m.dispose(); } }
 const MT = new THREE.Matrix4(), SR = new THREE.Vector3(1, 1, 1), WP_ = {}, wPelek = i => WP_[i] ||= (c => [-Math.max(.002, c.r), -c.g, -c.b])(new THREE.Color(Mf.WPELEK[i]));
 export function gambarKendaraan(cam, dt, milik) {
+  gambarRiak(semua, cam, dt);
   Mf.awal();
   for (const n in J) J[n].K.forEach(k => { k.a.n = 0; }); let nb = 0, ns = 0, np = 0; const malam = U.uMalam.value, cx = cam.position, jk = KUAL.jarak || 1; cam.getWorldDirection(f); const fx = f.x, fz = f.z;
   for (const k of semua) {
