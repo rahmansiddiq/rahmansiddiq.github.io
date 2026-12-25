@@ -58,7 +58,7 @@ export const DAFTAR = [
     ['CAPUNGBESI', 'Helikopter Kolibri', () => udara('kolibri', 'Kolibri')], ['LELELAUT', 'Jetski, dekat air dalam', laut],
     ['MOBILBAJA', 'Kendaraanmu tidak bisa rusak', () => saklar('baja', 'Kendaraanmu sekeras baja', 'Kendaraan bisa rusak lagi')]]],
   ['Dunia', [
-    ['KIAMAT', 'Langit merah, meteor, kerusuhan. Berhenti selama misi', () => { const r = saklar('kiamat', 'Kiamat dimulai. Cari perlindungan', 'Dunia tenang lagi'); Ki.kiamat = !!aktif.kiamat; return r; }], ['WARGABERSENJATA', 'Semua warga membawa pistol dan membalas', () => { const r = saklar('wargasenjata', 'Hati-hati, semua warga bersenjata', 'Warga menyimpan senjatanya'); Ki.senjata = !!aktif.wargasenjata; return r; }],
+    ['KIAMAT', 'Kerusuhan di mana-mana. Berhenti selama misi', () => { const r = saklar('kiamat', 'Kerusuhan pecah di seluruh kota', 'Kota tenang lagi'); Ki.kiamat = !!aktif.kiamat; return r; }], ['WARGABERSENJATA', 'Semua warga membawa pistol dan membalas', () => { const r = saklar('wargasenjata', 'Hati-hati, semua warga bersenjata', 'Warga menyimpan senjatanya'); Ki.senjata = !!aktif.wargasenjata; return r; }],
     ['CERAHLAGI', 'Hentikan hujan', () => { G.hj = 0; G.cuaca = 900; return 'Langit cerah'; }], ['HUJANDERAS', 'Turunkan hujan', () => { G.hj = 1; G.cuaca = 300; return 'Hujan turun'; }],
     ['PUTARJAM', 'Pagi, siang, sore, lalu malam', () => { if (G.jamHenti) return [0, 'Waktu sedang dikunci oleh misi']; const j = JAM.find(q => q[0] > G.jam + .2) || JAM[0]; if (j[0] < G.jam) G.hari++; G.jam = j[0]; return j[1]; }],
     ['GERAKLAMBAT', 'Dunia melambat', () => { const r = saklar('lambat', 'Dunia melambat', 'Waktu kembali biasa'); G.tempo = aktif.lambat ? .38 : 1; return r; }],

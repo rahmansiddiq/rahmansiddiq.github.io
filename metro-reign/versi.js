@@ -1,6 +1,7 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.4', KODE = 38;
+export const VERSI = '3.4.1', KODE = 39;
 export const CATATAN = [
+  { versi: '3.4.1', tanggal: '25 Desember 2026', isi: ['Kode KIAMAT sekarang murni kerusuhan: warga berkelahi, baku tembak, dan membakar mobil dengan botol api di mana-mana. Meteor dan langit merah dihapus.', 'Perbaikan bug lama: warga yang mulai berkelahi di dekat tembok bisa merusak posisi mobil dan orang di sekitarnya, lalu membuat game macet atau orang terlempar jauh.', 'Bangkai motor yang meledak tidak lagi berputar terlalu kencang.'] },
   { versi: '3.4', tanggal: '25 Desember 2026', isi: [
     'Kode BANTENGBESI memanggil tank Banteng: menara berputar mengikuti pandangan, meriam dan senapan mesin, dan mobil yang digilas menjadi pipih.',
     'Kode SERGAPLANGIT memanggil jet tempur Sergap dengan meriam dan rudal pengejar sasaran.',
