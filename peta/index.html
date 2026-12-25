@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RMap">
-<link rel="stylesheet" href="app.css?v=1.3.0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css?v=1.4.0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 </head>
 <body data-bawah="panel">
 <header id="atas">
@@ -83,9 +83,9 @@
       <details id="rincian" class="lanjut" hidden><summary>Rincian tiap data</summary><ul id="kemajuan"></ul></details>
       <div id="opsiUnduh">
         <fieldset class="kartu"><legend>Format</legend><label><input type="radio" name="format" value="dxf" checked><span><b>DXF</b><small>AutoCAD, satu layer per jenis data</small></span></label><label><input type="radio" name="format" value="shp"><span><b>SHP</b><small>GIS, satu ZIP dengan atribut</small></span></label></fieldset>
-        <fieldset id="barisSistem" class="kartu"><legend>Sistem koordinat</legend><label><input type="radio" name="sistem" value="utm" checked><span><b>UTM</b><small>Baku nasional, WGS 84</small></span></label><label><input type="radio" name="sistem" value="lokal"><span><b>BP Batam</b><small>Dihitung dari titik acuan</small></span></label></fieldset>
+        <fieldset id="barisSistem" class="kartu"><legend>Sistem koordinat</legend><label><input type="radio" name="sistem" value="utm" checked><span><b>UTM</b><small>Baku nasional, WGS 84</small></span></label><label><input type="radio" name="sistem" value="lokal"><span><b>BP Batam</b><small>Perkiraan, bisa dicocokkan ke PL</small></span></label></fieldset>
         <div id="acuan" hidden>
-          <p class="catatan">Isi minimal dua titik yang X dan Y-nya tertulis di gambar PL atau daftar BM. Makin berjauhan titiknya, makin teliti.</p>
+          <p class="catatan">Titik acuan boleh dikosongkan. Supaya lebih teliti, isi satu titik yang X dan Y-nya tertulis di gambar PL atau daftar BM.</p>
           <ol id="daftarAcuan"></ol>
           <p id="pesanAcuan" class="catatan" role="status"></p>
           <button id="tambahAcuan">Tambah titik</button>
@@ -132,6 +132,6 @@
 </aside>
 <div id="sulih" role="alert" hidden></div>
 <script>(function(){var n=0;function t(e){var s=document.getElementById('sulih');if(!s||n++>2)return;var m=String((e&&e.message)||e||'');s.className='salah';s.hidden=false;s.textContent='Aplikasi gagal dimuat: '+m.slice(0,300);}window.addEventListener('error',function(e){if(!window.__rmap)t(e.error||e.message);});})();</script>
-<script src="app.js?v=1.3.0"></script>
+<script src="app.js?v=1.4.0"></script>
 </body>
 </html>
