@@ -95,7 +95,12 @@ export function updateLalu(dt, F, cam, R, padat = 1) { fokus.x = F.x; fokus.z = 
   T += dt; const N = Math.round((KUAL.mobil || 26) * padat); jd -= dt; if (jd <= 0) { jd = .14; if (awalLalu) { for (let i = 0; i < N * 1.5 && warga.length < N; i++) lahir(F, cam); awalLalu = false; } else if (warga.length < N) lahir(F, cam); }
   for (let i = warga.length - 1; i >= 0; i--) { const s = warga[i]; s.update(dt, R, F, KUAL.fisikMobil || 34); const d = Math.hypot(s.k.pos.x - F.x, s.k.pos.z - F.z); const lp = s.k.supir?.ai !== s || s.k.mati || s.habisSopir; if (lp || s.k.dibuang) { warga.splice(i, 1); s.k.lalu = null; if (!s.k.dibuang && s.k.supir?.ai === s) s.k.supir = null; tinggal.push(s.k); continue; } if (d > 235 || s.habis && d > 60 || (d > 125 && dibelakang(s.k.pos, cam))) { s.k.buang(); warga.splice(i, 1); } }
   for (let i = tinggal.length - 1; i >= 0; i--) { const k = tinggal[i], d = Math.hypot(k.pos.x - F.x, k.pos.z - F.z); if (k.dibuang) { tinggal.splice(i, 1); continue; } if (k.simpan || k.supir) { if (!k.simpan && k.supir) continue; continue; } if (d > 220) { k.buang(); tinggal.splice(i, 1); } else if (!k.supir) { k.gas = 0; k.rem = k.fisik ? 1 : 0; } }
-  jk -= dt; if (jk <= 0) { jk = .4; parkir(F); }
+  jk -= dt; if (jk <= 0) { jk = .4; parkir(F); sopirNyata(cam); }
+}
+// sopir di mobil yang dekat kamera digambar sebagai orang sungguhan; yang jauh tetap boneka ringan
+function sopirNyata(cam) {
+  const c = cam.position, D = warga.filter(s => s.k.supir?.ai === s && !s.k.motor && !s.k.D.terbuka && !s.k.mati && s.k.D.kursi).map(s => [Math.hypot(s.k.pos.x - c.x, s.k.pos.y - c.y, s.k.pos.z - c.z), s.k]).sort((a, b) => a[0] - b[0]), mx = KUAL.orang < 1 ? 2 : 5;
+  D.forEach(([d, k], i) => { const S = k.supir, o = S.orang; if (o) { if (o.dekat && (d > 25 || i >= mx + 2)) { o.buang(); S.orang = null; } } else if (i < mx && d < 19) { const q = dudukkan(k, ['polisi', 'brigade'].includes(k.jenis) ? 'polisi' : modelWarga()); q.dekat = true; if (q.baris < 0) { q.buang(); S.orang = null; } } });
 }
 export const tinggal = []; export const dibelakang = (p, c) => { c.getWorldDirection(d1); return (p.x - c.position.x) * d1.x + (p.z - c.position.z) * d1.z < -5; };
 let dekatL = [], dlT = 0, dlX = 1e9, dlZ = 0; const lajurDekat = F => { if (Math.hypot(F.x - dlX, F.z - dlZ) > 45) { dlX = F.x; dlZ = F.z; dekatL = JL.lajur.filter(L => L.g.dekat(F.x, F.z)[1] < 185); } return dekatL; };
