@@ -122,7 +122,7 @@ if(NL>AMBANG_B&&receiveShadow)bygM=bayang(normalize(vNormal));
 vec3 Sn=uWM*(max(NL,0.)*bygM);float hq=max(NL+NVs,0.),nh=hq*hq/(2.0002+2.*LV),lh=max(.1,.5+.5*LV)*12.566;
 reflectedLight.directDiffuse=Sn*albP;{float a=kr*kr,b=a*a,d=nh*(b-1.)+1.;reflectedLight.directSpecular=Sn*F0_*min(b/(d*d*lh*(a+.5)),900.);}
 {vec4 r=kr*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(r.x*r.x,exp2(-9.28*NV))*r.x+r.y;vec2 AB=vec2(-1.04,1.04)*a+r.zw;vec3 Fs=F0_*AB.x+AB.y;
-vec3 ir=textureLod(uIrr,normal,0.).rgb*envMapIntensity,sp=ir;
+vec3 ir=textureLod(uIrr,normal,0.).rgb*envMapIntensity;ir=mix(vec3(dot(ir,vec3(.27,.60,.13))),ir,.66)*vec3(1.045,1.,.945);vec3 sp=ir;
 #ifndef KASAR
 if(kr<.64)sp=mix(cerminan(reflect(-Vd,normal),normal,kr),ir,smoothstep(.50,.64,kr));
 #endif
@@ -144,7 +144,7 @@ float at=AOT;
 #else
 float at=1.;
 #endif
-float o=vs*ag*at;reflectedLight.indirectDiffuse*=.22+.78*o;reflectedLight.indirectSpecular*=mix(o,1.,.15);
+float o=vs*ag*at;reflectedLight.indirectDiffuse*=.30+.70*o;reflectedLight.indirectSpecular*=mix(o,1.,.15);
 vec3 E=uWM*((max(uSM.y,0.)*.42+.05)*(.35+.65*vs)*at*(.75-.25*normal.y))+uKilat*vs*(.4+.6*max(normal.y,0.));
 if(uLampuK>0.){float bk=step(60.,dk)*step(vWP.x,-690.)*step(vWP.z,-370.),hf=exp(-max(dk-mix(3.4,88.,bk),0.)*.17)*max(step(dk,60.),bk);vec3 La=lm.rgb*(uLampuK*hf*at*(.55+.45*max(normal.y,0.)+.175*abs(normal.x+normal.z)));E+=La;reflectedLight.directSpecular+=La*F0_*((1.-kr)*.8);}
 if(uPijar.w>0.){vec3 l=uPijar.xyz-vWP;float d2=dot(l,l);E+=uPijarW*(uPijar.w*(.25+.75*max(dot(normal,l)*inversesqrt(d2+.01),0.))/(1.+d2*.10));}
@@ -230,13 +230,13 @@ export class Langit {
   waktu(jam, hujan = 0) { // jam 0-24
     this.jam = jam; const t = (jam - 6.05) / 12 * Math.PI, e = Math.sin(t) * 78; const el = e * Math.PI / 180, az = Math.PI * .5 - (jam - 12) / 12 * Math.PI * .92; // terbit timur, terbenam barat (di balik jembatan)
     const d = U.uSM.value.set(Math.cos(el) * Math.sin(az) * 1, Math.sin(el), Math.cos(el) * .30 + .12).normalize(); let i = 0; while (i < KUNCI.length - 2 && e > KUNCI[i + 1][0]) i++; const A = KUNCI[i], B = KUNCI[i + 1], w = Math.min(1, Math.max(0, (e - A[0]) / (B[0] - A[0]))); const c = (k, o) => o.setRGB(lerp(A[k][0], B[k][0], w), lerp(A[k][1], B[k][1], w), lerp(A[k][2], B[k][2], w));
-    c(1, U.uZen.value); c(2, U.uHor.value); c(3, U.uGlo.value); c(4, U.uWM.value); this.ekspos = lerp(A[6], B[6], w); this.scene.environmentIntensity = lerp(2.15, 1.35, Math.min(1, Math.max(0, (4 - e) / 9))); this.elev = e; const m = U.uMalam.value = Math.min(1, Math.max(0, (4 - e) / 9)); this.u.uBintang.value = Math.min(1, Math.max(0, (-5 - e) / 8)) * (1 - hujan); this.u.uMat.value = e > -3 ? 1 - hujan * .9 : 0; U.uLampuK.value = Math.min(1, Math.max(0, (6 - e) / 7)) * 3.4;
+    c(1, U.uZen.value); c(2, U.uHor.value); c(3, U.uGlo.value); c(4, U.uWM.value); this.ekspos = lerp(A[6], B[6], w); this.scene.environmentIntensity = lerp(3.0, 1.75, Math.min(1, Math.max(0, (4 - e) / 9))); this.elev = e; const m = U.uMalam.value = Math.min(1, Math.max(0, (4 - e) / 9)); this.u.uBintang.value = Math.min(1, Math.max(0, (-5 - e) / 8)) * (1 - hujan); this.u.uMat.value = e > -3 ? 1 - hujan * .9 : 0; U.uLampuK.value = Math.min(1, Math.max(0, (6 - e) / 7)) * 3.4;
     if (hujan > 0) { const g = U.uZen.value, h = U.uHor.value, l = lerp(.30, .05, m); g.lerp(new THREE.Color(l * .55, l * .62, l * .72), hujan * .85); h.lerp(new THREE.Color(l * 1.05, l * 1.12, l * 1.2), hujan * .85); U.uGlo.value.multiplyScalar(1 - hujan * .85); U.uWM.value.multiplyScalar(1 - hujan * .82); }
     U.uAwan.value = lerp(.46, .86, hujan); U.uKab.value.x = lerp(.00026, .0016, hujan) * (1 + 1.1 * Math.max(0, 1 - Math.abs(e) / 9)) * this.kab; this.hujan = hujan;
     this.arah.copy(d); if (e < -3) this.arah.copy(this.u.uBulan.value); /* cahaya utama = bulan di malam hari */ U.uArah.value.copy(this.arah);
     this.L[0].color.copy(U.uWM.value); this.L[0].intensity = 1; for (const l of [this.L[1], this.L[2]]) { l.color.setRGB(0, 0, 0); l.intensity = 0; }
     // rona akhir: senja hangat, siang netral, malam kebiruan
-    const sj = Math.max(0, 1 - Math.abs(e - 3) / 13) * (1 - hujan), W = this.warna; W.sorot.setRGB(1.018 + .040 * sj - .015 * m, 1.0 + .002 * sj, .972 - .060 * sj + .035 * m); W.teduh.setRGB(.965 + .01 * sj - .03 * m, .995 - .012 * sj, 1.040 + .02 * sj + .05 * m);
+    const sj = Math.max(0, 1 - Math.abs(e - 3) / 13) * (1 - hujan), W = this.warna; W.sorot.setRGB(1.025 + .040 * sj - .015 * m, 1.0 + .002 * sj, .972 - .060 * sj + .035 * m); W.teduh.setRGB(.985 + .01 * sj - .04 * m, 1.0 - .012 * sj, 1.005 + .02 * sj + .07 * m);
   }
   redam(lap) { const r = this.R, a = r.getRenderTarget(); this.irrM.uniforms.s.value = lap; for (let i = 0; i < 6; i++) { this.irrM.uniforms.muka.value = i; r.setRenderTarget(this.irr, i); r.render(this.irrS, this.irrC); } r.setRenderTarget(a); }
   // pantulan langit saja (mutu rendah dan sedang)
