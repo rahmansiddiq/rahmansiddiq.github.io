@@ -80,7 +80,12 @@ if(md){vec2 w=clamp(vF/32.,0.,1.);float m=vn(xz*.05)*.6+vn(xz*.21)*.4;float ps=s
 #define N4(i,s) textureGrad(tN,vec3(xz/s,i),gx/s,gy/s).rgb
 vec2 xr=mat2(.8,.6,-.6,.8)*xz;vec3 a=(a0*.6+textureGrad(tG,vec3(xr/7.3,2.),gx/7.3,gy/7.3).rgb*.55)*(.72+.6*vn(xz*.013))*vec3(1.04,1.,.92),n=n0;if(tn>0.)a=mix(a,G4(4.,3.),tn*.75);if(ps>0.){a=mix(a,G4(3.,4.)*(.86+.2*m),ps);n=mix(n,N4(3.,4.),ps);}if(bt>0.){vec3 b=G4(6.,5.)*.9;a=mix(a,b,bt);n=mix(n,N4(6.,5.),bt);}float bs=smoothstep(.75,.15,vWP.y);a*=1.-.42*bs;alb=a*vC;kasar=mix(n.z,.35,bs);vec2 k=(n.xy*2.-1.)*(1.-smoothstep(50.,200.,jr));nW2=normalize(Nw+vec3(k.x,0.,-k.y)*.9);}
 else if(I<13){alb=a0*vC;if(I==2){vec2 xr=mat2(.8,.6,-.6,.8)*xz/7.3;alb=(alb*.6+textureGrad(tG,vec3(xr,Lf),gx/7.3,gy/7.3).rgb*.55)*(.75+.5*vn(xz*.02));}vec3 n=n0;kasar=n.z;vec2 k=(n.xy*2.-1.)*(1.-smoothstep(50.,220.,jr)*.8);
-if(dt){float m=vn(xz*.085)*.55+vn(xz*.31)*.45;alb*=.76+.46*m;nW2=normalize(vec3(k.x,1.,-k.y));if(I==0){float o=smoothstep(.62,.9,vn(xz*.55+7.));alb*=1.-.30*o;kasar-=.12*o;alb*=1.12;}}
+if(dt){float m=vn(xz*.085)*.55+vn(xz*.31)*.45;alb*=.76+.46*m;nW2=normalize(vec3(k.x,1.,-k.y));if(I==0){float o=smoothstep(.62,.9,vn(xz*.55+7.));alb*=1.-.30*o;kasar-=.12*o;alb*=1.12*(.86+.28*vn(xz*.037+11.));
+#ifdef RINCI
+float dk=1.-smoothstep(38.,85.,jr);if(dk>.01){vec2 cx=xz/11.,c0=floor(cx),f0=(cx-c0-.5)*11.;/* tambalan aspal */if(h1(c0+3.7)>.72){vec2 p=abs(f0-vec2(h1(c0+9.1),h1(c0+17.3))*4.+2.)-vec2(.6+1.5*h1(c0+5.),.6+1.9*h1(c0+6.));float e=max(p.x,p.y)+(vn(xz*3.)-.5)*.10,is=smoothstep(.03,-.03,e),tp=smoothstep(.08,.02,abs(e));alb*=1.-dk*(is*(.12+.2*h1(c0+21.))+tp*.28);kasar+=.05*is*dk;}
+/* retak halus */float rk=abs(vn(xz*.62+vn(xz*1.3)*.55+40.)-.5),rt=smoothstep(.017,.004,rk)*smoothstep(.54,.70,vn(xz*.09+23.))*smoothstep(.40,.62,vn(xz*.37+77.))*dk;alb*=1.-.6*rt;kasar+=.1*rt;}
+#endif
+}}
 else{vec2 ax=fx,ay=fy;float dt2=ax.x*ay.y-ay.x*ax.y;vec3 T=normalize((qx*ay.y-qy*ax.y)*sign(dt2)+1e-6),B=normalize((-qx*ay.x+qy*ax.x)*sign(dt2)+1e-6);nW2=normalize(Nw+T*k.x-B*k.y);if(I==9||I==12)logam=.25*step(n.z,.6);}}
 else if(I==14){alb=vec3(.7);emi=vC*uLampuK*5.;}
 else{alb=vC*(.90+.16*vn(vWP.xz*1.7+vWP.y*2.3));kasar=.48;}
