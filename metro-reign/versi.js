@@ -1,6 +1,15 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.9', KODE = 46;
+export const VERSI = '4.0', KODE = 47;
 export const CATATAN = [
+  { versi: '4.0', tanggal: '26 Desember 2026', isi: [
+    'Lemari baru untuk Alex: 19 atasan, 14 bawahan, 13 sepatu, topi, kacamata, jam tangan, kalung, gelang, cincin, anting, dan tas. Atasan, bawahan, dan sepatu bisa dicampur sendiri, atau pilih satu dari 12 gaya jadi. Semuanya ada di butik Benang Merah.',
+    'Pakaian yang sudah dibeli tersimpan di lemari rumah. Pakaian lama tidak hilang.',
+    'Lima belas potongan rambut baru di Pangkas Senja, dari two block, comma hair, wolf cut, dan belah tengah sampai buzz cut fade, cornrow, dan dreadlock.',
+    'Mobil baru Belati: supercar rendah bermesin belakang dengan pintu yang terangkat ke atas.',
+    'Mobil baru Lesat 08: mobil balap formula beroda terbuka dengan satu kursi. Alex otomatis memakai helm. Keduanya dijual di Vyom Motor dan pasar mobil di HP.',
+    'Mancing: lemparan sekarang selalu lepas saat tombolnya dilepas, dan ikan yang dilepaskan kembali ke laut punya animasinya sendiri.',
+    'Ruang pamer Vyom Motor tidak lagi tertimbun tanah.',
+  ] },
   { versi: '3.9', tanggal: '26 Desember 2026', isi: [
     'Orang yang jatuh atau terkena ledakan tidak lagi hilang. Sopir terlempar keluar dari mobil yang meledak, dan tamu resor ikut lari menyelamatkan diri.',
     'Animasi jatuh dibuat ulang. Saat melompat atau terlempar dari kendaraan yang melaju, tangan menyambut tanah, badan berguling sambil melindungi kepala, lalu bangun. Turun dari mobil yang masih pelan kini dilanjutkan beberapa langkah.',

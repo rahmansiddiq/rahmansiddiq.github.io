@@ -42,7 +42,7 @@ export function updateHeboh(dt, G) {
   // toa dari mobil polisi yang mengejar
   if (Pl.S.level && !sepi) { tt -= D; if (tt <= 0) { tt = 2; const u = Pl.S.unit.find(u => u.kubu === 'polisi' && !u.k.mati && u.st === 'kejar' && u.k.pos.distanceTo(p0) < 48); if (u && m) { const d = Vk.khusus('pol_toa', { p: u.k, v: 1.5, jarak: 75 }); if (d) tt = d + 7 + rnd() * 6; } } } else tt = 3;
   // letupan knalpot dan katup turbo saat gas dilepas
-  if (m && !m.mati && !m.S.kapal && !m.S.pesawat) { if (gas0 > .8 && m.gas < .2 && m.rpm > .62 && Math.abs(m.laju) > 9) { if (['super', 'coupe', 'otot', 'moge', 'dcab'].includes(m.jenis)) rnd() < .6 && bunyi('letup', m.pos); else if (['sport', 'suv', 'pikap', 'sedan', 'hatch'].includes(m.jenis)) rnd() < .5 && bunyi('turbo', m.pos); } gas0 = m.gas; }
+  if (m && !m.mati && !m.S.kapal && !m.S.pesawat) { if (gas0 > .8 && m.gas < .2 && m.rpm > .62 && Math.abs(m.laju) > 9) { if (['super', 'belati', 'formula', 'coupe', 'otot', 'moge', 'dcab'].includes(m.jenis)) rnd() < .6 && bunyi('letup', m.pos); else if (['sport', 'suv', 'pikap', 'sedan', 'hatch'].includes(m.jenis)) rnd() < .5 && bunyi('turbo', m.pos); } gas0 = m.gas; }
   // pedagang gerobak menjajakan dagangan
   tg -= D; if (tg <= 0) { tg = 2; const A = G.D?.K?.perabot?.gerobak; if (A && !sepi && !Pl.S.level && !(m && P.v2 > 6)) for (let i = 0; i < A.length; i += 5) if (Math.hypot(A[i] - p0.x, A[i + 2] - p0.z) < 13) { Vk.seruAcak(T0[i] ||= { x: A[i], y: A[i + 1], z: A[i + 2], wanita: i % 3 === 0 }, 'jualan', .9); tg = 14 + rnd() * 14; break; } }
   tkp -= D; if (tkp <= 0) { tkp = 45 + rnd() * 80; const s = kendaraan.find(k => k.S.kapal && k.S.massa > 6000 && k.pos.distanceTo(p0) < 420); if (s && !sepi) bunyi('klkapal', s.pos); }

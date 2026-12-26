@@ -6,6 +6,7 @@ import * as Ri from './resorisi.js';
 import * as Vk from './vokal.js';
 import * as Wl from './wilayah.js';
 import * as Pl from './polisi.js';
+import { muatDua } from './kendaraan.js';
 import * as Dm from './dalam.js';
 import * as Kg from './kegiatan.js';
 import * as Rh from './rumah.js';
@@ -46,7 +47,7 @@ export const baris = (id, L) => L.map(([s, t]) => [s === 'r' ? 'raka' : id, t]);
 async function jemputDia(m, id) {
   const Q = PACAR[id], r = rumahDia(id), d = r && Rh.depan(r), [x, z] = d ? [d.x + Math.sin(d.h) * .9, d.z + Math.cos(d.h) * .9] : letak[id], [px, pz] = H.pinggir(x, z, -2.4), y0 = d ? d.y + 1.5 : 6; await siapM(id); let t = null; UI.tujuan(`Jemput ${Q.nama}`, r ? `Dia di ${r.n}. Datang dengan mobil atau motor.` : 'Datang dengan mobil atau motor, lalu berhenti di dekatnya.'); H.setTuju({ x: px, z: pz, r: 8, y: 3.1 + tanahNaik(px, pz), warna: 0xff7aa8 }); m.gagalJika(() => P.mati, 'Batal menjemput');
   for (; ;) {
-    await m.tunggu(() => { if (!t && jauh(x, z) < 90) { t = m.tokoh(Q.model, x, z, d ? d.h : 0, 'lambai', y0); t.hadap(P); } if (t && P.v2 < 2 && P.mobil && jauh(x, z) < 16 && t.diam === 'lambai') t.main(t.o.wanita ? 'wdiam' : 'diam'); return t && P.mobil && P.nk <= 0 && !P.mobil.S.pesawat && !P.mobil.S.kapal && !P.mobil.S.tank && (jauh(x, z) < 12 || jauh(px, pz) < 8) && P.v2 < 1.5; });
+    await m.tunggu(() => { if (!t && jauh(x, z) < 90) { t = m.tokoh(Q.model, x, z, d ? d.h : 0, 'lambai', y0); t.hadap(P); } if (t && P.v2 < 2 && P.mobil && jauh(x, z) < 16 && t.diam === 'lambai') t.main(t.o.wanita ? 'wdiam' : 'diam'); return t && P.mobil && P.nk <= 0 && !P.mobil.S.pesawat && !P.mobil.S.kapal && !P.mobil.S.tank && (jauh(x, z) < 12 || jauh(px, pz) < 8) && P.v2 < 1.5 && muatDua(P.mobil); });
     const k = P.mobil; H.setTuju(null); UI.tujuan(`Tunggu ${Q.nama} masuk`); let u = 0; P.kemudi = q => { q.gas = 0; q.rem = 1; q.rt = 1; }; t.masukK(k, 1); let sn = false; try { await m._t(dt => { if (!sn && t.k) { sn = true; const v = (x, y, z) => k.titik(x, y, z, k.pos.clone()); kam.sinema = { a: v(k.motor ? 2.4 : 3.5, 1.65, k.motor ? 1.9 : 2.5), b: v(k.motor ? 2.2 : 3.2, 1.55, k.motor ? 1.6 : 2.0), la: v(.7, .95, -.1), dur: 3, fov: 44 }; } return (u += dt) > 14 || t.duduk_ || P.mobil !== k; }); } finally { P.kemudi = null; if (sn) { kam.sinema = null; kam.lompat = true; } } if (P.mobil !== k && !t.k) { t.ke = null; UI.tujuan(`Jemput ${Q.nama}`, 'Kembali ke kendaraanmu'); H.setTuju({ x: px, z: pz, r: 8, y: 3.1 + tanahNaik(px, pz), warna: 0xff7aa8 }); continue; } if (!t.duduk_) { t.st = null; t.duduk(k, 1); } k.rt = 0;
     m.gagalJika(() => k.mati, 'Kendaraan hancur'); const lp = m.gagalJika(() => P.mobil !== k && jauh(k.pos.x, k.pos.z) > 45 && !G.dalam, `${Q.nama} ditinggalkan`); await m.jeda(.5); return [t, k, lp];
   }
