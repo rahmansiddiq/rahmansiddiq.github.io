@@ -1,6 +1,15 @@
 // Versi game dan catatan pembaruan. KODE harus naik setiap kali game diunggah: aplikasi di HP dan laptop membandingkan angka ini.
-export const VERSI = '3.8', KODE = 45;
+export const VERSI = '3.9', KODE = 46;
 export const CATATAN = [
+  { versi: '3.9', tanggal: '26 Desember 2026', isi: [
+    'Orang yang jatuh atau terkena ledakan tidak lagi hilang. Sopir terlempar keluar dari mobil yang meledak, dan tamu resor ikut lari menyelamatkan diri.',
+    'Animasi jatuh dibuat ulang. Saat melompat atau terlempar dari kendaraan yang melaju, tangan menyambut tanah, badan berguling sambil melindungi kepala, lalu bangun. Turun dari mobil yang masih pelan kini dilanjutkan beberapa langkah.',
+    'Semua bangunan, pagar, peti kemas, kapal, dan pembatas sekarang padat dan tidak bisa ditembus.',
+    'Mobil yang terjepit tidak lagi terus berbunyi seperti menabrak sampai rusak, dan dilepaskan sendiri kalau benar-benar tersangkut.',
+    'Pertandingan tinju punya wasit yang menghitung, sarung tinju, kamera samping, dan lawan yang mundur ke sudut. Karung tinju di gelanggang dan gim ikut berayun.',
+    'Orang di dalam ruangan tidak lagi tampak gelap.',
+    'Skor voli dan tulisan besar lain tidak lagi muncul kembali setiap kali menu ditutup.',
+  ] },
   { versi: '3.8', tanggal: '26 Desember 2026', isi: [
     'Resor Layar Senja dibangun ulang jadi resor mewah: lobi beratap ilalang, laguna yang bisa direnangi, klub pantai, restoran di tepi air, spa, dek yoga, dermaga panjang, dan vila di atas air.',
     'Sebelas kegiatan di resor: perosotan laguna, bar di dalam air, berjemur di kabana, pijat, bak rendam air hangat, yoga, menari, makan, voli pantai, jet ski, dan kembang api. Coba semuanya untuk hadiah tamu istimewa.',

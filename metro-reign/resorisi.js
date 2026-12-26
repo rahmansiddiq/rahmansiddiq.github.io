@@ -1,12 +1,12 @@
 // Orang dan kegiatan di Resor Layar Senja: pegawai dan tamu di tempatnya masing-masing, serta semua yang bisa dilakukan pemain di sana.
 import * as THREE from 'three';
 import { Orang, TB } from './rig.js';
-import { P, kam, pindah, pakai, naik } from './pemain.js';
+import { P, PT, kam, pindah, pakai, naik } from './pemain.js';
 import { K, tekan } from './kendali.js';
 import { hp, tablet } from './mutu.js';
 import { U, KUAL, pasang } from './inti.js';
-import { modelWarga } from './lalu.js';
-import { poseAngkat } from './warga.js';
+import { modelWarga, dibelakang } from './lalu.js';
+import { poseAngkat, saatTakut, Pejalan, pejalan } from './warga.js';
 import * as UI from './antarmuka.js';
 import * as Sr from './suara.js';
 import * as E from './efek.js';
@@ -14,7 +14,7 @@ import * as Pl from './polisi.js';
 import * as Ms from './misi.js';
 import * as Am from './armada.js';
 import { irama, tepat } from './acara.js';
-import { segarkan } from './fisika.js';
+import { segarkan, lantai } from './fisika.js';
 import { cipratan, riak } from './kolam.js';
 import { lakonMakan, lakonMinum, sorot, duniaBadan } from './lakon.js';
 import { MENU, wadah, gambarMeja, sisiBebas, segar, manfaat } from './kegiatan.js';
@@ -120,12 +120,17 @@ function susun() {
   for (const [i, L] of [[[-24, 41.6], [18, 41.6]], [[20, 61.6], [-22, 61.6]], [[-41, 47], [-41, 60]]].entries()) { const [A, B] = L; di(...A, YB, 0, 'diam', { j: 'jalan', ut: 1, tiap: (s, dt) => { if (s.L) return; s.jd = (s.jd ?? 1 + rnd() * 4) - dt; if (s.jd > 0) return; s.jd = 3 + rnd() * 8; const T = s.bl ? A : B; s.bl = !s.bl; const n = [T[0] + (rnd() - .5) * 2, T[1] + (rnd() - .5) * .5]; s.jalan([ke(...n)], () => s.main(pilih(['diam', 'lihat', 'tunggu'])), 1.15 + i * .08); } }); }
 }
 const aktif = D => !D.aktif || D.aktif(G.jam), adaOrang = q => !!q.d && aktif(q.d);
+// ada bahaya: tamu dan staf resor menjadi warga biasa, jadi bisa lari, jatuh, dan terluka seperti orang di jalan
+function jadiWarga(s) {
+  const o = s.o, p = new Pejalan(s.x, s.z, o.nm), q = p.o; s.d.absen = (G.t || 0) + 200; if (q.baris < 0) { q.buang(); p.dibuang = true; return null; } q.skala = o.skala; q.lebar = o.lebar; q.warna = o.warna; q.hias = o.hias || null; q.main('diam', 0); q.L.set(o.L); q.T.set(o.T); q.S?.set(o.L); q.TS?.set(o.T); p.h = s.h; p.G = null; p.dir = 1; p.of = 0; p.dariResor = true; const y = lantai(s.x, s.z, s.y + 1.2); p.y = p.yg = Math.abs(y - s.y) < 1.4 ? y : s.y; p.st = 'diam'; p.lm = 1e9; p.taruh(); pejalan.push(p); s.buang(); return p;
+}
+saatTakut.push((x, z, r) => { if (!orang_.length || kini) return; for (const s of [...orang_]) if (!s.d.tetap && Math.hypot(s.x - x, s.z - z) < Math.min(r, 70)) { const p = jadiWarga(s); if (p) { p.takut(x, z, 8 + rnd() * 5); } } });
 let tI = 0; const N0 = () => hp ? 9 : tablet ? 15 : KUAL.jarak < .7 ? 13 : 24;
 function aturOrang(dt) {
   if ((tI -= dt) > 0) return; tI = .22; const [u, v] = lw(P.pos.x, P.pos.z), jauh = Math.hypot(Math.max(0, Math.abs(u) - 85), Math.max(0, Math.abs(v - 70) - 105)); if (jauh > 60 || P.pos.y > 90 || P.v2 > 45) { for (const s of [...orang_]) if (!s.d.tetap) s.buang(); return; } if (!DT) susun();
-  const L = []; for (const D of DT) { if (!aktif(D) || D.kosong) continue; const e = Math.hypot(D.x - P.pos.x, D.z - P.pos.z); if (e < (hp ? 48 : 68)) L.push([e - D.ut * 1.4 - (D.t ? 5 : 0), D]); } L.sort((p, q) => p[0] - q[0]); const n = Math.max(4, Math.round(N0() * (G.padat ?? 1))), pakai_ = new Set(L.slice(0, n).map(q => q[1]));
-  for (const s of [...orang_]) if (!s.d.tetap && !pakai_.has(s.d) && !(aktif(s.d) && Math.hypot(s.x - G.cam.position.x, s.z - G.cam.position.z) < 9 && !s.d.kosong)) s.buang(); let baru = 0; for (const [, D] of L.slice(0, n)) if (!D.t && baru < 2) { new Tamu(D); baru++; }
-  const bahaya = Pl.S.level > 1 || P.bidik && P.senjata !== 'tangan' && !P.mobil; for (const s of orang_) { s.takut = bahaya && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 22; if (s.d.sambut && !s.sudah && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 6.5 && !kam.sinema && !s.takut) { s.sudah = 1; s.main('sapa', .3, 1, false); s.ucap(G.jam < 11 && G.jam > 4 ? 'Selamat pagi. Selamat datang di Resor Layar Senja.' : 'Selamat datang di Resor Layar Senja.', 3); setTimeout(() => { if (!s.dibuang) s.main('diam', .5); }, 3400); } }
+  const L = []; for (const D of DT) { if (!aktif(D) || D.kosong || D.absen > (G.t || 0)) continue; const e = Math.hypot(D.x - P.pos.x, D.z - P.pos.z); if (e < (hp ? 48 : 68)) L.push([e - D.ut * 1.4 - (D.t ? 5 : 0), D]); } L.sort((p, q) => p[0] - q[0]); const n = Math.max(4, Math.round(N0() * (G.padat ?? 1))), pakai_ = new Set(L.slice(0, n).map(q => q[1]));
+  for (const s of [...orang_]) if (!s.d.tetap && !pakai_.has(s.d) && !(!s.d.kosong && Math.hypot(s.x - G.cam.position.x, s.z - G.cam.position.z) < (dibelakang(s, G.cam) ? 9 : 75))) s.buang(); let baru = 0; for (const [, D] of L.slice(0, n)) if (!D.t && baru < 2) { new Tamu(D); baru++; }
+  if (!kini && (PT.tr?.st === 'serang' || P.mobil && P.v2 > 4)) for (const s of [...orang_]) if (!s.d.tetap && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < (P.mobil ? 5 + P.v2 * .5 : 3)) jadiWarga(s); const bahaya = Pl.S.level > 1 || P.bidik && P.senjata !== 'tangan' && !P.mobil; for (const s of orang_) { s.takut = bahaya && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 22; if (s.d.sambut && !s.sudah && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 6.5 && !kam.sinema && !s.takut) { s.sudah = 1; s.main('sapa', .3, 1, false); s.ucap(G.jam < 11 && G.jam > 4 ? 'Selamat pagi. Selamat datang di Resor Layar Senja.' : 'Selamat datang di Resor Layar Senja.', 3); setTimeout(() => { if (!s.dibuang) s.main('diam', .5); }, 3400); } }
 }
 function pelayanKeliling(s, dt) { if (s.L || s.sibuk) return; s.jd = (s.jd ?? 2 + rnd() * 4) - dt; if (s.jd > 0) return; s.jd = 6 + rnd() * 9; const pulang = s.jauhK; s.jauhK = !pulang; if (pulang) s.jalan([ke(37.2, 47), ke(41.6, 47)], () => { s.hadap = -PI / 2 + RH; }, 1.4); else { const v = 47 + rnd() * 10; s.hadap = null; s.jalan([ke(37.2, 47), ke(37.2, v)], () => { s.hadap = RH + (rnd() < .5 ? 1 : -1) * PI / 2; s.main('angguk', .3, 1, false); }, 1.4); } }
 // ---------- kembang api: titik cahaya yang dihitung kartu grafis
