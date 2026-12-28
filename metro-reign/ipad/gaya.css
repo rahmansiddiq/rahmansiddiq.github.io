@@ -249,3 +249,6 @@ html[lang=en] .daftarK button[aria-pressed=true] small::before{content:'On. Tap 
 .lihatB{cursor:pointer;border-radius:12px;margin:0 -10px;padding:0 10px;transition:background .2s}.lihatB.on{background:rgba(255,255,255,.08);box-shadow:inset 3px 0 0 var(--senja)}.lihatB:focus-visible{outline:2px solid var(--senja);outline-offset:-2px}
 [data-k] *,#mancing .utama2 *{pointer-events:none}
 .setel i.foto.dua{background-image:url(../aset/rias2.webp);background-size:1200% auto}.setel.kecil i{height:44px!important}.setel.kecil button{min-height:0}.setel.kecil small:empty{display:none}
+/* HP, toko, dan pertanyaan terbuka saat mancing: tombol mancing tidak boleh melayang di atasnya */
+:is(#hp,#toko,#tanya,#menu):not([hidden])~#mancing{display:none!important}
+#mancing .usai{min-width:104px;height:48px;border-radius:24px}#mancing .usai.on{background:var(--senja);color:var(--laut1)}#mancing .tarik{top:calc(142px + env(safe-area-inset-top));min-height:48px;border-radius:24px}

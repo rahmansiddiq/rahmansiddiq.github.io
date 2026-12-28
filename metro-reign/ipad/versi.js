@@ -1,6 +1,12 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.0', KODE = 48;
+export const VERSI = '5.1', KODE = 49;
 export const CATATAN = [
+  { versi: '5.1', tanggal: '29 Desember 2026', isi: [
+    'Tombol mancing sekarang selalu bisa dipencet: lempar dengan menahan lalu melepas, atau ketuk dua kali. Selesai langsung keluar walaupun jari lain masih menempel di layar.',
+    'Kalau di depanmu bukan air, ketuk Lempar dan badanmu berputar sendiri ke air terdekat.',
+    'Alya, Kirana, Bianca, Reina, Intan, dan Ayu tampil baru: wajah, rambut, dan bajunya sekarang berbeda untuk tiap orang.',
+    'Baju mereka tidak lagi robek waktu duduk, naik motor, atau berlari, dan tepinya rapi.',
+  ] },
   { versi: '5.0', tanggal: '29 Desember 2026', isi: [
     'Tiga kota baru yang tersambung jembatan: Kota Lawas, kota tua berkanal; Kota Lintang, kota neon; dan Kota Cadas, kota gurun. Masing-masing punya toko, klinik, kantor polisi, balapan, dan wahana.',
     'Wahana baru: perahu kanal di Kota Lawas, kereta layang di Kota Lintang, dan balon udara di Kota Cadas.',
