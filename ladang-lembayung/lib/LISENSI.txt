@@ -1,5 +1,7 @@
 three.js r170, hak cipta 2010-2024 para penulis three.js, lisensi MIT. https://threejs.org
 Huruf Caprasimo (The Caprasimo Project Authors) dan Gabarito (The Gabarito Project Authors), SIL Open Font License 1.1. https://openfontlicense.org
-Kepala dan tangan tokoh dibentuk ulang dari jala dasar MakeHuman, dilepas ke domain publik dengan CC0 1.0 oleh MakeHuman Community. https://github.com/makehumancommunity/makehuman
+Kepala dan tangan tokoh versi 2 dibentuk ulang dari jala dasar MakeHuman, dilepas ke domain publik dengan CC0 1.0 oleh MakeHuman Community. https://github.com/makehumancommunity/makehuman
+Klip gerak tokoh diolah dari pustaka gerak mesh2motion, dilepas ke domain publik dengan CC0 1.0. https://github.com/scottpetrovic/mesh2motion-app
+Suara tokoh dibuat dengan komputer (suara sintetis) memakai model Supertonic 3 dari Supertone Inc., lisensi OpenRAIL-M, lewat sherpa-onnx (Apache 2.0). Setiap suara adalah campuran baru dan tidak meniru orang sungguhan. https://github.com/k2-fsa/sherpa-onnx
 Logo Greenfield Tales dari pemilik game ini.
-Dunia, pakaian, rambut, hewan, model, gambar, musik, dan suara dibuat khusus untuk Greenfield Tales.
+Dunia, pakaian, rambut, hewan, model, gambar, musik, dan efek suara dibuat khusus untuk Greenfield Tales.

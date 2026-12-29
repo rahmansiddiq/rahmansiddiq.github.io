@@ -55,6 +55,10 @@ SC.fog_vertex = `#ifdef USE_FOG
 SC.fog_pars_fragment = '#ifdef USE_FOG\nvarying vec3 vDuniaK;\n' + GLKABUT + '\n#endif';
 SC.fog_fragment = '#ifdef USE_FOG\ngl_FragColor.rgb=kabutkan(gl_FragColor.rgb,vDuniaK);\n#endif';
 
+// bayangan lembut dengan 9 contoh, bukan 25
+{ const a = SC.shadowmap_pars_fragment, i = a.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = a.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', i); SC.shadowmap_pars_fragment = a.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+ vec2 q=shadowCoord.xy*shadowMapSize,tk=floor(q)+.5,fk=q-floor(q);shadow=0.;for(int j=-1;j<2;j++){float wy=j<0?1.-fk.y:j>0?fk.y:1.;for(int i=-1;i<2;i++){float wx=i<0?1.-fk.x:i>0?fk.x:1.;shadow+=wx*wy*texture2DCompare(shadowMap,(tk+vec2(float(i),float(j)))/shadowMapSize,shadowCoord.z);}}shadow*=.25;
+ ` + a.slice(j); }
 export const GLDERAU = `uniform sampler2D uDerau;`;
 export const GLANGIN = `uniform float uT;uniform vec2 uAngin;
 vec2 hembus(vec2 p){float a=sin(dot(p,vec2(.09,.13))+uT*1.1)+.6*sin(dot(p,vec2(-.17,.21))+uT*1.9);float g=.55+.45*sin(dot(p,uAngin)*.05-uT*.9);return uAngin*(.45+.4*a)*g;}\n`;
@@ -93,13 +97,15 @@ export function bahan(o = {}) {
   return m;
 }
 // benda yang menutupi pemain memudar dengan pola titik
-export const TEMBUSP = `if(uTmbP>.5){vec3 kp=uPemain+vec3(0.,.9,0.)-cameraPosition;float kt=clamp(dot(vDu-cameraPosition,kp)/dot(kp,kp),0.,1.),kd=length(vDu-cameraPosition-kp*kt),kr=mix(1.7,.8,kt/.86);if(kt<.86&&kd<kr&&fract(dot(gl_FragCoord.xy,vec2(.7548,.5698)))<.92*smoothstep(kr,kr*.55,kd))discard;}`;
+export const TEMBUSP = `if(uTmbP>.5){vec3 kp=uPemain+vec3(0.,.9,0.)-cameraPosition;float kt=clamp(dot(vDu-cameraPosition,kp)/dot(kp,kp),0.,1.),kd=length(vDu-cameraPosition-kp*kt),kr=mix(1.7,.8,kt/.86);if(kt<.86&&kd<kr&&vDu.y>uPemain.y+.25&&fract(dot(gl_FragCoord.xy,vec2(.7548,.5698)))<.92*smoothstep(kr,kr*.55,kd))discard;}`;
 // bahan bangunan dan perabot: warna titik, jendela menyala saat malam (aG > .5)
 export const bahanUmum = bahan({ nama: 'umum', derau: .26, ukur: .42, salju: 1, tepi: .16, fp: 'uniform float uTmbP;uniform vec3 uPemain;', fw: TEMBUSP, fa: `outgoingLight=mix(outgoingLight,vec3(1.75,1.02,.42)*(.75+.25*texture2D(uDerau,vDu.xy*.3).r),step(.5,vG)*uMalam);` });
 export const bahanKain = bahan({ nama: 'kain', derau: .12, angin: 'kain', tembus: 1, sisi: THREE.DoubleSide });
 
 // ---------- perakit bentuk: kumpulkan bagian berwarna jadi satu geometri
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = V(), _n = V(), _c = new THREE.Color(), _nm = new THREE.Matrix3();
+// potong geometri besar jadi petak supaya yang di luar pandangan tidak digambar
+export function petakkan(g, s) { const P = g.attributes.position.array, I = g.index.array, K = new Map(); for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, k = Math.floor(P[a] / s) + ',' + Math.floor(P[a + 2] / s); let q = K.get(k); if (!q) K.set(k, q = []); q.push(I[i], I[i + 1], I[i + 2]); } return [...K.values()].map(L => { const m = new Map(), ix = L.map(v => { let q = m.get(v); if (q === undefined) m.set(v, q = m.size); return q; }), h = new THREE.BufferGeometry(); for (const n in g.attributes) { const a = g.attributes[n], u = a.itemSize, A = a.data?.array || a.array, S = a.data?.stride || u, O = a.offset || 0, w = n === 'normal' || n === 'color' ? 4 : u, z = new A.constructor(m.size * w); for (const [v, q] of m) for (let c = 0; c < u; c++) z[q * w + c] = A[v * S + O + c]; if (w !== u) { h.setAttribute(n, new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(z, 4), 3, 0, true)); continue; } h.setAttribute(n, new THREE.BufferAttribute(z, u, a.normalized)); } h.setIndex(ix); h.computeBoundingSphere(); return h; }); }
 export class Rakit {
   constructor() { this.p = []; this.n = []; this.c = []; this.g = []; this.i = []; this.M = new THREE.Matrix4(); this.tumpuk = []; }
   masuk(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.tumpuk.push(this.M.clone()); this.M.multiply(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), typeof s === 'number' ? V(s, s, s) : V(...s))); return this; }
@@ -158,5 +164,5 @@ export const gambar2d = (w, h, f) => { const c = document.createElement('canvas'
 // berkas biner: versi padat bila peramban sanggup membukanya, versi biasa sebagai cadangan
 export async function ambilBin(n) {
   const B = globalThis.BERKAS?.[n]; if (B && globalThis.DecompressionStream) try { const r = await fetch('aset/' + B[0]); if (r.ok) return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } catch { /* pakai cadangan */ }
-  const r = await fetch('aset/' + n + (B ? '?h=' + B[1] : '')); if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer();
+  const r = await fetch('aset/' + n + (B?.[1] ? '?h=' + B[1] : '')); if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer();
 }
