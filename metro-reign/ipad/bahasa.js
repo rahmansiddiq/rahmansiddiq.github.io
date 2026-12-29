@@ -15,7 +15,7 @@ function susun(d) {
 // angka ala Indonesia ke ala Inggris: 1.500 jadi 1,500 dan 2,5 jadi 2.5; jt dan rb menjadi M dan K
 const angka = s => s.replace(/\d{1,3}(?:\.\d{3})+(?![\d.])/g, m => m.replace(/\./g, ',')).replace(/(\d),(\d{1,2})(?![\d,])/g, '$1.$2').replace(/(\d) ?jt\b/g, '$1M').replace(/(\d) ?rb\b/g, '$1K').replace(/km\/j\b/g, 'km/h').replace(/(\d+) (\p{Lu}\p{Ll}+) (\d{4})/gu, (m, h, b, t) => BLN[b] ? `${BLN[b]} ${h}, ${t}` : m);
 function cari(s, dalam) {
-  let r = K.get(s); if (r != null) return r; const k = hurufKecil(s); r = KK.get(k);
+  let r = K.get(s); if (r != null) return r; if (s.length > 9 && s.endsWith('.') && (r = K.get(s.slice(0, -1))) != null) return r + (/[.!?]$/.test(r) ? '' : '.'); /* pesan yang di layar diberi titik */ const k = hurufKecil(s); r = KK.get(k);
   if (r != null && !/\{\d\}/.test(r)) { if (s.length > 1 && s === s.toUpperCase() && s !== k) return r.toUpperCase(); if (s[0] === k[0] && r[0] !== hurufKecil(r[0]) && !/^[A-Z][a-z]* [A-Z]|^I\b/.test(r)) return r[0].toLowerCase() + r.slice(1); if (s[0] !== k[0]) return r[0].toUpperCase() + r.slice(1); return r; }
   if (dalam < 5) for (const p of POLA) { if (!s.includes(p.kunci)) continue; const m = p.re.exec(s); if (!m) continue; const v = []; p.u.forEach((n, i) => { v[n] ??= m[i + 1]; }); if (v.some((x, i) => x && x.length > 160)) continue; return p.b.replace(/\{(\d)\}/g, (q, n) => isi(v[n] ?? '', dalam + 1)); }
   return null;

@@ -2624,6 +2624,9 @@ export default {
 "Ayo. Siapa tahu dapat ikan, bukan sandal lagi.":"Let's. Maybe we'll catch a fish this time, not another sandal.",
 "Aku dengar ada harta karun di laut.":"I hear there's treasure in the sea.",
 "Yang ada juga utangmu yang tenggelam.":"The only thing sunk down there is what you owe me.",
+"Kode LOMPATKETUJUAN sekarang selalu memindahkanmu ke tujuan. Dulu Alex bisa tetap di tempat atau mendarat di atap gedung.":"The code LOMPATKETUJUAN now always takes you to your destination. Before, Alex could stay where he was or land on a rooftop.",
+"Kalau titik yang kamu pasang jatuh di laut atau di dalam gedung, Alex turun di jalan terdekat.":"If the point you set is in the sea or inside a building, Alex arrives on the nearest road.",
+"Taksi Vyom menurunkanmu di tepi jalan yang benar, juga di jalan bukit.":"Taksi Vyom drops you at the right roadside, on hill roads too.",
 "Jalan yang saling menumpuk dirapikan di semua kota, terutama di mulut jembatan, Jalan Lingkar Vyom, Kota Karang, Kota Besi, dan jalan bukit. Aspalnya sekarang satu lapis.":"Roads that overlapped each other are tidied in every city, above all at the bridge ends, on Jalan Lingkar Vyom, in Kota Karang and Kota Besi, and on the hill roads. The asphalt is now a single layer.",
 "Pagar jembatan dan trotoar tidak lagi memotong simpang. Garis jalan, garis henti, dan zebra digambar ulang.":"Bridge walls and sidewalks no longer cut across junctions. Lane lines, stop lines, and crossings are drawn anew.",
 "Rumput tidak lagi menembus aspal.":"Grass no longer grows through the asphalt.",
@@ -3662,6 +3665,8 @@ export default {
 "Ketuk sekali lagi untuk menamatkan cerita":"Tap once more to finish the story",
 "Semua misi utama selesai. Hadiah Rp {0}":"All main missions finished. Reward Rp {0}",
 "Cerita":"Story",
+"Titik itu tidak bisa dipijak. Kamu turun di jalan terdekat.":"There is nowhere to stand at that point. You arrive on the nearest road.",
+"Pasang tujuan di peta dulu.":"Set a destination on the map first.",
 "MOTOR":"MOTOR",
 "BURONAN":"BURONAN"
 };

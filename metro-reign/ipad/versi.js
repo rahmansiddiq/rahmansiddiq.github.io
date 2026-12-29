@@ -1,6 +1,11 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.3', KODE = 51;
+export const VERSI = '5.4', KODE = 52;
 export const CATATAN = [
+  { versi: '5.4', tanggal: '29 Desember 2026', isi: [
+    'Kode LOMPATKETUJUAN sekarang selalu memindahkanmu ke tujuan. Dulu Alex bisa tetap di tempat atau mendarat di atap gedung.',
+    'Kalau titik yang kamu pasang jatuh di laut atau di dalam gedung, Alex turun di jalan terdekat.',
+    'Taksi Vyom menurunkanmu di tepi jalan yang benar, juga di jalan bukit.',
+  ] },
   { versi: '5.3', tanggal: '29 Desember 2026', isi: [
     'Jalan yang saling menumpuk dirapikan di semua kota, terutama di mulut jembatan, Jalan Lingkar Vyom, Kota Karang, Kota Besi, dan jalan bukit. Aspalnya sekarang satu lapis.',
     'Pagar jembatan dan trotoar tidak lagi memotong simpang. Garis jalan, garis henti, dan zebra digambar ulang.',

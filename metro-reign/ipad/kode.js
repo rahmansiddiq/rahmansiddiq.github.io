@@ -1,9 +1,9 @@
 // Kode rahasia. Dibuka dari tab Kode di HP, atau tombol K di papan ketik.
 import { naik as tanahNaik } from './kontur.js';
-import { P, beri, pindah, turun } from './pemain.js';
+import { P, beri, pindah, turun, lepasJepit } from './pemain.js';
 import { SENJATA } from './laga.js';
 import { Kendaraan, kendaraan } from './kendaraan.js';
-import { bersihkanLalu, jalurTerdekat } from './lalu.js';
+import { bersihkanLalu, jalurTerdekat, ulangAwal } from './lalu.js';
 import { pejalan } from './warga.js';
 import { lantai, tinggi, sinar, segarkan } from './fisika.js';
 import * as Pl from './polisi.js';
@@ -13,6 +13,7 @@ import * as Jl from './jelajah.js';
 import * as Ms from './misi.js';
 import * as E from './efek.js';
 import { K } from './kendali.js';
+import { darat } from './darat.js';
 import * as THREE from 'three';
 import { Tank } from './perang.js';
 import { Ki } from './kiamat.js';
@@ -34,7 +35,13 @@ function terbangkan(j, nama) {
   if (!bebas()) return [0, G.dalam ? 'Keluar dulu dari ruangan' : 'Harus berdiri di darat']; if (Ms.misiKini()) return [0, 'Tidak bisa saat menjalani misi']; const [x0, x1, zL] = G.D.K.bandara.landas, dekat = P.pos.x > x0 - 200 && P.pos.x < x1 + 200 && Math.abs(P.pos.z - zL) < 300; G.kunci = true; (async () => { try { await UI.gelap(1, .35); sapuLama(); let k; const h = dekat ? Math.PI / 2 : P.h;
       if (dekat) { const x = x0 + 70; await G.Wl.siapkan(x, zL); segarkan(x, zL, true); pindah(x, 3.1 + tanahNaik(x, zL + 6), zL + 6, h); bersihkanLalu(x, zL, 30); k = Am.buat(j, x, 3.06, zL, h, {}); } else { k = Am.buat(j, P.pos.x, P.pos.y + 430, P.pos.z, h, {}); const v = k.S.pesawat.vs * 1.9; k.v.set(Math.sin(h) * v, 0, Math.cos(h) * v); k.laju = v; k.tuas = k.daya = .75; k.gr = 0; k.agl = 430; k.terbang = true; } k.milik = k.simpan = k.hadiahKode = true; k.tinggal = 0; k.nama = nama; naik(k); P.nk = 0; P.lompatK = 0; if (dekat) k.rem = 1; kam.yaw = k.h; kam.pitch = -.12; kam.lompat = true; kam.diam = 9;
     } catch (e) { console.error(e); UI.pesan('Pesawat belum bisa dimuat', 'info'); } G.kunci = false; UI.gelap(0, .5); })(); return dekat ? `${nama} siap di ujung landasan` : `${nama} sudah mengudara. Pegang kendali`; }
-async function loncat(t) { const L = [P.pos.x, P.pos.y, P.pos.z], T = { x: t.x, z: t.z }; G.kunci = true; try { await UI.gelap(1, .4); await G.Wl.siapkan(T.x, T.z); segarkan(T.x, T.z, true); let y = lantai(T.x, T.z, 30 + tanahNaik(T.x, T.z)); for (let r = 4; (y < .4 || tinggi(T.x, T.z, 80, 90) > y + 1) && r < 60; r += 4) for (let u = 0; u < 6.28; u += .7) { const x = t.x + Math.sin(u) * r, z = t.z + Math.cos(u) * r, h = lantai(x, z, 30 + tanahNaik(x, z)); if (h > .4 && tinggi(x, z, 80, 90) < h + 1) { T.x = x; T.z = z; y = h; r = 99; break; } } if (y > .4) pindah(T.x, y + .05, T.z); else { segarkan(L[0], L[2], true); UI.pesan('Tidak ada tempat berpijak di tujuan', 'info'); } } catch { pindah(...L); UI.pesan('Tujuan belum bisa dimuat. Periksa internet', 'info'); } G.kunci = false; await UI.gelap(0, .5); }
+// di air, di perahu, atau di pesawat yang sudah di tanah juga boleh; kendaraannya ditinggal
+const bolehLoncat = () => !G.dalam && (bebas() || P.mode === 'renang' || P.mode === 'mobil' && !!P.mobil && (P.mobil.S.kapal || P.mobil.agl < 3));
+async function loncat(t) {
+  const L = [P.pos.x, P.pos.y, P.pos.z, P.h]; G.kunci = true; try { await UI.gelap(1, .4); await G.Wl.siapkan(t.x, t.z); segarkan(t.x, t.z, true); const q = Ms.tempat.find(o => o.y != null && Math.hypot(o.x - t.x, o.z - t.z) < .6), d = darat(t.x, t.z, q?.y); if (!d) throw 0;
+    const jr = Math.hypot(d[0] - t.x, d[2] - t.z); segarkan(d[0], d[2], true); pindah(d[0], d[1] + .05, d[2], jr > 1 ? Math.atan2(t.x - d[0], t.z - d[2]) : L[3]); lepasJepit(); ulangAwal(); if (G.gpsTitik === t) { G.gpsTitik = null; Ms.hitungGps(); } if (jr > 25) UI.pesan('Titik itu tidak bisa dipijak. Kamu turun di jalan terdekat.', 'peta');
+  } catch { pindah(...L); UI.pesan('Tujuan belum bisa dimuat. Periksa internet', 'info'); } G.kunci = false; await UI.gelap(0, .5);
+}
 const JAM = [[7, 'Pagi'], [12, 'Siang'], [17.6, 'Sore'], [21.5, 'Malam']], JOGET = ['joget1', 'joget3', 'joget4', 'dlantai', 'tepuk', 'nyanyi'];
 // [kode, keterangan, kerja]; kode ditulis tanpa spasi
 let yakin = 0; // tidak bisa ditarik lagi, jadi diminta dua kali
@@ -71,7 +78,7 @@ export const DAFTAR = [
     ['GERAKLAMBAT', 'Dunia melambat', () => { const r = saklar('lambat', 'Dunia melambat', 'Waktu kembali biasa'); G.tempo = aktif.lambat ? .38 : 1; return r; }],
     ['PESTAJALANAN', 'Warga di sekitar berjoget', () => { let n = 0; for (const p of pejalan) if (['jalan', 'diam'].includes(p.st) && !p.tetap && !p.patroli && Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 60) { p.st = 'diam'; p.lm = 40; p.main(JOGET[n++ % JOGET.length], .4); p.o.t = Math.random() * 20; } return n ? `${n} orang berjoget` : [0, 'Tidak ada warga di sekitar']; }],
     ['BUKAPETA', 'Seluruh peta terlihat', () => { const [x, z, w, h] = Jl.batas; for (let j = 0; j <= h; j += 120) for (let i = 0; i <= w; i += 120) Jl.buka(x + i, z + j, 130); return 'Seluruh peta terbuka'; }],
-    ['LOMPATKETUJUAN', 'Pindah ke tujuan yang dipasang', () => { const t = G.gpsTitik; if (!t) return [0, 'Pasang tujuan di peta dulu']; if (Ms.misiKini()) return [0, 'Tidak bisa saat menjalani misi']; if (!bebas()) return [0, 'Turun dulu dari kendaraan']; loncat(t); return 'Berangkat ke tujuan'; }]]]];
+    ['LOMPATKETUJUAN', 'Pindah ke tujuan yang dipasang', () => { const t = G.gpsTitik; if (!t) return [0, 'Pasang tujuan di peta dulu']; if (Ms.misiKini()) return [0, 'Tidak bisa saat menjalani misi']; if (!bolehLoncat()) return [0, G.dalam ? 'Keluar dulu dari ruangan' : P.mobil ? 'Turun dulu dari kendaraan' : 'Harus berdiri di darat']; loncat(t); return 'Berangkat ke tujuan'; }]]]];
 const PETA = Object.fromEntries(DAFTAR.flatMap(g => g[1]).map(q => [q[0], q]));
 export const matikan = k => { if (nyala(k)) PETA[k][2](); }; export const yangAktif = () => Object.keys(SAKLAR).filter(nyala);
 export function pasangKode(g, ui) { G = g; UI = ui; G.kode = { DAFTAR, aktif, pakai, matikan, yangAktif }; }
