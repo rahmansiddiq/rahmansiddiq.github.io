@@ -1,6 +1,14 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.5', KODE = 53;
+export const VERSI = '5.6', KODE = 54;
 export const CATATAN = [
+  { versi: '5.6', tanggal: '29 Desember 2026', isi: [
+    'Mandi busa sekarang bisa berdua dengan pacar. Kalian duduk berhadapan di bawah busa tebal, mengobrol, meniup busa, lalu saling menciprat.',
+    'Caranya: undang pacarmu ke rumah yang punya bathtub, berdiri di samping bathtub, pilih Mandi busa, lalu pilih Berdua. Bisa juga dari menu saat kamu mendekati pacarmu.',
+    'Saat mandi, berendam, dan tidur, Alex memakai celana pendek dan pacarnya memakai bikini. Warna bikininya beda untuk tiap pacar.',
+    'Tidur sekarang bersandar di bantal di balik selimut, lalu lampu diredupkan. Berlaku di semua rumah dan di kamar bengkel.',
+    'Di adegan Bermesraan, pacarmu memakai piyama dan Alex memakai kaus dan celana pendek.',
+    'Kulit dan baju tidak lagi memerah kalau kamu berdiri di dekat dinding depan rumah.',
+  ] },
   { versi: '5.5', tanggal: '29 Desember 2026', isi: [
     'Adegan baru: mandi busa di bathtub. Alex bersandar di bawah busa tebal dan meniup busa dari tangannya, ditemani lilin, uap air, gelembung, dan musik tenang.',
     'Caranya: masuk ke rumahmu yang punya bathtub, berdiri di sampingnya, lalu pilih Mandi busa. Adegannya bisa dilewati. Sesudahnya kamu bisa bersandar selama yang kamu mau sambil memutar kamera.',

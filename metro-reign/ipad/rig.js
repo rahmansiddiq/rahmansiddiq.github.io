@@ -41,6 +41,8 @@ function muatMesh(daftar, mesh) {
     model[nm] = { d, g, b, nm, m: null };
   }
 }
+// model yang disusun saat bermain (kepala satu orang dengan baju lain)
+function pasangModel(nm, d, q) { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.U, 2, true)); g.setAttribute('normal', new THREE.BufferAttribute(q.N, 3, true)); g.setAttribute('sI', new THREE.BufferAttribute(q.sI, 4)); g.setAttribute('sW', new THREE.BufferAttribute(q.sW, 4, true)); g.setIndex(new THREE.BufferAttribute(q.I, 1)); const b = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aBaris', b); g.instanceCount = 0; model[nm] = { d: { ...d, ofs: new Float32Array(d.ofs), inv: new Float32Array(d.inv) }, g, b, nm, m: null }; }
 export const bentukModel = nm => model[nm];
 // matriks akhir satu tulang (ruang bentuk asal ke dunia), sama persis dengan yang dipakai kartu grafis; berlaku juga saat badan terkulai
 export function matriksKulit(o, j, M) { const r = o.baris * LT + j * 12, a = texArr; return M.set(a[r], a[r + 1], a[r + 2], a[r + 3], a[r + 4], a[r + 5], a[r + 6], a[r + 7], a[r + 8], a[r + 9], a[r + 10], a[r + 11], 0, 0, 0, 1); }
@@ -49,7 +51,7 @@ export function initRig(info, gerak, mesh, scene, buatMat) {
   INFO = info; NB = info.tulang.length; IND = info.induk; info.tulang.forEach((n, i) => TB[n] = i);
   KB = new Int16Array(gerak); LT = NB * 12 + 4; texArr = new Float32Array(MAX * LT); tex = new THREE.DataTexture(texArr, NB * 3 + 1, MAX, THREE.RGBAFormat, THREE.FloatType);
   tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; uni.uTulang.value = tex; for (let i = MAX - 1; i >= 0; i--) slot.push(i);
-  muatMesh(info.orang, mesh); initRig.tambah = muatMesh;   // tekstur dan material dibuat saat model pertama kali dipakai
+  muatMesh(info.orang, mesh); initRig.tambah = muatMesh; initRig.pasang = pasangModel;   // tekstur dan material dibuat saat model pertama kali dipakai
   initRig.siap = nm => { const M = model[nm]; if (M.m) return M; const { mat, depth } = buatMat(nm); pasangRig(mat); pasangRig(depth); M.m = new THREE.Mesh(M.g, mat); M.m.customDepthMaterial = depth; M.m.castShadow = M.m.receiveShadow = true; M.m.frustumCulled = false; M.m.name = 'o_' + nm; scene.add(M.m); M.T = [{ m: M.m, g: M.g, b: M.b }]; for (const [i, s] of [[1, .030], [2, .062]]) { const g = ringkas(M.g, s), b = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aBaris', b); g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = i < 2; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.name = 'o_' + nm; scene.add(m); M.T.push({ m, g, b }); } return M; };
 }
 // kuaternion di array datar

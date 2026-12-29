@@ -28,7 +28,7 @@ C.fog_pars_fragment = `#ifdef USE_FOG
 varying vec3 vWP;varying float vKh;
 uniform highp sampler3D uLangit;uniform sampler2D uLampu,uLampuB;uniform vec4 uWB,uWB2;uniform vec3 uG1,uG2,uG3;uniform float uLampuK,uSorI;uniform vec4 uPijar;uniform vec3 uPijarW,uSorP,uSorD;${BIT}
 float visL(vec3 p){vec3 q=vec3((p.x+960.)/1760.,(p.y-2.)/132.,(p.z+700.)/1240.);if(q.x<0.||q.z<0.||q.x>1.||q.z>1.)return 1.;return mix(texture(uLangit,q).r,1.,smoothstep(.92,1.,q.y));}
-vec4 lampuL(vec3 p){vec2 q=vec2((p.x+960.)/1760.,(p.z+1060.)/1600.);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){q=(p.xz-uWB.xy)*uWB.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0,0,0,1);vec4 t=textureLod(uLampuB,q,0.);t.rgb*=t.rgb;if(uWB2.y>0.){vec3 g=textureLod(uLampuB,q+vec2(0.,.5),0.).rgb;g*=g;t.rgb+=g.x*uG1+g.y*uG2+g.z*uG3;}t.rgb*=uWB2.x;return t;}vec4 t=texture2D(uLampu,q);t.rgb*=t.rgb*1.6;return t;}
+vec4 lampuL(vec3 p){vec2 q=vec2((p.x+960.)/1760.,(p.z+1060.)/1600.);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){q=(p.xz-uWB.xy)*uWB.zw;if(uWB2.y>0.)q=clamp(q,vec2(.03,uWB2.w),vec2(.97,.5-uWB2.w));else if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0,0,0,1);vec4 t=textureLod(uLampuB,q,0.);t.rgb*=t.rgb;if(uWB2.y>0.){vec3 g=textureLod(uLampuB,q+vec2(0.,.5),0.).rgb;g*=g;t.rgb+=g.x*uG1+g.y*uG2+g.z*uG3;}t.rgb*=uWB2.x;return t;}vec4 t=texture2D(uLampu,q);t.rgb*=t.rgb*1.6;return t;}
 vec3 kabutJ(vec3 c,vec3 d,float L){float k=d.y*uKab.y,w=abs(k)>1e-4?(1.-exp(-L*k))/k:L,f=1.-exp(-uKab.z*max(w,0.));return mix(c,cakra(vec3(d.x,max(d.y,0.),d.z)),clamp(f,0.,1.));}
 vec3 kabut(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);return kabutJ(c,d/L,L);}
 #endif`;
