@@ -2624,6 +2624,10 @@ export default {
 "Ayo. Siapa tahu dapat ikan, bukan sandal lagi.":"Let's. Maybe we'll catch a fish this time, not another sandal.",
 "Aku dengar ada harta karun di laut.":"I hear there's treasure in the sea.",
 "Yang ada juga utangmu yang tenggelam.":"The only thing sunk down there is what you owe me.",
+"Jalan yang saling menumpuk dirapikan di semua kota, terutama di mulut jembatan, Jalan Lingkar Vyom, Kota Karang, Kota Besi, dan jalan bukit. Aspalnya sekarang satu lapis.":"Roads that overlapped each other are tidied in every city, above all at the bridge ends, on Jalan Lingkar Vyom, in Kota Karang and Kota Besi, and on the hill roads. The asphalt is now a single layer.",
+"Pagar jembatan dan trotoar tidak lagi memotong simpang. Garis jalan, garis henti, dan zebra digambar ulang.":"Bridge walls and sidewalks no longer cut across junctions. Lane lines, stop lines, and crossings are drawn anew.",
+"Rumput tidak lagi menembus aspal.":"Grass no longer grows through the asphalt.",
+"Kode baru MISITAMAT menyelesaikan semua misi utama dan membuka semua isinya. Buka HP, pilih Kode, lalu ketuk dua kali. Uang, rumah, pacar, dan kendaraanmu tetap utuh.":"The new code MISITAMAT finishes every main mission and unlocks everything they open. Open the phone, choose Codes, then tap it twice. Your money, homes, girlfriends, and vehicles stay as they are.",
 "Kota Lawas, Kota Lintang, dan Kota Cadas berganti bentuk dan tidak kotak lagi. Kota Lawas melingkari pelabuhan seperti kipas, Kota Lintang berbentuk bintang, dan Kota Cadas melengkung mengikuti teluk.":"Kota Lawas, Kota Lintang, and Kota Cadas have new shapes and are no longer square. Kota Lawas fans out around its harbour, Kota Lintang is shaped like a star, and Kota Cadas curves along a bay.",
 "Kota Lintang punya gedung bulat, gedung terpuntir, dan gedung segi delapan.":"Kota Lintang now has round, twisted, and eight-sided towers.",
 "Semua pacar bersuara baru. Tiap orang punya suara sendiri, dan nadanya mengikuti isi kalimat, dengan jeda, napas, dan tawa kecil.":"Every girlfriend has a new voice. Each has a voice of her own, and her tone follows what she says, with pauses, breaths, and small laughs.",
@@ -3653,6 +3657,11 @@ export default {
 "Tahan atau ketuk":"Hold or tap",
 "Lempar!":"Cast!",
 "Ketuk lagi":"Tap again",
+"Semua misi utama selesai, isinya ikut terbuka":"Finishes every main mission and unlocks what they open",
+"Semua misi utama sudah selesai":"Every main mission is already finished",
+"Ketuk sekali lagi untuk menamatkan cerita":"Tap once more to finish the story",
+"Semua misi utama selesai. Hadiah Rp {0}":"All main missions finished. Reward Rp {0}",
+"Cerita":"Story",
 "MOTOR":"MOTOR",
 "BURONAN":"BURONAN"
 };

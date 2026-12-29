@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { naik } from './kontur.js';
 const Y = 3.0, kotak = (x, z, ux, uz, hl, hw) => { const l = Math.hypot(ux, uz); return { x, z, ux: ux / l, uz: uz / l, hl, hw, y0: 3.02, y1: 3.4, isi: true }; };
 // [pusat x, z, arah jalan, setengah panjang, setengah lebar]
-const MULUT = [kotak(-664.3, 118.5, .98, -.12, 4.2, 4.5), kotak(-644.5, 5.2, 1, 0, 4.2, 4.5), kotak(-180.3, 405.6, 0, 1, 4.2, 7.4), kotak(208.6, 395.2, .16, .98, 4.4, 4.5), kotak(490.7, 237, .77, .64, 4.6, 7.4), kotak(330, 365.2, 0, 1, 4.4, 4.5), kotak(1895, 1135.6, 0, 1, 5, 8), kotak(1530.6, -766, 0, 1, 5, 8), Object.assign(kotak(417.5, -712.2, 1, 0, 15.2, 7.4), { f0: 3.04, isiY: 3.012 })];
+const MULUT = [kotak(-664.3, 118.5, .98, -.12, 4.2, 4.5), kotak(-644.5, 5.2, 1, 0, 4.2, 4.5), kotak(-180.3, 405.6, 0, 1, 4.2, 7.4), kotak(208.6, 395.2, .16, .98, 4.4, 4.5), kotak(490.7, 237, .77, .64, 4.6, 7.4), kotak(330, 365.2, 0, 1, 4.4, 4.5), Object.assign(kotak(417.5, -712.2, 1, 0, 15.2, 7.4), { f0: 3.04, isiY: 3.012 })];
 // alun-alun: jalur taman hanya boleh di dalam bloknya (sudutnya membulat)
 const BLOK = { x0: -45.5, x1: 70, z0: 14.5, z1: 113, c: 2.4, y0: 3.165, y1: 3.21 };
 const bidang = m => { const { x, z, ux, uz, hl, hw } = m, c = ux * x + uz * z, d = -uz * x + ux * z; return [[ux, uz, c + hl, 0], [-ux, -uz, -c + hl, 0], [-uz, ux, d + hw, 1], [uz, -ux, -d + hw, 1]]; };

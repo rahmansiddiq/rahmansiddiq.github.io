@@ -37,7 +37,10 @@ function terbangkan(j, nama) {
 async function loncat(t) { const L = [P.pos.x, P.pos.y, P.pos.z], T = { x: t.x, z: t.z }; G.kunci = true; try { await UI.gelap(1, .4); await G.Wl.siapkan(T.x, T.z); segarkan(T.x, T.z, true); let y = lantai(T.x, T.z, 30 + tanahNaik(T.x, T.z)); for (let r = 4; (y < .4 || tinggi(T.x, T.z, 80, 90) > y + 1) && r < 60; r += 4) for (let u = 0; u < 6.28; u += .7) { const x = t.x + Math.sin(u) * r, z = t.z + Math.cos(u) * r, h = lantai(x, z, 30 + tanahNaik(x, z)); if (h > .4 && tinggi(x, z, 80, 90) < h + 1) { T.x = x; T.z = z; y = h; r = 99; break; } } if (y > .4) pindah(T.x, y + .05, T.z); else { segarkan(L[0], L[2], true); UI.pesan('Tidak ada tempat berpijak di tujuan', 'info'); } } catch { pindah(...L); UI.pesan('Tujuan belum bisa dimuat. Periksa internet', 'info'); } G.kunci = false; await UI.gelap(0, .5); }
 const JAM = [[7, 'Pagi'], [12, 'Siang'], [17.6, 'Sore'], [21.5, 'Malam']], JOGET = ['joget1', 'joget3', 'joget4', 'dlantai', 'tepuk', 'nyanyi'];
 // [kode, keterangan, kerja]; kode ditulis tanpa spasi
+let yakin = 0; // tidak bisa ditarik lagi, jadi diminta dua kali
 export const DAFTAR = [
+  ['Cerita', [
+    ['MISITAMAT', 'Semua misi utama selesai, isinya ikut terbuka', () => { if (!Ms.misiBerikut()) return [0, 'Semua misi utama sudah selesai']; if (performance.now() - yakin > 9000) { yakin = performance.now(); return [0, 'Ketuk sekali lagi untuk menamatkan cerita']; } yakin = 0; const r = Ms.tamatkan(); return `Semua misi utama selesai. Hadiah Rp ${UI.uang(r.h)}`; }]]],
   ['Diri', [
     ['KEBAL', 'Tidak bisa terluka', () => saklar('kebal', 'Kamu kebal', 'Kebal dimatikan')],
     ['SEGARLAGI', 'Nyawa, rompi, dan tenaga penuh', () => { P.nyawa = 100; P.zirah = 100; P.tenaga = 1; P.lemas = 0; return 'Badan segar lagi'; }],

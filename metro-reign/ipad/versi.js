@@ -1,6 +1,12 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.2', KODE = 50;
+export const VERSI = '5.3', KODE = 51;
 export const CATATAN = [
+  { versi: '5.3', tanggal: '29 Desember 2026', isi: [
+    'Jalan yang saling menumpuk dirapikan di semua kota, terutama di mulut jembatan, Jalan Lingkar Vyom, Kota Karang, Kota Besi, dan jalan bukit. Aspalnya sekarang satu lapis.',
+    'Pagar jembatan dan trotoar tidak lagi memotong simpang. Garis jalan, garis henti, dan zebra digambar ulang.',
+    'Rumput tidak lagi menembus aspal.',
+    'Kode baru MISITAMAT menyelesaikan semua misi utama dan membuka semua isinya. Buka HP, pilih Kode, lalu ketuk dua kali. Uang, rumah, pacar, dan kendaraanmu tetap utuh.',
+  ] },
   { versi: '5.2', tanggal: '29 Desember 2026', isi: [
     'Kota Lawas, Kota Lintang, dan Kota Cadas berganti bentuk dan tidak kotak lagi. Kota Lawas melingkari pelabuhan seperti kipas, Kota Lintang berbentuk bintang, dan Kota Cadas melengkung mengikuti teluk.',
     'Kota Lintang punya gedung bulat, gedung terpuntir, dan gedung segi delapan.',

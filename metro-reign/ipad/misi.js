@@ -64,7 +64,7 @@ let otoW = 0, akhirM = null; export function ambilTempat(luas) {
   if (k?.S.kapal) { k.tempatTurun(a); o.x = bl(a.x); o.y = bl(a.y); o.z = bl(a.z); } else if (pw) { k.titik(k.D.W / 2 + 1.6, 0, 0, a); o.x = bl(a.x); o.z = bl(a.z); } else if (k) { o.k = dataMobil(k); o.naik = 1; } else { let d = 90; for (const q of kendaraan) if ((q.milik || q === akhirM) && !q.mati && !q.supir && !q.dibuang && !q.S.pesawat && !q.S.kapal) { const e = q.pos.distanceTo(P.pos); if (e < d) { d = e; o.k = dataMobil(q); } } } return o;
 }
 export function simpan(diam) {
-  const S = simpanan; if (P.o) { S.uang = Math.round(P.uang); S.zirah = P.zirah; S.senjata = P.senjata; S.punya = JSON.parse(JSON.stringify(P.punyaAsli || P.punya)); S.hari = G.hari; S.jam = +G.jam.toFixed(2); const m = kini?.d.cerita ? kini : null, t = m && (m.beku || G.kunci || kam.sinema) ? m.snap : ambilTempat(!m); if (t) S.tempat = t; S.jalanMisi = m ? { id: m.d.id, n: m.titik } : null; S.waktu = Date.now(); }
+  const S = simpanan; if (P.o) { S.uang = Math.round(P.uang); S.zirah = P.zirah; S.senjata = P.senjata; S.punya = JSON.parse(JSON.stringify(P.punyaAsli || P.punya)); S.hari = G.hari; S.jam = +G.jam.toFixed(2); const m = kini?.d.cerita && !kini.usai ? kini : null, t = m && (m.beku || G.kunci || kam.sinema) ? m.snap : ambilTempat(!m); if (t) S.tempat = t; S.jalanMisi = m ? { id: m.d.id, n: m.titik } : null; S.waktu = Date.now(); }
   try { tulisS(S); if (!diam) UI.tersimpan(); return true; } catch { if (!diam) UI.pesan('Progres tidak bisa disimpan di peramban ini.'); return false; }
 }
 // ---------- slot simpanan yang dipilih pemain sendiri
@@ -172,6 +172,15 @@ export async function mulai(id, o = {}) {
 }
 export async function ulangi(id) { const d = MISI.find(m => m.id === id); if (!d) return; await UI.gelap(1, .4); Pl.hapusSemua(); P.nyawa = 100; P.mati = false; const t = d.titik; try { await Wl.siapkan(t[0], t[1]); } catch { } pindah(t[0], lantai(t[0], t[1], (t[3] ?? 6) + tanahNaik(t[0], t[1])) + .1, t[1], t[2] ?? 0); segarkan(t[0], t[1], true); ulangAwal(); UI.gelap(0, .5); mulai(id); }
 export function gagalkan(sebab, sunyi) { if (!kini) return; const m = kini; m.sebab = sebab; m.sunyi = sunyi; m.usai = true; const L = polling.filter(p => p.m === m); for (const p of L) polling.splice(polling.indexOf(p), 1); for (const p of L) p.no(new Batal()); }
+// kode MISITAMAT: semua misi cerita dianggap selesai. Hadiah, kendaraan, dan semua yang dibukanya sama seperti kalau dimainkan sampai tamat.
+// Yang sudah ada tidak disentuh: uang hanya bertambah, garasi hanya diisi di urutan paling belakang. Misi cerita yang sedang berjalan dibatalkan bersih, kerja sampingan dan kencan jalan terus.
+export function tamatkan() {
+  const S = simpanan, L = MISI.filter(d => !S.misi[d.id]), baru = id => L.some(d => d.id === id), A = S.garasi, beri1 = (j, cat, nama, n, cat2) => A.push({ j, cat, ...(cat2 ? { cat2 } : {}), naik: { mesin: n, rem: n, zirah: n > 1 && j === 'super' ? 1.2 : 1 }, nama }); if (!L.length) return null;
+  if (kini?.d.cerita) { gagalkan('', true); Pl.hapusSemua(); } S.tunda = S.jalanMisi = null; let h = 0; for (const d of L) { S.misi[d.id] = true; h += d.hadiah || 0; for (const q of [d.buka, d.buka2]) if (q) Bk.buka(q, 1); } P.uang += h;
+  if (baru('m1') && !A.length) beri1('hatch', 0xb9b2a2, 'Mobil tua Bapak', 1, 0x5a3326); if (baru('m5') && !A.some(g => g.j === 'sport')) beri1('sport', 0x8e1418, 'Elang milik Togar', 1); if (baru('m10') && !A.some(g => g.j === 'super')) beri1('super', 0x1f6d78, 'Halilintar', 1);
+  if (baru('m18') && !A.some(g => g.nama === 'Guntur Puncak')) beri1('otot', 0xd2691e, 'Guntur Puncak', 1.15); if (baru('m20')) { if (!A.some(g => g.nama === 'Halilintar Emas')) beri1('super', 0xc79a3a, 'Halilintar Emas', 1.15); S.akhir2 ||= 'polisi'; Bk.buka('nama', 1); }
+  simpan(true); return { n: L.length, h };
+}
 // ---------------------------------------------------------------- pembantu
 const jauh = (x, z) => Math.hypot(P.pos.x - x, P.pos.z - z); const luncur = (dari, ke, la, lb, dur, fov) => ({ a: V(...dari), b: V(...ke), la: V(...la), lb: V(...lb), dur, fov });
 const T0 = { bengkel: [-352, 122], alun: [31, 62], feri: [552, 173], klinik: [-117, -112], balai: [10, -12], senjata: [530.5, -275], pasar: [-236, 58], depot: [585, 20] };
