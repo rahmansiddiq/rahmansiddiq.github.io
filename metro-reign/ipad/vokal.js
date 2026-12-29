@@ -5,10 +5,9 @@ import { alat, bunyi, bukaSuara } from './suara.js';
 let J = null, Jp = null, B = {}, ganti = 0; const buf = new Map(), jalan = []; export const naskah = () => J?.n;
 export const status = { siap: {}, gagal: {}, buka: 0, rusak: 0, main: 0, sebab: '' };
 const tidur = ms => new Promise(r => setTimeout(r, ms)), teks = o => new TextDecoder().decode(o);
-// tiap bagian dicoba terus sampai berhasil; suara cerita dan warga lebih dulu, penyiar radio terakhir. Mengalah pada data kota paling lama 12 detik.
+// tiap bagian dicoba terus sampai berhasil; suara cerita dan warga lebih dulu, lalu para pacar, penyiar radio terakhir. Mengalah pada data kota paling lama 12 detik.
 async function tarik(n, kerja) { const g = ganti; for (let ke = 0; ; ke++) { try { const r = await kerja(); if (g !== ganti) return null; status.siap[n] = true; delete status.gagal[n]; return r; } catch (e) { if (g !== ganti) return null; status.gagal[n] = String(e?.message || e).slice(0, 80); await tidur(Math.min(30000, 2500 * (ke + 1))); } } }
-export async function muatVokal(sibuk) { const g = ganti, x = inggris() ? 'e' : '', j = await tarik('naskah', async () => JSON.parse(teks(await unduhBerkas('ucap' + x + '.json')))); if (g !== ganti) return; J = j; for (const b of ['c', 's', 'r']) { for (let i = 0; i < 24 && sibuk?.(); i++) await tidur(500); const d = await tarik(b, () => unduhBerkas('ucap' + x + b + '.mp3')); if (g !== ganti) return; B[b] = d; }
-  const jp = await tarik('naskahp', async () => JSON.parse(teks(await unduhBerkas('ucap' + x + 'b.json')))), bp = g === ganti && await tarik('p', () => unduhBerkas('ucap' + x + 'p.mp3')); if (g !== ganti) return; Jp = jp; B.p = bp; }
+export async function muatVokal(sibuk) { const g = ganti, x = inggris() ? 'e' : '', j = await tarik('naskah', async () => JSON.parse(teks(await unduhBerkas('ucap' + x + '.json')))); if (g !== ganti) return; J = j; for (const b of ['c', 's', 'p', 'r']) { for (let i = 0; i < 24 && sibuk?.(); i++) await tidur(500); const jp = b === 'p' && await tarik('naskahp', async () => JSON.parse(teks(await unduhBerkas('ucap' + x + 'b.json')))); if (g !== ganti) return; const d = await tarik(b, () => unduhBerkas('ucap' + x + b + '.mp3')); if (g !== ganti) return; B[b] = d; if (jp) Jp = jp; } }
 // bahasa diganti: suara yang sedang jalan dihentikan, lalu bank suara bahasa itu dimuat
 export function gantiSuara() { ganti++; for (const h of jalan) hentikan(h); J = null; Jp = null; B = {}; buf.clear(); status.siap = {}; status.gagal = {}; muatVokal(); }
 const BANK = { p: 'p', c: 'c', s: 's', k: 's', r: 'r' };
@@ -28,8 +27,8 @@ export const bicaraCerita = () => jalan.some(h => h.cerita && !h.henti);
 function hentikan(h) { if (h.henti) return; h.henti = true; const O = h.p?.o; if (O) O.bc = null; if (h.s) { const a = alat(); h.v.gain.setTargetAtTime(0, a.ctx.currentTime, .025); try { h.s.stop(a.ctx.currentTime + .12); } catch { } } }
 export const hentiCerita = () => { for (const h of jalan) if (h.cerita) hentikan(h); };
 // kalimat cerita: mengembalikan lamanya (detik), atau 0 kalau tidak ada suaranya
-// klip satu kalimat: bank cerita, atau bank pacar baru (p) yang dimuat paling akhir
-const cariK = (s, t) => { const k = s + '|' + t.replace(/\s+/g, ' '), q = J?.c[k]; if (q) return ['c', q]; const r = Jp?.[k]; return r ? ['p', r] : null; };
+// klip satu kalimat: bank pacar (p) didahulukan karena suaranya paling baru, lalu bank cerita (c)
+const cariK = (s, t) => { const k = s + '|' + t.replace(/\s+/g, ' '), r = Jp?.[k]; if (r) return ['p', r]; const q = J?.c[k]; return q ? ['c', q] : null; };
 export function cerita(s, t, orang, hp) { hentiCerita(); const q = cariK(s, t); if (!q) return 0; return putar(q[0], q[1], { p: orang, v: 1.05, cerita: true, hp }); }
 // emosi utama kalimat: menentukan gerak tubuh dan sikap kepala
 export const emosi = (s, t) => cariK(s, t)?.[1][3]?.[0];

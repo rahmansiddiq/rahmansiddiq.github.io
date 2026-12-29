@@ -1,6 +1,13 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.1', KODE = 49;
+export const VERSI = '5.2', KODE = 50;
 export const CATATAN = [
+  { versi: '5.2', tanggal: '29 Desember 2026', isi: [
+    'Kota Lawas, Kota Lintang, dan Kota Cadas berganti bentuk dan tidak kotak lagi. Kota Lawas melingkari pelabuhan seperti kipas, Kota Lintang berbentuk bintang, dan Kota Cadas melengkung mengikuti teluk.',
+    'Kota Lintang punya gedung bulat, gedung terpuntir, dan gedung segi delapan.',
+    'Semua pacar bersuara baru. Tiap orang punya suara sendiri, dan nadanya mengikuti isi kalimat, dengan jeda, napas, dan tawa kecil.',
+    'Sari, Nadia, dan Dinda tampil baru: wajah, rambut, dan bajunya. Sanggul Ayu juga lebih rapi.',
+    'Simpanan lama di tiga kota itu tetap jalan. Kalau tempatmu berubah, kamu berdiri di jalan terdekat.',
+  ] },
   { versi: '5.1', tanggal: '29 Desember 2026', isi: [
     'Tombol mancing sekarang selalu bisa dipencet: lempar dengan menahan lalu melepas, atau ketuk dua kali. Selesai langsung keluar walaupun jari lain masih menempel di layar.',
     'Kalau di depanmu bukan air, ketuk Lempar dan badanmu berputar sendiri ke air terdekat.',

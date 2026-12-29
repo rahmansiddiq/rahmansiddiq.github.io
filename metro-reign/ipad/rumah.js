@@ -33,9 +33,9 @@ export const RUMAH = [
   { id: 'joglo', r: 'joglo', n: 'Joglo Lereng Awan', kota: 'Kota Awan', h: 132000, p: [-345.27, 6.42, 1266.32, -.143], w: '#5a2f1a', naik: 2 },
   { id: 'penthouse', r: 'penthouse', n: 'Penthouse Menara Vyom', kota: 'Vyom City', h: 420000, p: [167.91, 9.67, -88.28, -1.569], w: '#1b1d22', naik: 2 },
   { id: 'teh', r: 'teh', n: 'Rumah Kebun Teh', kota: 'Kota Awan', h: 118000, p: [-141.24, 15.02, 1504.38, -.237], w: '#3f6a4a', naik: 2 },
-  { id: 'gurun', r: 'gurun', n: 'Rumah Tepi Oase', kota: 'Kota Cadas', h: 88000, p: [-1802.14, 3.17, 965.07, -.4], w: '#2f7f86', naik: 2 },
-  { id: 'studio', r: 'studio', n: 'Studio Selat Neon', kota: 'Kota Lintang', h: 96000, p: [1230, 3.15, -1378.32, 3.1416], w: '#c9386f', naik: 2 },
-  { id: 'kolonial', r: 'kolonial', n: 'Rumah Besar Kanal', kota: 'Kota Lawas', h: 310000, p: [1822, 3.95, 1900.48, 3.1416], w: '#2f5a4a', naik: 2 } ];
+  { id: 'gurun', r: 'gurun', n: 'Rumah Tepi Oase', kota: 'Kota Cadas', h: 88000, p: [-1803.5, 3.17, 989.84, -1.6000], w: '#2f7f86', naik: 2 },
+  { id: 'studio', r: 'studio', n: 'Studio Selat Neon', kota: 'Kota Lintang', h: 96000, p: [1266.77, 3.15, -1685.95, 1.3891], w: '#c9386f', naik: 2 },
+  { id: 'kolonial', r: 'kolonial', n: 'Rumah Besar Kanal', kota: 'Kota Lawas', h: 310000, p: [1865.42, 3.95, 1840.18, -0.3952], w: '#2f5a4a', naik: 2 } ];
 let G, H, S = () => ({}), grup = null; const M = {}; export const punya = id => !!S().rumah?.[id]; export const jumlah = () => Object.keys(S().rumah || {}).length;
 const papan = (q, milik, dia) => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d'); g.fillStyle = milik ? '#16324a' : '#c9302c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '800 74px system-ui, sans-serif'; { const t = milik ? dia ? `ALEX & ${Hb.PACAR[dia].nama.toUpperCase()}` : 'ALEX' : 'DIJUAL'; g.fillText(t, 256, 82, 470); } if (dia) { g.fillStyle = '#ff7aa8'; for (const x of [30, 482]) { g.beginPath(); g.moveTo(x, 34); g.bezierCurveTo(x - 26, 12, x - 22, -6, x, 12); g.bezierCurveTo(x + 22, -6, x + 26, 12, x, 34); g.fill(); } g.fillStyle = '#fff'; } g.font = '600 34px system-ui, sans-serif'; g.fillText(milik ? q.n : 'Rp ' + UI.uang(q.h), 256, 134, 480); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 // plakat nama yang melayang di atas pintu rumah tempat pacar tinggal
