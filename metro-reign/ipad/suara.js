@@ -7,6 +7,7 @@ import * as Pl from './polisi.js';
 import { U } from './inti.js';
 import { urlMusik } from './aplikasi.js';
 import { Pemutar } from './musik.js';
+import { laguTenang } from './tenang.js';
 import { jet } from './bandara.js';
 import { bising } from './kereta.js';
 import { radioKlip, hentiRadio, lamaRadio, siapRadio, bicaraCerita, segarVokal } from './vokal.js';
@@ -99,5 +100,7 @@ function radioOtomatis(G) { if (menuM) return; const tg = Pl.S.level >= 3 || G.t
 export function gantiRadio() { st = (st + 1) % STASIUN.length; bunyi('sinyal'); return STASIUN[st][0]; } export const namaStasiun = s => STASIUN.find(q => q[1] === s)?.[0];
 export const berhentiMusik = () => setel(null);
 
+// musik tenang waktu berendam: dihitung sekali, lalu diputar berulang lewat pengatur suara musik
+let tng = null, tngB = null; export function tenang(v) { if (!ctx) return; if (v && !tng) { if (!tngB) { const R = 24000, A = laguTenang(R); tngB = ctx.createBuffer(2, A[0].length, R); A.forEach((x, c) => tngB.copyToChannel(x, c)); } const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = tngB; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(BM); s.start(); g.gain.setTargetAtTime(.62, ctx.currentTime, .9); tng = { s, g }; } else if (!v && tng) { const p = tng; tng = null; p.g.gain.setTargetAtTime(0, ctx.currentTime, .35); p.s.stop(ctx.currentTime + 2.2); } }
 // air pancuran: desis yang dibuat di sini, tanpa berkas
 let panc = null; export function pancuran(v) { if (!ctx) return; if (v && !panc) { const R = ctx.sampleRate, b = ctx.createBuffer(1, R * 2, R), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .4; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(BE); s.start(); g.gain.setTargetAtTime(.13, ctx.currentTime, .25); panc = { s, g }; } else if (!v && panc) { const p = panc; panc = null; p.g.gain.setTargetAtTime(0, ctx.currentTime, .2); p.s.stop(ctx.currentTime + 1.2); } }

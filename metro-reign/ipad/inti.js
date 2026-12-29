@@ -137,7 +137,7 @@ C.aomap_fragment = `
 #ifdef LAPIS
 vec3 lapis;float Fc;
 #endif
-{float vs=visL(vWP+normal*2.5+vec3(0,1.-vKh,0));vec4 lm=lampuL(vWP+normal*1.2);float dk=vWP.y-vKh,nl=smoothstep(3.4,5.5,dk);
+{float vs=visL(vWP+normal*2.5+vec3(0,1.-vKh,0));vec4 lm=lampuL(vWP+normal*(1.2-uWB2.z));float dk=vWP.y-vKh,nl=smoothstep(3.4,5.5,dk);
 #ifdef AO_TANAH
 float ag=mix(lm.a,1.,nl);
 #else

@@ -1,6 +1,11 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.4', KODE = 52;
+export const VERSI = '5.5', KODE = 53;
 export const CATATAN = [
+  { versi: '5.5', tanggal: '29 Desember 2026', isi: [
+    'Adegan baru: mandi busa di bathtub. Alex bersandar di bawah busa tebal dan meniup busa dari tangannya, ditemani lilin, uap air, gelembung, dan musik tenang.',
+    'Caranya: masuk ke rumahmu yang punya bathtub, berdiri di sampingnya, lalu pilih Mandi busa. Adegannya bisa dilewati. Sesudahnya kamu bisa bersandar selama yang kamu mau sambil memutar kamera.',
+    'Rumah yang punya bathtub: Rumah Tepi Oase, Vila Air Resor Layar, Vila Pelana Awan, Vila Kota Awan, Vila Cakrawala, Vila Kolam Karang, Rumah Besar Kanal, dan Penthouse Menara Vyom.',
+  ] },
   { versi: '5.4', tanggal: '29 Desember 2026', isi: [
     'Kode LOMPATKETUJUAN sekarang selalu memindahkanmu ke tujuan. Dulu Alex bisa tetap di tempat atau mendarat di atap gedung.',
     'Kalau titik yang kamu pasang jatuh di laut atau di dalam gedung, Alex turun di jalan terdekat.',

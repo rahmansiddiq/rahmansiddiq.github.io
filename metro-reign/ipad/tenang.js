@@ -1,0 +1,15 @@
+// Musik tenang untuk berendam: piano lembut dan hamparan nada, dihitung di sini tanpa berkas unduhan. Lagunya berputar tanpa sambungan.
+export const LAMA = 32;
+const hz = n => 440 * Math.pow(2, (n - 69) / 12), KUNCI = [[41, 57, 60, 64, 67], [40, 55, 60, 64, 67], [38, 57, 60, 65, 69], [43, 55, 59, 62, 69]];
+const LAGU = [[72, 0, 1.1], [76, 1.5, .8], [79, 3, .9], [77, 5, .7], [76, 6.5, .6], [74, 8, 1], [72, 9.5, .8], [71, 11, .7], [72, 13, .8], [69, 16, 1], [72, 17.5, .8], [77, 19, .9], [76, 21, .7], [72, 22.5, .6], [74, 24, 1], [71, 25.5, .8], [67, 27, .8], [69, 29, .7]];
+export function laguTenang(R = 24000) {
+  const N = LAMA * R, A = [new Float32Array(N), new Float32Array(N)], tp = 2 * Math.PI;
+  // satu nada piano: tiga nada atas yang meredam lebih cepat, palu yang lembut
+  const nada = (m, t0, g, pan) => { const f = hz(m), i0 = Math.round(t0 * R), lama = Math.min(6, 3.4 + (72 - m) * .05), n = lama * R | 0, gl = g * Math.cos(pan), gr = g * Math.sin(pan); for (const [k, a, d] of [[1, 1, 1.15], [2.001, .32, 2.1], [3.004, .10, 3.6], [4.01, .035, 5.5]]) { const w = tp * f * k / R, c = 2 * Math.cos(w); let y1 = Math.sin(-w), y2 = Math.sin(-2 * w), e = a; const q = Math.exp(-d / R); for (let i = 0; i < n; i++) { const y = c * y1 - y2; y2 = y1; y1 = y; e *= q; const s = y * e * Math.min(1, i / (R * .012)) * Math.min(1, (n - i) / (R * .2)), j = (i0 + i) % N; A[0][j] += s * gl; A[1][j] += s * gr; } } };
+  // hamparan: nada panjang yang masuk dan keluar perlahan di tiap kunci
+  const hampar = (m, t0, l, g, pan) => { for (const [dt, p] of [[-.0016, pan - .25], [.0016, pan + .25]]) { const w = tp * hz(m) * (1 + dt) / R, n = l * R | 0, i0 = Math.round(t0 * R) + N, c = 2 * Math.cos(w), gl = g * Math.cos(p), gr = g * Math.sin(p); let y1 = Math.sin(-w), y2 = Math.sin(-2 * w); for (let i = 0; i < n; i++) { const y = c * y1 - y2; y2 = y1; y1 = y; const e = Math.sin(Math.PI * i / n), s = y * e * e, j = (i0 + i) % N; A[0][j] += s * gl; A[1][j] += s * gr; } } };
+  KUNCI.forEach((K, k) => { const t = k * 8; K.forEach((m, i) => { hampar(m, t - 1.6, 11.2, i ? .055 : .10, .785 + (i - 2) * .14); }); nada(K[0], t, .34, .72); [1, 2, 3, 4, 3, 2].forEach((i, j) => nada(K[i], t + .5 + j * 1.0 + (j > 3 ? .5 : 0), .15 + (j ? 0 : .04), .60 + i * .10)); }); for (const [m, t, g] of LAGU) nada(m, t, .26 * g, .92);
+  // gema melingkar supaya awal dan akhir lagu tersambung
+  const D = [[.1137, .42], [.1713, .36], [.2371, .30]].map(([t, g]) => [Math.round(t * R), g]); for (let c = 0; c < 2; c++) { const x = A[c], y = new Float32Array(N); for (const [d0, g] of D) { const d = d0 + c * 211, z = new Float32Array(N); let lp = 0; for (let p = 0; p < 2; p++) for (let i = 0; i < N; i++) { const j = i - d < 0 ? i - d + N : i - d; lp += (x[j] + z[j] * g - lp) * .35; z[i] = lp; } for (let i = 0; i < N; i++) y[i] += z[i]; } for (let i = 0; i < N; i++) x[i] += y[i] * .26; }
+  let m = 0; for (const x of A) for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(x[i])); for (const x of A) for (let i = 0; i < N; i++) x[i] *= .8 / m; return A;
+}
