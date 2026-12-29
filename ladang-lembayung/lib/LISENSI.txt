@@ -1,0 +1,3 @@
+three.js r170, hak cipta 2010-2024 para penulis three.js, lisensi MIT. https://threejs.org
+Huruf Caprasimo (The Caprasimo Project Authors) dan Gabarito (The Gabarito Project Authors), SIL Open Font License 1.1. https://openfontlicense.org
+Dunia, tokoh, model, gambar, musik, dan suara dibuat khusus untuk Ladang Lembayung.

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ladang Lembayung</title>
+<meta name="description" content="Rawat ladang nenek di sebuah pulau. Game bertani 3D untuk iPad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lembayung">
+<link rel="icon" href="aset/ikon-180.png">
+<link rel="apple-touch-icon" href="aset/ikon-180.png">
+<link rel="preload" href="lib/huruf/caprasimo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="Ladang Lembayung">
+<meta property="og:description" content="Rawat ladang nenek di sebuah pulau. Game bertani 3D untuk iPad.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rahmansiddiq.github.io/ladang-lembayung/">
+<meta property="og:image" content="https://rahmansiddiq.github.io/ladang-lembayung/aset/ikon-512.png">
+<script type="importmap">{"imports":{"./js/alam.js":"./js/alam.js?h=4f83d62ace","./js/bangunan.js":"./js/bangunan.js?h=6a124db4b3","./js/benda.js":"./js/benda.js?h=d340c62a7f","./js/cerita.js":"./js/cerita.js?h=2351135000","./js/data.js":"./js/data.js?h=753a25d86e","./js/dunia.js":"./js/dunia.js?h=43e4e0130b","./js/hewan.js":"./js/hewan.js?h=321cdaf08c","./js/ikon.js":"./js/ikon.js?h=03ca965366","./js/inti.js":"./js/inti.js?h=d898b9100d","./js/main.js":"./js/main.js?h=47b8a4bbd9","./js/mancing.js":"./js/mancing.js?h=993388c26f","./js/menu.js":"./js/menu.js?h=09a2522869","./js/negara.js":"./js/negara.js?h=223f07ee1c","./js/orang.js":"./js/orang.js?h=3e9ffa92cb","./js/pasca.js":"./js/pasca.js?h=736092ec2b","./js/pemain.js":"./js/pemain.js?h=5fd4a07876","./js/pesta.js":"./js/pesta.js?h=0f28a28458","./js/rimba.js":"./js/rimba.js?h=b2c8fff6d1","./js/rumah.js":"./js/rumah.js?h=fc980fe814","./js/simpanan.js":"./js/simpanan.js?h=18ba5daad7","./js/suara.js":"./js/suara.js?h=bed427ca42","./js/ternak.js":"./js/ternak.js?h=170c5eb923","./js/ui.js":"./js/ui.js?h=424763b5df","./js/warga.js":"./js/warga.js?h=4b83ce072b","./lib/three.module.min.js":"./lib/three.module.min.js?h=512c8b83df"}}</script>
+<link rel="modulepreload" href="./js/alam.js?h=4f83d62ace">
+<link rel="modulepreload" href="./js/bangunan.js?h=6a124db4b3">
+<link rel="modulepreload" href="./js/benda.js?h=d340c62a7f">
+<link rel="modulepreload" href="./js/cerita.js?h=2351135000">
+<link rel="modulepreload" href="./js/data.js?h=753a25d86e">
+<link rel="modulepreload" href="./js/dunia.js?h=43e4e0130b">
+<link rel="modulepreload" href="./js/hewan.js?h=321cdaf08c">
+<link rel="modulepreload" href="./js/ikon.js?h=03ca965366">
+<link rel="modulepreload" href="./js/inti.js?h=d898b9100d">
+<link rel="modulepreload" href="./js/main.js?h=47b8a4bbd9">
+<link rel="modulepreload" href="./js/mancing.js?h=993388c26f">
+<link rel="modulepreload" href="./js/menu.js?h=09a2522869">
+<link rel="modulepreload" href="./js/negara.js?h=223f07ee1c">
+<link rel="modulepreload" href="./js/orang.js?h=3e9ffa92cb">
+<link rel="modulepreload" href="./js/pasca.js?h=736092ec2b">
+<link rel="modulepreload" href="./js/pemain.js?h=5fd4a07876">
+<link rel="modulepreload" href="./js/pesta.js?h=0f28a28458">
+<link rel="modulepreload" href="./js/rimba.js?h=b2c8fff6d1">
+<link rel="modulepreload" href="./js/rumah.js?h=fc980fe814">
+<link rel="modulepreload" href="./js/simpanan.js?h=18ba5daad7">
+<link rel="modulepreload" href="./js/suara.js?h=bed427ca42">
+<link rel="modulepreload" href="./js/ternak.js?h=170c5eb923">
+<link rel="modulepreload" href="./js/ui.js?h=424763b5df">
+<link rel="modulepreload" href="./js/warga.js?h=4b83ce072b">
+<link rel="modulepreload" href="./lib/three.module.min.js?h=512c8b83df">
+<style>
+@font-face{font-family:Caprasimo;src:url(lib/huruf/caprasimo-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Gabarito;src:url(lib/huruf/gabarito-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:Gabarito;src:url(lib/huruf/gabarito-700.woff2) format("woff2");font-weight:600 700;font-display:swap}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);--tinta:#3A2342;--kertas:#FBF4EC;--aksen:#C94E1A;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1a33;overscroll-behavior:none;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;left:0;top:0;display:block;touch-action:none}
+#gl{width:100vw;height:100vh;height:100dvh}
+#ui{outline:none}
+#muat{position:fixed;inset:0;z-index:5;background:#f3b28c;transition:opacity .7s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+#muat svg{position:absolute;inset:0;width:100%;height:100%}
+#muat .isi{position:absolute;left:0;right:0;top:27%;text-align:center;color:#FFF7EA;padding:0 24px}
+#muat h1{font:400 clamp(44px,8.4vw,92px)/1 Caprasimo,Georgia,serif;margin:0;letter-spacing:-.01em;color:#3A2342;text-wrap:balance}
+#muat p{font:500 18px/1.4 Gabarito,system-ui,sans-serif;margin:18px auto 0;color:#5a3350;max-width:30em}
+#muat .jalur{width:min(300px,60vw);height:10px;border-radius:5px;background:rgba(58,35,66,.18);margin:26px auto 0;overflow:hidden}
+#muat .jalur i{display:block;height:100%;width:100%;border-radius:5px;background:#3A2342;transform-origin:left;transform:scaleX(.02);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+#muat.gagal .jalur{display:none}
+.isian{position:fixed;inset:0;z-index:4;background:rgba(35,20,42,.62);display:flex;justify-content:center;align-items:flex-start;padding:calc(var(--sat) + 5vh) 20px 20px;touch-action:manipulation}
+.kartu{background:var(--kertas);border-radius:24px;padding:26px;width:min(420px,100%);display:grid;gap:14px;font-family:Gabarito,system-ui,sans-serif;color:var(--tinta)}
+.kartu.lebar{width:min(640px,100%)}
+.kartu label{font:400 24px/1.2 Caprasimo,Georgia,serif}
+.kartu .ket{margin:0;font:500 16px/1.4 Gabarito,system-ui,sans-serif;color:#74596F;min-height:1em}
+.kartu input,.kartu textarea{font:500 20px/1.4 Gabarito,system-ui,sans-serif;color:var(--tinta);background:#FFFDF8;border:1.5px solid #E4D5C2;border-radius:14px;padding:12px 16px;width:100%;resize:none;outline-offset:2px;-webkit-user-select:text;user-select:text}
+.kartu textarea{font-size:16px;word-break:break-all}
+.kartu input:focus-visible,.kartu textarea:focus-visible,.kartu button:focus-visible{outline:3px solid #E8662F}
+.kartu button{font:600 19px/1 Gabarito,system-ui,sans-serif;color:#FFF9F0;background:var(--aksen);border:0;border-radius:14px;min-height:54px;padding:0 20px;touch-action:manipulation}
+.kartu button:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){#muat,#muat .jalur i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ui" tabindex="0" aria-label="Ladang Lembayung, game bertani"></canvas>
+<div id="muat" role="status">
+<svg viewBox="0 0 1180 820" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="1180" height="820" fill="#f3b28c"/><rect width="1180" height="330" fill="#e99a92"/><rect width="1180" height="170" fill="#c98aa6"/>
+<circle cx="826" cy="520" r="96" fill="#ffe3ad"/>
+<path d="M0 610C150 540 270 560 410 590S690 520 860 566s230 10 320-20V820H0Z" fill="#a9688f"/>
+<path d="M0 668c170-64 330-30 480 2s360-60 700 6V820H0Z" fill="#7a4a7c"/>
+<path d="M0 742c240-52 420-20 640 0s380-24 540-10V820H0Z" fill="#4a2c55"/>
+<g fill="#4a2c55"><path d="M236 640h12v44h-12z"/><path d="M242 560l34 60h-68zM242 592l42 66h-84z"/><path d="M306 652h10v36h-10z"/><path d="M311 584l28 50h-56zM311 612l35 56h-70z"/></g>
+<g fill="#4a2c55"><path d="M884 640l-14 74h52l-14-74z"/><path d="M896 622l22 24h-44z"/><g transform="rotate(18 896 640)"><path d="M893 556h6v168h-6zM812 637h168v6H812z"/><path d="M899 560h20v70h-20zM873 650h20v70h-20zM816 617h70v20h-70zM906 643h70v20h-70z"/></g></g>
+</svg>
+<div class="isi"><h1>Ladang Lembayung</h1><p id="ket">Menyiapkan ladang</p><div class="jalur"><i id="bar"></i></div></div>
+</div>
+<script type="module">
+const muat = document.getElementById('muat'), bar = document.getElementById('bar'), ket = document.getElementById('ket');
+const gagal = t => { muat.classList.add('gagal'); ket.textContent = t; };
+try {
+  const { Game } = await import('./js/main.js'), G = new Game(); window.G = G;
+  await G.muat(k => { bar.style.transform = `scaleX(${Math.max(.02, k)})`; });
+  G.mulaiPutar(); requestAnimationFrame(() => requestAnimationFrame(() => { muat.style.opacity = '0'; setTimeout(() => muat.remove(), 750); }));
+} catch (e) { console.error(e); const g = document.createElement('canvas').getContext('webgl2'); gagal(g ? 'Ladang belum berhasil dimuat. Muat ulang halaman ini, lalu coba lagi.' : 'Peramban ini tidak punya WebGL 2. Coba buka lewat Safari di iPadOS 16 atau yang lebih baru.'); }
+</script>
+</body>
+</html>
