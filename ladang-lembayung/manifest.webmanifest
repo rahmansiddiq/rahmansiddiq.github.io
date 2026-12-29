@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Ladang Lembayung",
- "short_name": "Lembayung",
+ "name": "Greenfield Tales",
+ "short_name": "Greenfield Tales",
  "description": "Rawat ladang nenek di sebuah pulau. Game bertani 3D untuk iPad.",
  "lang": "id",
  "start_url": "./",
@@ -12,15 +12,21 @@
   "standalone"
  ],
  "orientation": "any",
- "background_color": "#2b1a33",
- "theme_color": "#2b1a33",
+ "background_color": "#8fd0ee",
+ "theme_color": "#8fd0ee",
  "categories": [
   "games"
  ],
  "icons": [
   {
-   "src": "aset/ikon-192.png",
+   "src": "aset/ikon-b192.png",
    "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "aset/ikon-b512.png",
+   "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
@@ -28,7 +34,7 @@
    "src": "aset/ikon-512.png",
    "sizes": "512x512",
    "type": "image/png",
-   "purpose": "any"
+   "purpose": "maskable"
   }
  ]
 }

@@ -1,9 +1,9 @@
 // Tanah, air, langit, rumput, cahaya, dan musim.
-import { THREE, V, W, U, LUAS, jepit, campur, halus, redam, bahan, GLKABUT, GLANGIN, GLDERAU, hash, acak, PI, TAU } from './inti.js';
+import { THREE, V, W, U, LUAS, jepit, campur, halus, redam, bahan, GLKABUT, GLANGIN, GLDERAU, hash, acak, PI, TAU, ambilBin } from './inti.js';
 export const R = LUAS / 2, SEL = 2, NG = 353; export let TG, P1, P2, DENAH, JALUR, TANAMAN; const NP = 704;
 export const LAUT = 0; let DN;
 export async function muatPulau() {
-  const [a, t, d, j] = await Promise.all(['pulau.bin', 'tanaman.bin'].map(f => fetch('aset/' + f).then(r => r.arrayBuffer())).concat(['denah.json', 'jalur.json'].map(f => fetch('aset/' + f).then(r => r.json()))));
+  const [a, t, d, j] = await Promise.all(['pulau.bin', 'tanaman.bin'].map(f => ambilBin(f)).concat(['denah.json', 'jalur.json'].map(f => fetch('aset/' + f).then(r => r.json()))));
   const h = new Uint16Array(a, 0, NG * NG); TG = new Float32Array(NG * NG); for (let i = 0; i < TG.length; i++) TG[i] = h[i] / 400 - 20;
   P1 = new Uint8Array(a, NG * NG * 2, NP * NP * 4); P2 = new Uint8Array(a, NG * NG * 2 + NP * NP * 4, NP * NP * 4); TANAMAN = new Float32Array(t); DENAH = d; JALUR = j; DN = d.danau; JALUR.S = j.sungai;
 }
@@ -21,9 +21,9 @@ export function airDi(x, z) {
 // ---------- musim dan jam
 export const MUSIM = ['Semi', 'Panas', 'Gugur', 'Salju'];
 const PM = [ // rumput terang, rumput gelap, rumput pucuk, tepi daun ek, birch, lembayung, maple, semak, bunga
-  { r: ['#93b353', '#6c9748', '#c4cc72'], ek: '#739a48', birch: '#a7bd58', lem: '#dd9fcb', maple: '#8fae52', semak: '#7fa150', pinus: '#4a7f5c', bunga: ['#ffffff', '#ffd84d', '#ff8fb8', '#b48cff'] },
-  { r: ['#7ea648', '#54883f', '#b3bf5a'], ek: '#568642', birch: '#86a84a', lem: '#b985c9', maple: '#68954a', semak: '#648f45', pinus: '#3b7253', bunga: ['#ffd23d', '#ff7a3d', '#ffffff', '#ff5b7f'] },
-  { r: ['#c2a254', '#a08548', '#dcc078'], ek: '#cf8b41', birch: '#e2bd55', lem: '#ad5f8d', maple: '#cf5f3a', semak: '#bd8a48', pinus: '#4f7857', bunga: ['#ff9d3d', '#e85d75', '#ffe9b8', '#a35bd1'] },
+  { r: ['#93b353', '#6c9748', '#c4cc72'], ek: '#739a48', birch: '#a7bd58', lem: '#f2a5b8', maple: '#8fae52', semak: '#7fa150', pinus: '#4a7f5c', bunga: ['#ffffff', '#ffd84d', '#ff8fb8', '#b48cff'] },
+  { r: ['#7ea648', '#54883f', '#b3bf5a'], ek: '#568642', birch: '#86a84a', lem: '#e58ca6', maple: '#68954a', semak: '#648f45', pinus: '#3b7253', bunga: ['#ffd23d', '#ff7a3d', '#ffffff', '#ff5b7f'] },
+  { r: ['#c2a254', '#a08548', '#dcc078'], ek: '#cf8b41', birch: '#e2bd55', lem: '#b84f5e', maple: '#cf5f3a', semak: '#bd8a48', pinus: '#4f7857', bunga: ['#ff9d3d', '#e85d75', '#ffe9b8', '#a35bd1'] },
   { r: ['#c9d2cf', '#aebcbb', '#e6ecee'], ek: '#8d7f6f', birch: '#b9b3a6', lem: '#a583a5', maple: '#93705c', semak: '#8ea08e', pinus: '#3c7a5c', bunga: ['#cfe3ff', '#ffffff', '#e7d3ff', '#ffffff'] }];
 export const palet = { ek: W('#fff'), birch: W('#fff'), lem: W('#fff'), maple: W('#fff'), semak: W('#fff'), pinus: W('#fff'), bunga: [0, 1, 2, 3].map(() => W('#fff')), daun: { value: 1 } };
 export let musim = 0; export function aturMusim(m) {

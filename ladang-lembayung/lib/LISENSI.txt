@@ -1,3 +1,5 @@
 three.js r170, hak cipta 2010-2024 para penulis three.js, lisensi MIT. https://threejs.org
 Huruf Caprasimo (The Caprasimo Project Authors) dan Gabarito (The Gabarito Project Authors), SIL Open Font License 1.1. https://openfontlicense.org
-Dunia, tokoh, model, gambar, musik, dan suara dibuat khusus untuk Ladang Lembayung.
+Kepala dan tangan tokoh dibentuk ulang dari jala dasar MakeHuman, dilepas ke domain publik dengan CC0 1.0 oleh MakeHuman Community. https://github.com/makehumancommunity/makehuman
+Logo Greenfield Tales dari pemilik game ini.
+Dunia, pakaian, rambut, hewan, model, gambar, musik, dan suara dibuat khusus untuk Greenfield Tales.

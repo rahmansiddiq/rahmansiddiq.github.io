@@ -1,4 +1,4 @@
-// Ladang Lembayung: dasar bersama. Matematika, seragam shader, bahan, dan perakit bentuk.
+// Greenfield Tales: dasar bersama. Matematika, seragam shader, bahan, dan perakit bentuk.
 import * as THREE from '../lib/three.module.min.js';
 export { THREE };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), W = h => new THREE.Color(h);
@@ -154,3 +154,9 @@ const G0 = new Float32Array(512).map((_, i) => hash(i, 3.3));
 export const derau3 = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = x - i, g = y - j, h = z - k, s = t => t * t * (3 - 2 * t), u = s(f), v = s(g), w = s(h), q = (a, b, c) => hash(a * 1.7 + c * 9.1, b * 2.3 + c * 3.7); const l = (a, b, t) => a + (b - a) * t; return l(l(l(q(i, j, k), q(i + 1, j, k), u), l(q(i, j + 1, k), q(i + 1, j + 1, k), u), v), l(l(q(i, j, k + 1), q(i + 1, j, k + 1), u), l(q(i, j + 1, k + 1), q(i + 1, j + 1, k + 1), u), v), w) * 2 - 1; };
 export function gembung(g, k, f, seed = 0) { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), d = derau3(x * f + seed, y * f + seed * 1.3, z * f - seed) * k; P.setXYZ(i, x + N.getX(i) * d, y + N.getY(i) * d, z + N.getZ(i) * d); } g.computeVertexNormals(); return g; }
 export const gambar2d = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
+
+// berkas biner: versi padat bila peramban sanggup membukanya, versi biasa sebagai cadangan
+export async function ambilBin(n) {
+  const B = globalThis.BERKAS?.[n]; if (B && globalThis.DecompressionStream) try { const r = await fetch('aset/' + B[0]); if (r.ok) return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } catch { /* pakai cadangan */ }
+  const r = await fetch('aset/' + n + (B ? '?h=' + B[1] : '')); if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer();
+}
