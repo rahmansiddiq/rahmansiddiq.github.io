@@ -1,5 +1,5 @@
 // Ladang, percikan, lampu, tabrakan, dan jaringan jalan.
-import { THREE, V, W, U, bahan, bahanUmum, Rakit, lembar, jepit, campur, halus, redam, acak, hash, PI, TAU } from './inti.js';
+import { RINCIBATU, THREE, V, W, U, bahan, bahanUmum, Rakit, lembar, jepit, campur, halus, redam, acak, hash, PI, TAU } from './inti.js';
 import * as D from './dunia.js'; import { tinggi, airDi, DENAH, JALUR } from './dunia.js';
 import { geoTanaman, geoLiar, geoPetak, geoBenda } from './benda.js'; import { TANAMAN } from './data.js'; import * as N from './negara.js';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(), _p = V(), Y = V(0, 1, 0), _c = W('#fff');
@@ -8,7 +8,7 @@ export class Medan {
   constructor(scene) {
     this.scene = scene; this.y = DENAH.ladang.y; this.bT = bahan({ nama: 'tanaman', derau: .14, ukur: .8, angin: 'rendah', tembus: 1, tepi: .12, vm: `#ifdef USE_INSTANCING_COLOR
       vColor.xyz=color*instanceColor.xyz;
-      #endif` }); this.bP = bahan({ nama: 'petak', derau: .45, ukur: .9, salju: .35, vm: `#ifdef USE_INSTANCING_COLOR
+      #endif` }); this.bP = bahan({ nama: 'petak', derau: .45, ukur: .9, salju: .35, relief: 1, fw: RINCIBATU('1.3'), vm: `#ifdef USE_INSTANCING_COLOR
       vColor.xyz=color*instanceColor.xyz;
       #endif` });
     this.M = {}; this.anim = new Map(); this.kotor = true; const g = new THREE.BufferGeometry(), P = [], I = []; const R = .52, r = .14, w = .045, n = 8, L = []; for (let c = 0; c < 4; c++) for (let i = 0; i <= n; i++) { const a = c * PI / 2 + i / n * PI / 2, cx = [1, -1, -1, 1][c] * (R - r), cz = [1, 1, -1, -1][c] * (R - r); L.push([cx, cz, Math.cos(a), Math.sin(a)]); } L.forEach(([x, z, a, b]) => P.push(x + a * r, 0, z + b * r, x + a * (r - w), 0, z + b * (r - w))); for (let i = 0; i < L.length; i++) { const a = i * 2, b = (i + 1) % L.length * 2; I.push(a, a + 1, b, b, a + 1, b + 1); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);

@@ -1,5 +1,5 @@
 // Tokoh: kulit bertulang, wajah dan rambut dengan shader sendiri, gerak dari klip animator (gerak.js) dilebur dengan gerak hitungan (IK).
-import { THREE, V, W, U, bahan, Rakit, jepit, campur, halus, redam, acak, hash, PI, TAU, ambilBin } from './inti.js'; import { KLIP, NP, contoh, baur, putar, lebih, ATAS, muatGerak } from './gerak.js';
+import { THREE, V, W, U, bahan, Rakit, jepit, campur, halus, redam, acak, hash, PI, TAU, ambilBin } from './inti.js'; import { bahanRupa, buatTopi } from './rupa.js'; import { KLIP, NP, contoh, baur, putar, lebih, ATAS, muatGerak } from './gerak.js';
 const Q = () => new THREE.Quaternion(), sin = Math.sin, cos = Math.cos, abs = Math.abs;
 export const GEO = {}, META = {};
 // letak topi jerami pada ruang wajah (mm); harus sama dengan pahat3/bangun3.py
@@ -125,13 +125,14 @@ export const I = { gx: 0, gy: 1, gz: 2, px: 3, py: 4, pz: 5, tx: 6, ty: 7, tz: 8
 const _v = Array.from({ length: 24 }, () => V()), _q = Array.from({ length: 24 }, Q), _e = new THREE.Euler(0, 0, 0, 'YXZ'), SX = V(1, 0, 0), SY = V(0, 1, 0), SZ = V(0, 0, 1);
 const eul = (q, x, y, z) => q.setFromEuler(_e.set(x, y, z, 'YXZ'));
 export class Orang {
-  constructor(nama, pal, o = {}) {
-    this.nama = nama; const M = this.M = META[nama]; this.grup = new THREE.Group(); this.bahan = bahanTokoh(pal, M, o); this.pal = this.bahan.userData.u.uPal.value; this.u = this.bahan.userData.u;
+  constructor(nama, o = SIFAT[nama] || {}) {
+    this.nama = nama; const M = this.M = META[nama]; this.grup = new THREE.Group(); this.bahan = bahanRupa(M); this.u = this.bahan.userData.u;
     this.tulang = new Float32Array(12 * 12 * 4); this.tex = new THREE.DataTexture(this.tulang, 12, 12, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.skel = { bones: [], boneMatrices: this.tulang, boneTexture: this.tex, boneInverses: [], update() { }, dispose() { } };
-    this.piv = M.piv.map(p => V(...p)); this.P = this.piv.map(p => p.clone()); this.Q = this.piv.map(Q); this.kulit = [this.pasang(nama)]; this.kepala = GEO[nama + '_k'] ? this.pasang(nama + '_k') : null; this.jauh = GEO[nama + '_j'] ? this.pasang(nama + '_j') : null; if (this.jauh) this.jauh.visible = false; this.gg = [0, 0]; this.pose = new Pose(); this.HP = M.hp - M.ak; for (const k of ['p', 'akhir', 'beku', '_pl', '_pb', '_pc']) this[k] = new Float32Array(NP); this.tr = 1; this.trD = .2; this.nomor = 0; this.tg = 4 + Math.random() * 8; this.fase = hash(nama.length * 7, nama.charCodeAt(0)) * 6; this.t = this.fase * 3; this.v = 0; this.condong = 0; this.belok = 0; this.w = 0; this.aksi = null; this.ka = 0; this.rb = [0, 0, 0, 0]; this.kedip = 2; this.buka = 1; this.lk = [0, 0, 0, 0]; this.rasa = 'biasa'; this.bic = 0; this.ucap = 0; this.skala = o.skala || 1; this.grup.scale.setScalar(this.skala); this.alat = null; this.sifat = { bungkuk: 0, diam: 'diam', jalan: 'jalan2', lari: 'lari', iseng: ['gerakkaki', 'diam2', 'lipattangan'], ...(o.sifat || {}) }; this.muka = { alis: 0, mir: 0, senyum: .6, buka: 0, lebar: .26, mata: 1, leng: 0 }; this.langkah(.001);
+    this.piv = M.piv.map(p => V(...p)); this.P = this.piv.map(p => p.clone()); this.Q = this.piv.map(Q); this.kulit = [this.pasang(nama)]; this.kepala = GEO[nama + '_k'] ? this.pasang(nama + '_k') : null; this.jauh = GEO[nama + '_j'] ? this.pasang(nama + '_j') : null; if (this.jauh) this.jauh.visible = false; this.gg = [0, 0]; this.pose = new Pose(); this.HP = M.hp - M.ak; for (const k of ['p', 'akhir', 'beku', '_pl', '_pb', '_pc']) this[k] = new Float32Array(NP); this.tr = 1; this.trD = .2; this.nomor = 0; this.tg = 4 + Math.random() * 8; this.fase = hash(nama.length * 7, nama.charCodeAt(0)) * 6; this.t = this.fase * 3; this.v = 0; this.condong = 0; this.belok = 0; this.w = 0; this.aksi = null; this.ka = 0; this.rb = [0, 0, 0, 0]; this.kedip = 2; this.buka = 1; this.lk = [0, 0, 0, 0]; this.rasa = 'biasa'; this.bic = 0; this.ucap = 0; this.skala = o.skala || 1; this.grup.scale.setScalar(this.skala); this.alat = null; this.sifat = { bungkuk: 0, diam: 'diam', jalan: 'jalan2', lari: 'lari', iseng: ['gerakkaki', 'diam2', 'lipattangan'], ...(o.sifat || {}) }; this.langkah(.001); if (o.topi) this.pakaiTopi(o.topi);
   }
   pasang(n) { const m = new THREE.SkinnedMesh(GEO[n], this.bahan); m.bindMode = 'detached'; m.skeleton = this.skel; m.boundingSphere = new THREE.Sphere(V(0, .8, 0), 1.7); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = true; this.grup.add(m); return m; }
-  tambahan(n) { for (const k of this.kulit.splice(1)) this.grup.remove(k); for (const x of n) if (x) this.kulit.push(this.pasang(x)); this.u.uTopi.value = n.includes('topijerami') ? 1 : 0; }
+  // jenis: 'jerami', 'peci', atau kosong
+  pakaiTopi(jenis) { if (this.topi) this.grup.remove(this.topi); this.topi = null; this.u.uTq.value.x = 0; if (!jenis) return; const m = this.topi = buatTopi(this.nama, jenis), d = m.userData; this.u.uTp.value.set(d.p.x, d.p.y, d.p.z, d.a); this.u.uTq.value.set(...d.u); this.grup.add(m); }
   // jarak kamera menentukan jala lengkap atau jala ringan
   lod(d) { if (!this.jauh) return; const j = this.jauh.visible ? d > 13 : d > 15; if (j === this.jauh.visible) return; this.jauh.visible = j; for (const k of this.kulit) k.visible = !j; if (this.kepala) this.kepala.visible = !j; }
   mainkan(nama, o = {}) {
@@ -179,12 +180,15 @@ export class Orang {
     L[0] = redam(L[0], lx * .72, 5, dt); L[1] = redam(L[1], ly * .7, 5, dt); L[2] = redam(L[2], jepit((lx - L[0]) * .8, -.34, .34), 16, dt); L[3] = redam(L[3], jepit((L[1] - ly) * .8, -.25, .25), 16, dt); putar(p, 1, 0, L[0] * .10, 0); putar(p, 2, 0, L[0] * .14, 0); putar(p, 3, L[1], L[0] * .76, L[0] * .10);
     this.wajah(dt, s); this.susun(dt, s); return this;
   }
+  // wajah versi 4: tiap rasa adalah campuran bentuk; kedip, lirik, dan bicara ditumpuk di atasnya
   wajah(dt, s) {
-    const R = RASA[this.rasa] || RASA.biasa, m = this.muka, k = 1 - Math.exp(-dt * 11); for (const q in R) m[q] += (R[q] - m[q]) * k; this.kedip -= dt; if (this.kedip < 0) this.kedip = 1.4 + Math.random() * 3.6 + (Math.random() < .15 ? -1.2 : 0); const kd = this.kedip < .15 ? halus(.2, .8, abs(this.kedip / .075 - 1)) : 1, tid = s.tidur ? 0 : 1;
-    const vo = this.vokal, vb = vo?.buka || 0; this.ucap = redam(this.ucap, vo ? jepit(vb * 2) : this.bic > 0 ? 1 : 0, vo ? 22 : 14, dt); if (this.bic > 0) this.bic -= dt; this.vb = redam(this.vb || 0, vb, 26, dt); const br = (vo ? this.vb * .92 : this.ucap * (.35 + .45 * abs(sin(this.t * 13.7)) * abs(sin(this.t * 5.3 + 1)))) + (this.nganga || 0); this.nganga = 0;
-    const op = m.mata * kd * tid, buka = jepit(m.buka + br * .85), pc = jepit(m.leng) * .95, I_ = this.kepala?.morphTargetInfluences; this.u.uMul.value.x = buka; this.u.uTutup.value = Math.min(op, 1 - pc * .5); this.u.uMata.value.set(op, this.lk[2], this.lk[3], pc);
-    if (I_) { const kc = op > 1 ? (1 - op) * 1.6 : 1 - op, sn = m.senyum * .60, vk = vo ? this.ucap * jepit(.55 + .45 * sin(this.t * 9.1 + 2) - vo.desis * .9) : this.ucap * (.5 + .5 * sin(this.t * 8.3 + 2)); I_[0] = kc * (1 - .40 * pc); I_[1] = pc * (kc > .5 ? 1 : .75); I_[2] = jepit(sn, 0, 1.1) * (1 - .35 * vk); I_[3] = jepit(-m.senyum * .85); I_[4] = buka; I_[5] = jepit((.235 - m.lebar) * 7, 0, .8) + vk * .45; I_[6] = jepit((m.alis + (m.miring || 0) * .5) * 6 + (1 - kd) * .3, -.5, 1.2); }
-    this.u.uAlis.value.set(m.alis * .75, (m.alis + (m.miring || 0)) * .75, m.mir * .9, m.mir * .9); this.u.uGerak.value = this.v * .8;
+    const R = RASA4[this.rasa] || RASA4.biasa, F = this.f4 ||= {}, I_ = this.kepala?.morphTargetInfluences, mi = META[this.nama + '_k']?.mi, k = 1 - Math.exp(-dt * 9), t = this.t; if (!I_ || !mi) return; for (const n of BENTUK) F[n] = (F[n] || 0) + ((R[n] || 0) - (F[n] || 0)) * k;
+    this.kedip -= dt; if (this.kedip < 0) this.kedip = Math.random() < .16 ? .34 : 1.8 + Math.random() * 3.4; const x = this.kedip, kd = x < .20 ? x > .12 ? halus(.20, .12, x) : halus(0, .12, x) : 0, tid = s.tidur ? 1 : 0;
+    const vo = this.vokal, vb = vo?.buka || 0; this.ucap = redam(this.ucap, vo ? jepit(vb * 2.2) : this.bic > 0 ? 1 : 0, vo ? 20 : 12, dt); if (this.bic > 0) this.bic -= dt; this.vb = redam(this.vb || 0, vb, 24, dt);
+    const bk = (vo ? this.vb * .80 : this.ucap * (.18 + .42 * abs(sin(t * 12.1)) * abs(sin(t * 4.7 + 1)))) + (this.nganga || 0); this.nganga = 0; const u = this.ucap, ln = .5 + .5 * sin(t * 8.3 + 2) * sin(t * 3.1), ds = vo?.desis || 0;
+    const L = this.lk, ly = L[3], tr = Math.max(0, ly) * .8, S = (n, v) => { I_[mi[n]] = v; };
+    for (const n in mi) S(n, F[n]); S('buka', jepit(F.buka * (1 - u * .6) + bk)); S('moncong', jepit(F.moncong + u * ln * .42 * (1 - ds))); S('gigi', F.gigi * (1 - u * .55) + u * (.16 + .20 * ds)); S('senyum', F.senyum * (1 - u * .30)); S('rapat', F.rapat + (vo && vb < .06 ? u * .5 : 0)); S('alisNaik', F.alisNaik + u * .16 * jepit(sin(t * 2.3) + .3) + Math.max(0, -ly) * .5);
+    this.u.uMata.value.set((1 + F.lebar * .16 * (1 - kd)) * (1 - Math.max(jepit(F.kedip + tr, 0, .85), kd, tid)), L[2], L[3], F.picing * (1 - kd)); this.u.uGerak.value = this.v * .8;
   }
   // pose IK (ruang badan) menjadi 16 putaran lokal
   dariIK(a, out) {
@@ -216,13 +220,15 @@ export class Orang {
     if (vis) { const T = al.position, d = _v[11]; if (this.ikAlat && D2) { const a = this.pose.a; T.set(a[I.al], a[I.al + 1], a[I.al + 2]); this.arahAlat(d); al.quaternion.setFromUnitVectors(SY, d); al.rotateY(a[I.ar]); } else { this.titikTangan(1, T); if (this.ikAlat) { this.arahAlat(d); al.quaternion.setFromUnitVectors(SY, d); al.rotateY(this.pose.a[I.ar]); } else { const D = this.aksi?.D, g = D?.pegang || PG; if (D?.arah) { const [u, w] = D.arah(jepit(this.aksi.t / this.aksi.d)); d.set(sin(u) * sin(w), cos(u), sin(u) * cos(w)); } else d.set(-.6428 * g[0], -.766 * g[0], 1).normalize().applyQuaternion(q[9]); if (D2 && !D?.arah) { const k = this.titikTangan(0, _v[12]).sub(T); const l = k.length(); if (l > .05) d.lerp(k.multiplyScalar((g[2] || 1) / l), g[3] ?? .9).normalize(); } al.quaternion.setFromUnitVectors(SY, d); al.rotateY(g[1]); } } }
     if (al) al.visible = !!vis;
     { const pg = vis ? 1 : this.jariK || 0, k = dt > 0 ? 1 - Math.exp(-dt * 14) : 1; this.gg[0] += (Math.max(p[73], D2 && vis ? 1 : 0) - this.gg[0]) * k; this.gg[1] += (Math.max(p[74], pg) - this.gg[1]) * k; } for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1, g = this.gg[i]; anak(17 + i * 2, 0, 0, sd * g * 1.02); anak(18 + i * 2, 0, 0, sd * g * 1.25); }
+    if (this.topi) { const d = this.topi.userData; this.topi.position.copy(d.p).sub(pv[3]).applyQuaternion(q[3]).add(P[3]); this.topi.quaternion.copy(q[3]).multiply(d.q); }
     const T = this.tulang; for (let i = 0; i < NB; i++) { const Qx = q[i], x = Qx.x, y = Qx.y, z = Qx.z, w = Qx.w, p = P[i], c = pv[i], x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2, m0 = 1 - yy - zz, m1 = xy + wz, m2 = xz - wy, m4 = xy - wz, m5 = 1 - xx - zz, m6 = yz + wx, m8 = xz + wy, m9 = yz - wx, m10 = 1 - xx - yy, o = i * 16; T[o] = m0; T[o + 1] = m1; T[o + 2] = m2; T[o + 3] = 0; T[o + 4] = m4; T[o + 5] = m5; T[o + 6] = m6; T[o + 7] = 0; T[o + 8] = m8; T[o + 9] = m9; T[o + 10] = m10; T[o + 11] = 0; T[o + 12] = p.x - m0 * c.x - m4 * c.y - m8 * c.z; T[o + 13] = p.y - m1 * c.x - m5 * c.y - m9 * c.z; T[o + 14] = p.z - m2 * c.x - m6 * c.y - m10 * c.z; T[o + 15] = 1; } this.tex.needsUpdate = true;
   }
   arahAlat(v) { const a = this.pose.a, p = a[I.ap], y = a[I.ay]; return v.set(sin(p) * sin(y), cos(p), sin(p) * cos(y)); }
   titikTangan(i, v) { const b = i ? 9 : 6, sd = i ? -1 : 1; return v.set(sd * .6428 * .045, -.766 * .045, 0).applyQuaternion(this.Q[b]).add(this.P[b]); }
   titikKepala(v) { v.set(0, this.M.R * .8, 0).applyQuaternion(this.Q[3]).add(this.P[3]); return v.multiplyScalar(this.skala).applyAxisAngle(SY, this.grup.rotation.y).add(this.grup.position); }
 }
-export const RASA = { biasa: { alis: .012, mir: .03, senyum: .62, buka: 0, lebar: .25, mata: 1, leng: 0, miring: 0 }, senang: { alis: .07, mir: .10, senyum: 1.5, buka: .34, lebar: .33, mata: .95, leng: .35, miring: 0 }, tawa: { alis: .09, mir: .12, senyum: 1.7, buka: .72, lebar: .36, mata: .0, leng: 1, miring: 0 }, kaget: { alis: .17, mir: .06, senyum: -.1, buka: .55, lebar: .15, mata: 1.12, leng: 0, miring: 0 }, sedih: { alis: .02, mir: .34, senyum: -1.0, buka: 0, lebar: .21, mata: .74, leng: 0, miring: 0 }, kesal: { alis: -.10, mir: -.30, senyum: -.75, buka: 0, lebar: .20, mata: .80, leng: 0, miring: 0 }, pikir: { alis: .06, mir: -.04, senyum: -.1, buka: 0, lebar: .17, mata: .88, leng: 0, miring: .09 }, malu: { alis: .05, mir: .22, senyum: .9, buka: 0, lebar: .18, mata: .62, leng: .3, miring: 0 }, lelah: { alis: -.03, mir: .20, senyum: -.3, buka: .10, lebar: .20, mata: .50, leng: 0, miring: 0 }, usaha: { alis: -.08, mir: -.22, senyum: .1, buka: .16, lebar: .24, mata: .78, leng: 0, miring: 0 } };
+const BENTUK = ['kedip', 'picing', 'lebar', 'senyum', 'murung', 'buka', 'gigi', 'moncong', 'rapat', 'alisNaik', 'alisTurun', 'alisSedih'];
+export const RASA4 = { biasa: { senyum: .22 }, senang: { senyum: .88, gigi: .22, picing: .22, alisNaik: .30, buka: .36 }, tawa: { senyum: .85, gigi: .7, buka: .55, picing: .50, kedip: .06, alisNaik: .35 }, kaget: { lebar: .8, alisNaik: .95, buka: .85, moncong: .45, senyum: -.25 }, sedih: { alisSedih: 1, murung: .85, kedip: .14 }, kesal: { alisTurun: .95, murung: .55, rapat: .25, picing: .28 }, pikir: { alisTurun: .30, alisNaik: .25, moncong: .22, picing: .20 }, malu: { senyum: .55, alisSedih: .55, kedip: .22, picing: .2 }, lelah: { kedip: .38, alisSedih: .5, murung: .3, buka: .08 }, usaha: { alisTurun: .7, gigi: .35, picing: .5 } };
 // ---------- gerak dari klip: k klip (atau pilihan), r bagian yang dipakai, kena saat alat mengenai, pegang [miring, guling, arah tangan kiri, kuat]
 const LEBAR = [10, 13], PG = [.3, 0, 1, .9], TANGAN = [0, .2, .5, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1];
 const SELANG = { senang: ['ya', 'tepuk', 'bicara', 'akting'], tawa: ['tepuk', 'kepalmenang', 'bicara'], sedih: ['tidak', 'bicara', 'dengar'], pikir: ['bingung', 'dengar', 'bicara'], kaget: ['akting', 'bicara'], malu: ['dengar', 'bicara', 'angguk'] };
@@ -286,20 +292,24 @@ export function buatAlat(j, tk = 0) {
   if (j === 'tongkat') { dua = 0; P.silinder(0, -.62, 0, .014, .016, .70, g, { s: 7 }); P.pipa([[0, .06, 0], [0, .12, 0], [0, .15, .05], [0, .10, .09]], .016, g, { n: 8, s: 6 }); }
   const g2 = P.jadi(); g2.userData = { dua }; return g2;
 }
-// ---------- palet: kulit, baju, baju2, celana, sepatu, sol, rambut, topi, pita, celemek, motif, logam, cadangan
-export const KULIT = ['#f8d9c0', '#f0c6a4', '#e2b08c', '#cf9670', '#b17a56', '#8a5b40'], RAMBUT = ['#2b1c1a', '#55301c', '#8a4c26', '#a86a32', '#d9a552', '#8d2f28', '#5c4a7a', '#d6d2cc'], BAJU = ['#f3ead6', '#d9684a', '#e2a23c', '#6f9a4a', '#3f8f92', '#4c6fb0', '#8a5aa8', '#d47f9f'], CELANA = ['#4a6796', '#7a5239', '#59714a', '#6c4a86', '#8f4038', '#53545f'];
-export const PALET = {
-  ningrum: { p: ['#dfb090', '#7fa65a', '#f0e2b6', '#a24c5b', '#6a3f34', '#4a2d28', '#33211f', '#fff', '#f2a24a', '#f3e2c2', '#d98a6a', '#ddd', '#fff'], o: { iris: '#6b4226', tua: .35, sifat: { diam: 'dengar', jalan: 'jalanputri', lari: 'lariputri' } } },
-  wiryo: { p: ['#c39578', '#8f4a3c', '#6e362c', '#55525f', '#4a3630', '#2f2422', '#241a1a', '#fff', '#b5483a', '#7a4f33', '#e6c27a', '#ccc', '#fff'], o: { iris: '#4a3222', tua: .45, sifat: { jalan: 'jalan', iseng: ['lipattangan', 'gerakkaki'] } } },
-  raka: { p: ['#dfaf8e', '#e9a23c', '#f7ecd0', '#5b7f9c', '#c4533f', '#f3ead6', '#2a1c1a', '#fff', '#6b4a35', '#fff', '#fff', '#ddd', '#fff'], o: { iris: '#5a3820', sifat: { jalan: 'jalanriang', iseng: ['gerakkaki', 'sorak2', 'joget1'] } } },
-  melati: { p: ['#e8bc9c', '#f4e4c2', '#ef9a9a', '#e8b93f', '#c4684a', '#f3ead6', '#3a2420', '#fff', '#d9587a', '#fff', '#f8f0dc', '#ddd', '#fff'], o: { iris: '#6b4226', sifat: { jalan: 'jalanriang', lari: 'lariputri', iseng: ['gerakkaki', 'joget1', 'tepuk'] } } },
-  laras: { p: ['#e2b396', '#3f8f92', '#f3e8d0', '#6f4a3a', '#8a4a34', '#4a2d28', '#3b221c', '#fff', '#d9523f', '#f5ead4', '#d9684a', '#ddd', '#fff'], o: { iris: '#5f7a3a', sifat: { jalan: 'jalanputri', lari: 'lariputri' } } },
-  bima: { p: ['#b6886d', '#f1e6cf', '#e0d2b4', '#4f6f8f', '#7a4f33', '#4a352a', '#2a1c18', '#e6d2a0', '#d9684a', '#d98a3f', '#fff', '#ddd', '#fff'], o: { iris: '#3f5f6a', sifat: { jalan: 'jalan2', iseng: ['gerakkaki', 'lipattangan'] } } },
-  darma: { p: ['#d2a589', '#e8dcc2', '#cbb998', '#7a5a8a', '#6a4a34', '#4a352a', '#eeeae2', '#dfbf77', '#7a4a86', '#6f7f5a', '#e6c98a', '#6a5a4a', '#fff'], o: { iris: '#5a6a7a', botak: 1, tua: 1, sifat: { bungkuk: .7, diam: 'diam2', jalan: 'jalan', iseng: ['dengar', 'doa'] } } },
-  sekar: { p: ['#e7bca0', '#f2d9b0', '#c98a5a', '#4f8a6a', '#8a5a3a', '#4a352a', '#6b3a24', '#fff', '#e8a84a', '#fff', '#d9e6c8', '#e2ad4b', '#fff'], o: { iris: '#4f8a5a', sifat: { jalan: 'jalanriang', lari: 'lariputri' } } },
-  jaka: { p: ['#d2a181', '#b5483a', '#7d2f28', '#4e5a72', '#7a5236', '#3a2a24', '#4a2a1c', '#4f6a5a', '#e2b45c', '#fff', '#6a2622', '#ddd', '#fff'], o: { iris: '#5a4026', tua: .15, sifat: { jalan: 'jalan2', iseng: ['lipattangan', 'gerakkaki'] } } },
-  tirta: { p: ['#efcdb3', '#efe6f2', '#c9b6dc', '#4a4460', '#7a5a6a', '#3a2f3a', '#7a4a3a', '#8a5aa8', '#e08a4a', '#fff', '#fff', '#ddd', '#fff'], o: { iris: '#6a5aa0', sifat: { jalan: 'jalan2', iseng: ['dengar', 'gerakkaki', 'bingung'] } } },
-  hadi: { p: ['#cda183', '#6d4a8a', '#f0d9a0', '#3a3644', '#3a2a24', '#241a1a', '#3a332f', '#2f2a3a', '#fff', '#fff', '#e8b95c', '#ddd', '#fff'], o: { iris: '#4a3222', tua: .55, sifat: { diam: 'dengar', jalan: 'jalanresmi', iseng: ['lipattangan', 'hormat'] } } },
-  suri: { p: ['#dfb59a', '#b06a8c', '#f3dfd0', '#5a4a6e', '#7a5240', '#4a352a', '#cfcac6', '#fff', '#7fb3a6', '#fff', '#e8c78a', '#c79a4a', '#fff'], o: { iris: '#5a4a5a', tua: 1, sifat: { bungkuk: 1, diam: 'diam2', jalan: 'jalan', iseng: ['dengar', 'doa'] } } }
+// ---------- warna pilihan pemain (urutan pertama = warna asli tokoh, kecuali kulit dan rambut) dan sifat gerak warga
+export const KULIT = ['#e6ab82', '#f8d9c0', '#f0c6a4', '#cf9670', '#b17a56', '#8a5b40'], RAMBUT = ['#2b1c1a', '#452a1c', '#8a4c26', '#a86a32', '#d9a552', '#8d2f28', '#5c4a7a', '#d6d2cc'], BAJU = ['', '#d9684a', '#e2a23c', '#6f9a4a', '#3f8f92', '#4c6fb0', '#8a5aa8', '#d47f9f'], CELANA = ['', '#7a5239', '#59714a', '#6c4a86', '#8f4038', '#53545f'];
+// setelan pemain per tubuh: [nama, warna contoh baju, warna contoh celana]; yang pertama setelan asli
+export const SETELAN = { P: [['Baju terusan', '#6b6b3f', '#6b6b3f'], ['Jaket hujan', '#6fa596', '#50525c'], ['Sweter rajut', '#a59c92', '#4d5f7c'], ['Blus celemek', '#efece6', '#b5482f'], ['Jubah kuning', '#e0a63a', '#4f6f9c']], L: [['Jaket denim', '#4f7396', '#c8973a'], ['Rompi rajut', '#d39b2c', '#b39b7c'], ['Baju kerja', '#3f6455', '#5d7391'], ['Kardigan', '#c9b9a3', '#5f6066'], ['Kaus santai', '#ece7dc', '#53597a']] };
+export const namaRupa = r => { const b = r.badan === 'L' ? 'L' : 'P'; return 'pemain' + b + (SETELAN[b][r.setelan] && r.setelan > 0 ? r.setelan : ''); };
+export const warnaPemain = c => ({ kulit: KULIT[c.kulit], rambut: c.badan === 'L' && c.rambut === 1 ? '' : RAMBUT[c.rambut], baju: BAJU[c.baju], celana: CELANA[c.celana] });
+export const SIFAT = {
+  ningrum: { sifat: { diam: 'dengar', jalan: 'jalanputri', lari: 'lariputri' } },
+  wiryo: { sifat: { jalan: 'jalan', iseng: ['lipattangan', 'gerakkaki'] } },
+  raka: { sifat: { jalan: 'jalanriang', iseng: ['gerakkaki', 'sorak2', 'joget1'] } },
+  melati: { sifat: { jalan: 'jalanriang', lari: 'lariputri', iseng: ['gerakkaki', 'joget1', 'tepuk'] } },
+  laras: { sifat: { jalan: 'jalanputri', lari: 'lariputri' } },
+  bima: { sifat: { jalan: 'jalan2', iseng: ['gerakkaki', 'lipattangan'] } },
+  darma: { sifat: { bungkuk: .7, diam: 'diam2', jalan: 'jalan', iseng: ['dengar', 'doa'] } },
+  sekar: { sifat: { jalan: 'jalanriang', lari: 'lariputri' } },
+  jaka: { sifat: { jalan: 'jalan2', iseng: ['lipattangan', 'gerakkaki'] } },
+  tirta: { sifat: { jalan: 'jalan2', iseng: ['dengar', 'gerakkaki', 'bingung'] } },
+  hadi: { topi: 'peci', sifat: { diam: 'dengar', jalan: 'jalanresmi', iseng: ['lipattangan', 'hormat'] } },
+  suri: { sifat: { bungkuk: 1, diam: 'diam2', jalan: 'jalan', iseng: ['dengar', 'doa'] } },
+  ratri: { topi: 'jerami', sifat: { diam: 'dengar', jalan: 'jalanputri' } }
 };
-export const paletPemain = c => [KULIT[c.kulit], BAJU[c.baju], '#fff6e2', CELANA[c.celana], '#8a5230', '#42291e', RAMBUT[c.rambut], '#e3c078', c.baju === 1 ? '#f0b63a' : '#c8342c', '#6fa03e', '#fffaf0', '#e0a63c', '#fff'];
