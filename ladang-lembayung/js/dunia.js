@@ -3,7 +3,7 @@ import { THREE, V, W, U, LUAS, jepit, campur, halus, redam, bahan, GLKABUT, GLAN
 export const R = LUAS / 2, SEL = 2, NG = 353; export let TG, P1, P2, DENAH, JALUR, TANAMAN; const NP = 704;
 export const LAUT = 0; let DN;
 export async function muatPulau() {
-  const [a, t, d, j] = await Promise.all(['pulau.bin', 'tanaman.bin'].map(f => ambilBin(f)).concat(['denah.json', 'jalur.json'].map(f => fetch('aset/' + f).then(r => r.json()))));
+  const [a, t, d, j] = await Promise.all(['pulau.bin', 'tanaman.bin'].map(f => ambilBin(f)).concat(['denah.json', 'jalur.json'].map(f => ambilBin(f).then(b => JSON.parse(new TextDecoder().decode(b))))));
   const h = new Uint16Array(a, 0, NG * NG); TG = new Float32Array(NG * NG); for (let i = 0; i < TG.length; i++) TG[i] = h[i] / 400 - 20;
   P1 = new Uint8Array(a, NG * NG * 2, NP * NP * 4); P2 = new Uint8Array(a, NG * NG * 2 + NP * NP * 4, NP * NP * 4); TANAMAN = new Float32Array(t); DENAH = d; JALUR = j; DN = d.danau; JALUR.S = j.sungai;
 }

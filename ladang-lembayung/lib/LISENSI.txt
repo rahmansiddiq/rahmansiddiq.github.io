@@ -5,3 +5,4 @@ Klip gerak tokoh diolah dari pustaka gerak mesh2motion, dilepas ke domain publik
 Suara tokoh dibuat dengan komputer (suara sintetis) memakai model Supertonic 3 dari Supertone Inc., lisensi OpenRAIL-M, lewat sherpa-onnx (Apache 2.0). Setiap suara adalah campuran baru dan tidak meniru orang sungguhan. https://github.com/k2-fsa/sherpa-onnx
 Logo Greenfield Tales dari pemilik game ini.
 Dunia, hewan, topi, alat, gambar, musik, dan efek suara dibuat khusus untuk Greenfield Tales.
+Ikan: 10 jenis dibentuk dan diwarnai ulang dari pindaian ikan asli ffish.asia / floraZia (Sketchfab) dan paket ikan Polyy.AI, semuanya CC0 1.0 (bebas hak cipta), lewat game Mancing Lur milik pemilik game ini. Udang dan cumi dibuat khusus.
