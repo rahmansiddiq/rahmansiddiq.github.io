@@ -1,6 +1,13 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.8', KODE = 56;
+export const VERSI = '5.9', KODE = 57;
 export const CATATAN = [
+  { versi: '5.9', tanggal: '2 Januari 2027', isi: [
+    'Gerak orang lebih luwes. Setiap ganti gerak, dari berdiri ke lari atau dari lari ke berhenti, tubuh meneruskan gerak sebelumnya dan tidak lagi tertahan sejenak.',
+    'Sebelum melompat, Alex menekuk lutut dan menarik lengan ke belakang. Sesudah mendarat ia menyerap jatuhnya lalu tegak pelan-pelan.',
+    'Lengan dan dada sedikit menyusul badan saat berangkat, berhenti, dan berbelok. Warga menoleh ke arah beloknya lebih dulu.',
+    'Di tanjakan badan sedikit condong, dan telapak kaki mengikuti kemiringan tanah. Saat melompati tembok rendah, tangan bertumpu di tepinya.',
+    'Tas belanja, koper, dan ransel warga ikut berayun saat mereka berjalan.',
+  ] },
   { versi: '5.8', tanggal: '1 Januari 2027', isi: [
     'Benturan dikembalikan seperti di versi 5.6 supaya ringan: pukulan, tabrakan, dan ledakan tidak lagi tertahan, dan serpihan tambahannya dibuang.',
     'Kuda dan sapi bisa ditunggangi. Dekati, lalu ketuk Tunggangi. Tuas untuk berjalan, tombol lari untuk berlari kencang, tombol lompat untuk melompat, dan ketuk Turun untuk turun.',

@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { sinar, tinggi, RP, W } from './fisika.js';
 import { GRUP, grup } from './kendaraan.js';
-import { klip } from './rig.js';
+import { klip, TB } from './rig.js';
+import { tumpu } from './luwes.js';
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), sud = x => Math.atan2(Math.sin(x), Math.cos(x)), lem = (x, y, t) => x + (y - x) * t, halus = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 const M = GRUP.statis | GRUP.mobil, TG = 2.10; // tinggi tangan saat bergantung
 let P, K, badan; export const siapkanPanjat = (p, k, b2) => { P = p; K = k; badan = b2; };
@@ -23,10 +24,12 @@ export function cobaPanjat(h, o = {}) {
   const t = lihatTembok(h, o.L || .85); if (!t) return false; const H = t.puncak, hw = Math.atan2(-t.n.x, -t.n.z), dy = t.n;
   if (H < .5 && H > 0) return false; if (H <= 1.45 && (t.muat || t.tebal < 1)) { // lompati atau naik ke atasnya
     if (o.udara && H < .75) return false; const at = P.pos.y + H; let ex = t.x - dy.x * .55, ez = t.z - dy.z * .55, ey = at, lewat = false; if (t.tebal < 1) { const s = t.tebal + .75, g = tinggi(t.x - dy.x * s, t.z - dy.z * s, at + .5, 6), k = sinar(a.set(t.x - dy.x * .2, at + .5, t.z - dy.z * .2), b.set(-dy.x, 0, -dy.z), s + .3, M); if (!k && g > at - 4.5 && g > -.6) { ex = t.x - dy.x * s; ez = t.z - dy.z * s; ey = g; lewat = true; } else if (!t.muat) return false; }
-    mulai('lompati', { ex, ey, ez, at, lewat, h: hw, w: lewat ? .62 : .58, jatuh: ey < at - 1.9 }); P.o.aksi('naik1', .1, .667 / (lewat ? .62 : .58)); P.bunyi('lompat', P.pos); return true; }
+    mulai('lompati', { ex, ey, ez, at, lewat, tx: t.x, tz: t.z, n: dy, h: hw, w: lewat ? .62 : .58, jatuh: ey < at - 1.9 }); P.o.aksi('naik1', .1, .667 / (lewat ? .62 : .58)); P.bunyi('lompat', P.pos); return true; }
   if (o.rendah) return false; if (H <= 3.35 && t.muat) { gapai(t, H, hw); return true; }
   if (H > 3.35 && (P.tenaga ?? 1) > .12 && !o.udara2) { mulai('dinding', { n: t.n, h: hw, px: t.x + dy.x * .36, pz: t.z + dy.z * .36, t: 0 }); if (!o.udara) P.pj.y1 = P.pos.y + .35; P.o.main('panjat', .2, 1); P.bunyi('panjat', P.pos); return true; } return false;
 }
+// kedua telapak tangan bertumpu di tepi yang dilompati, lalu lepas saat badan sudah lewat
+export function posePanjat(o, dt) { const J = P.pj; if (J?.st !== 'lompati') return; const u = J.t / J.w; tumpu(o, TB, J.tx, J.at, J.tz, J.n, halus(u / .16) * (1 - halus((u - .5) / .25))); }
 // melompat meraih tepi lalu menarik badan ke atas
 function gapai(t, H, hw) { const yg = P.pos.y + H - TG, R = klip().tebing.r, n = R.length; let i = 0; const kurang = TG - H; if (kurang > 0) while (i < n - 1 && R[i][1] / 1000 < kurang) i++; mulai('gapai', { n: t.n, h: hw, px: t.x + t.n.x * .33, pz: t.z + t.n.z * .33, ye: P.pos.y + H, yg: kurang > 0 ? P.pos.y : yg, i, w: kurang > 0 ? .13 : .16 + Math.min(.26, (H - TG) * .26), tx: t.x, tz: t.z }); P.o.aksi(kurang > 0 ? 'tebing' : 'lompat1', .12, kurang > 0 ? .01 : 1.5, kurang > 0 ? i / 24 : .05); P.bunyi('lompat', P.pos); }
 function tebing(J, i0 = 0) { J.st = 'tebing'; J.t = i0 / 24; J.y0 = J.ye - TG; J.x0 = P.pos.x; J.z0 = P.pos.z; P.o.aksi('tebing', .12, 1.55, J.t); P.bunyi('panjat', P.pos); }
