@@ -225,6 +225,7 @@ export class Boneka {
   }
   alas(p) { return this.tanah + this.gx * (p.x - this.cx) + this.gz * (p.z - this.cz); }
   update(dt, lantai, sinar) {
+    if (this.tahan > 0) { this.tahan -= dt; this.pose(dt); return; } // jeda sekejap saat kena pukulan yang menjatuhkan
     this.t += dt; if (sinar && this.diam < .5) this.dinding(sinar); if (this.diam > 1.2) { if (!this.tidur) { this.tidur = true; this.pose(dt); } return; } this.tidur = false; this.sisa += Math.min(dt, .05); let n = 0; const c = this.P[3], h = 1 / 60;
     if (this.tanah == null || this.t > (this.tn || 0)) { this.tn = this.t + .08; const vx = (c.x - this.Q[3].x) * 60 * .05, vz = (c.z - this.Q[3].z) * 60 * .05, x = c.x + vx, z = c.z + vz, g = lantai(x, z, c.y + .4); this.cx = x; this.cz = z; if (g < c.y - 60) { this.tanah = this.y; this.gx = this.gz = 0; } else { this.tanah = g; const gx = lantai(x + .45, z, c.y + .4) - g, gz = lantai(x, z + .45, c.y + .4) - g; this.gx = Math.abs(gx) < .3 ? gx / .45 : 0; this.gz = Math.abs(gz) < .3 ? gz / .45 : 0; } if (this.darat) this.tepi(lantai); }
     while (this.sisa > h && n++ < 4) {

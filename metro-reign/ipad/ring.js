@@ -7,6 +7,7 @@ import { melangkah } from './tarung.js';
 import { K } from './kendali.js';
 import * as UI from './antarmuka.js';
 import * as Sr from './suara.js';
+import { goyang } from './dampak.js';
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), m_ = V(), sud = x => Math.atan2(Math.sin(x), Math.cos(x)), J = (v, x, y) => Math.max(x, Math.min(y, v)), rnd = Math.random;
 const LT = OY + .92, TEPI = 2.28; // tinggi kanvas dan batas langkah di dalam tali
 export class Ring {
@@ -20,7 +21,7 @@ export class Ring {
     this.geser += -K.lx * 1.0; K.lx = K.ly = 0; this.geser = J(this.geser, -1.6, 1.6) * Math.exp(-dt * .35); const mir = jt ? 1.2 : .98, f1 = th + Math.PI + mir, f2 = th + Math.PI - mir; if (this.fi == null) this.fi = f1; const j1 = Math.abs(sud(f1 - this.fi)), j2 = Math.abs(sud(f2 - this.fi)); if (this.s > 0 ? j2 + .5 < j1 : j1 + .5 < j2) this.s = -this.s; const t = this.s > 0 ? f1 : f2; this.fi += sud(t - this.fi) * Math.min(1, dt * 2.1);
     const f = this.fi + this.geser, asp = cam.aspect < 1 ? 1.28 : 1, R = (this.R = (this.R ?? 3.6) + (J(2.75 + D * .62, 3.05, 4.6) * asp - (this.R ?? 3.6)) * Math.min(1, dt * 3)); this.yl = (this.yl ?? LT + 1.12) + ((jt ? LT + .62 : LT + 1.12) - (this.yl ?? LT + 1.12)) * Math.min(1, dt * 3);
     if (this.D) { this.D.kunci[0] = Math.sin(f) * .6; this.D.kunci[2] = Math.cos(f) * .6; } // lampu ring dari arah penonton, wajah petinju tidak gelap
-    cam.position.set(this.mid.x + Math.sin(f) * R, LT + 1.92 + (jt ? .25 : 0), this.mid.z + Math.cos(f) * R); if (kam.goyang > .002) { kam.goyang *= Math.exp(-dt * 7); cam.position.x += (rnd() - .5) * kam.goyang * .16; cam.position.y += (rnd() - .5) * kam.goyang * .16; }
+    cam.position.set(this.mid.x + Math.sin(f) * R, LT + 1.92 + (jt ? .25 : 0), this.mid.z + Math.cos(f) * R); if (kam.goyang > .002) { kam.goyang *= Math.exp(-dt * 7); goyang(cam, kam.goyang, .13); }
     c.set(this.mid.x, this.yl, this.mid.z); cam.lookAt(c); kam.pos.copy(cam.position); kam.arah.copy(c).sub(cam.position).normalize(); kam.yaw = Math.atan2(kam.arah.x, kam.arah.z); kam.pitch = -.16; kam.pivot.set(P.pos.x, P.pos.y + 1.5, P.pos.z); kam.diam = 9; dekatkan(cam, .15); aturKamera(cam, 50, dt); P.o.tampil = true;
   }
   // wasit mengangkat tangan sekali tiap hitungan

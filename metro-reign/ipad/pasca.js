@@ -54,11 +54,13 @@ void main(){float z=lz(textureLod(d,vU,0.).r),c=coc(z);vec3 a=min(texture2D(t,vU
 const TERANG = `varying vec2 vU;uniform sampler2D t,h;uniform float ek,al;void main(){float s=0.,w=0.;for(int y=0;y<7;y++)for(int x=0;x<9;x++){vec2 u=(vec2(x,y)+.5)/vec2(9.,7.);float k=1.-.55*length(u-.5);s+=log(max(dot(min(textureLod(t,u,0.).rgb,vec3(20.)),vec3(.25,.6,.15))*ek,.004))*k;w+=k;}float l=exp(s/w),p=texelFetch(h,ivec2(0),0).r;gl_FragColor=vec4(p>0.&&p<99.?mix(p,l,al):l,0.,0.,1.);}`;
 // ---------- warna akhir. Kurva film, rona, dan gamma dihitung ke tabel 3D kecil; tiap piksel layar cukup membaca tabelnya
 const TB = 32, TBA = '.9';
-const TABEL = `varying vec2 vU;uniform float jenuh,lapis;uniform vec3 tir,sorot,teduh;float lu(vec3 c){return dot(c,vec3(.2627,.678,.0593));}
+const TABEL = `varying vec2 vU;uniform float jenuh,lapis,kontras;uniform vec3 tir,sorot,teduh;float lu(vec3 c){return dot(c,vec3(.2627,.678,.0593));}
 vec3 kurva(vec3 x){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),c=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(c*x,0.,1.);}
 void main(){vec3 y=min(vec3((vU*${TB}.-.5)/${TB - 1}.,lapis/${TB - 1}.),.9995);y*=y;vec3 c=${TBA}*y/(1.-y);c*=tir;c=kurva(c*.95);float l=lu(c);
 c=mix(vec3(l),c,jenuh+.16*(1.-smoothstep(0.,.35,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))));c*=mix(teduh,sorot,smoothstep(.02,.72,l));c=mix(c,c*c*(3.-2.*c),.05);c+=.012*c*(1.-c)*(1.-c)*4.;c+=vec3(.003,.004,.009)*(1.-l)*(1.-l);c=clamp(c,0.,1.);
-gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.);}`;
+c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+// warna akhir: hitam lebih pekat dan kontras naik di sekitar abu-abu tengah, gelap sedikit dingin, terang sedikit hangat. Masuk tabel, jadi tidak menambah beban
+vec3 k0=.40*pow(c/.40,vec3(1.6)),k1=1.-.60*pow((1.-c)/.60,vec3(1.55));c=mix(c,mix(k0,k1,step(.40,c)),kontras);float lk=dot(c,vec3(.2126,.7152,.0722));c+=kontras*(pow(1.-lk,2.2)*vec3(-.010,.001,.012)*smoothstep(0.,.10,lk)+pow(lk,1.6)*vec3(.018,.004,-.024));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
 const AKHIR_V = 'varying vec2 vU;varying float vEk;uniform highp sampler2D te;uniform float ek,adaptasi;void main(){vU=uv;vEk=ek*clamp(pow(.30/max(texelFetch(te,ivec2(0),0).r,.01),adaptasi),.72,1.55);gl_Position=vec4(position.xy,0.,1.);}';
 const AKHIR = `varying vec2 vU;varying float vEk;uniform sampler2D t,b,ao,sn,fk;uniform highp sampler3D lut;uniform vec2 px;uniform float kb,waktu,cepat,sakit,gelap,ks,tajam;
 vec3 am(vec2 u){return texture2D(t,u).rgb;}float lu(vec3 c){return dot(c,vec3(.2627,.678,.0593));}vec3 kc(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 ikc(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.002);}
@@ -106,7 +108,7 @@ export class Pasca {
     this.turun = qs(TURUN, { t: T1(), px: V2(), amb: F(0) }); this.naik = qs(NAIK, { t: T1(), b: T1(), px: V2(), k: F(.9) }); this.sn0 = qs(SINAR0, { t: T1(), d: T1(), pm: V2(), asp: F(1) }); this.sn1 = qs(SINAR1, { t: T1(), pm: V2(), pj: F(.5), fase: F(0) });
     this.fk = qs(FOKUS, { t: T1(), d: T1(), px: V2(), jf: F(4), kuat: F(1), ...NF() }); this.tr = qs(TERANG, { t: T1(), h: T1(), ek: F(1), al: F(1) });
     this.akhir = qs(AKHIR, { t: T1(), b: T1(), ao: T1(), sn: T1(), fk: T1(), te: T1(), lut: T1(), px: V2(), ek: F(1), kb: F(.075), ks: F(0), waktu: F(0), cepat: F(0), sakit: F(0), gelap: F(1), adaptasi: F(.30), tajam: F(.5) }, {}, { vertexShader: AKHIR_V });
-    this.tabel = qs(TABEL, { lapis: F(0), jenuh: F(1.06), tir: { value: new THREE.Color(1, 1, 1) }, sorot: { value: this.warna.sorot }, teduh: { value: this.warna.teduh } }); this.lut = new THREE.WebGL3DRenderTarget(TB, TB, TB, { depthBuffer: false }); { const x = this.lut.texture; x.minFilter = x.magFilter = THREE.LinearFilter; x.wrapS = x.wrapT = x.wrapR = THREE.ClampToEdgeWrapping; x.generateMipmaps = false; } this.akhir.uniforms.lut.value = this.lut.texture; this.iT = 0; this.penuhT = true;
+    this.tabel = qs(TABEL, { lapis: F(0), jenuh: F(1.06), kontras: U.uKontras, tir: { value: new THREE.Color(1, 1, 1) }, sorot: { value: this.warna.sorot }, teduh: { value: this.warna.teduh } }); this.lut = new THREE.WebGL3DRenderTarget(TB, TB, TB, { depthBuffer: false }); { const x = this.lut.texture; x.minFilter = x.magFilter = THREE.LinearFilter; x.wrapS = x.wrapT = x.wrapR = THREE.ClampToEdgeWrapping; x.generateMipmaps = false; } this.akhir.uniforms.lut.value = this.lut.texture; this.iT = 0; this.penuhT = true;
     this.besar = qs(BESAR, { t: T1(), uk: V2() }); this.rcas = qs(RCAS, { t: T1(), tajam: F(.6) }); this.te = [0, 1].map(() => this.rt1(1, 1, { r: 1 }));
   }
   rt1(w, h, o = {}) { // o.a: butuh kanal alfa, o.r: satu kanal, o.b: 8 bit, o.d: tekstur kedalaman, o.s: sampel

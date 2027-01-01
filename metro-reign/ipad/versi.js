@@ -1,6 +1,14 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.6', KODE = 54;
+export const VERSI = '5.7', KODE = 55;
 export const CATATAN = [
+  { versi: '5.7', tanggal: '1 Januari 2027', isi: [
+    'Tujuh jenis hewan sekarang hidup di kota: anjing, kambing, domba, sapi, kuda, ayam, dan bebek. Mereka merumput, berkeliaran, bersuara, dan kabur dari keributan. Hewan tidak bisa dilukai.',
+    'Sebagian warga berjalan dengan anjingnya. Anjing liar kadang ikut berjalan di belakangmu.',
+    'Warga yang mengobrol sekarang bergantian bicara. Yang lain menyimak dan menoleh ke yang bicara, dan yang berjalan berdua sesekali saling menoleh.',
+    'Pukulan, tendangan, dan tinju di ring terasa lebih berat: kedua orang tertahan sekejap saat kena, kamera berguncang halus, dan suaranya berlapis.',
+    'Tabrakan keras memercikkan api dan serpihan. Ledakan punya lidah api, asap tebal, dan pecahan yang terlempar.',
+    'Warna gambar lebih dalam dan tajam, siang maupun malam. Ransel, koper, dan topi warga dibentuk ulang.',
+  ] },
   { versi: '5.6', tanggal: '29 Desember 2026', isi: [
     'Mandi busa sekarang bisa berdua dengan pacar. Kalian duduk berhadapan di bawah busa tebal, mengobrol, meniup busa, lalu saling menciprat.',
     'Caranya: undang pacarmu ke rumah yang punya bathtub, berdiri di samping bathtub, pilih Mandi busa, lalu pilih Berdua. Bisa juga dari menu saat kamu mendekati pacarmu.',
