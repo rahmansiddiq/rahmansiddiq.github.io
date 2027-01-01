@@ -3695,5 +3695,6 @@ export default {
 "Lompat dan mendarat tidak lagi kaku. Alex menoleh ke arah pandanganmu, dan orang yang duduk di bangku berdiri dulu sebelum berjalan.":"Jumping and landing no longer look stiff. Alex turns to look where you look, and people on benches stand up before they walk away.",
 "Foto daun, rumput, dan kulit batang tanaman dari Poly Haven, lisensi CC0. Bentuk pohon dan geraknya dibuat khusus untuk game ini.":"Photos of leaves, grass, and bark are from Poly Haven, CC0 license. The tree shapes and their movement were made for this game.",
 "Tanaman":"Plants",
+"Pohon di trotoar dan alun-alun sekarang punya wadah sendiri: palem di pot beton, pohon besar di bak bata, dan pinus di tong kayu. Rumput di kota dipangkas rapi dengan tepi yang lurus.":"Trees on sidewalks and plazas now have their own planters: palms in concrete pots, big trees in brick beds, and pines in wooden tubs. City grass is neatly mown with straight edges.",
 "BURONAN":"BURONAN"
 };
