@@ -1,6 +1,12 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.7', KODE = 55;
+export const VERSI = '5.8', KODE = 56;
 export const CATATAN = [
+  { versi: '5.8', tanggal: '1 Januari 2027', isi: [
+    'Benturan dikembalikan seperti di versi 5.6 supaya ringan: pukulan, tabrakan, dan ledakan tidak lagi tertahan, dan serpihan tambahannya dibuang.',
+    'Kuda dan sapi bisa ditunggangi. Dekati, lalu ketuk Tunggangi. Tuas untuk berjalan, tombol lari untuk berlari kencang, tombol lompat untuk melompat, dan ketuk Turun untuk turun.',
+    'Semua hewan sekarang bisa ditabrak, terluka, dan mati. Yang masih hidup bangun lagi lalu kabur. Menabrak kuda atau sapi juga merusak mobilmu.',
+    'Hewan kecil bisa dielus. Anjing yang kamu elus akan mengikutimu sebentar.',
+  ] },
   { versi: '5.7', tanggal: '1 Januari 2027', isi: [
     'Tujuh jenis hewan sekarang hidup di kota: anjing, kambing, domba, sapi, kuda, ayam, dan bebek. Mereka merumput, berkeliaran, bersuara, dan kabur dari keributan. Hewan tidak bisa dilukai.',
     'Sebagian warga berjalan dengan anjingnya. Anjing liar kadang ikut berjalan di belakangmu.',

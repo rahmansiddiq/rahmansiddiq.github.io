@@ -1,10 +1,8 @@
-// Suara yang dihitung saat game dibuka: lapisan hantaman (dentum, retak, remuk) dan suara hewan. Tidak ada berkas suara baru.
+// Suara yang dihitung saat game dibuka: suara hewan. Tidak ada berkas suara baru.
 export function buatBunyi(bikin, desis) {
   const R = 24000, tp = 2 * Math.PI;
-  // ---------- hantaman: dentum turun dari 150 ke 42 Hz, retak pendek, dan badan yang teredam
-  const hantam = (f0, f1, l, rt, bd) => (d, N) => { const n = desis(N, .7), n2 = desis(N, .13); let a = 0; for (let i = 0; i < N; i++) { const t = i / R, f = f1 + (f0 - f1) * Math.exp(-t * 16); a += tp * f / R; d[i] = Math.min(1, t * 900) * Math.min(1, (l - t) * 30) * (Math.sin(a) * Math.exp(-t * 11) + n[i] * rt * Math.exp(-t * 95) + n2[i] * bd * Math.exp(-t * 24)); } };
-  bikin('hantam', .34, hantam(150, 48, .34, 1.6, 2.2)); bikin('hantamb', .5, hantam(150, 42, .5, 2.2, 3.2));
-  bikin('remuk', .95, (d, N) => { const n = desis(N, .55), n2 = desis(N, .10); let a = 0; const L = Array.from({ length: 9 }, (_, i) => [.02 + i * .05 + Math.random() * .05, 180 + Math.random() * 900, .5 + Math.random() * .6]); for (let i = 0; i < N; i++) { const t = i / R; a += tp * (40 + 90 * Math.exp(-t * 14)) / R; let v = Math.sin(a) * 1.1 * Math.exp(-t * 7) + n2[i] * 3 * Math.exp(-t * 9); for (const [t0, f, g] of L) { const u = t - t0; if (u > 0) v += g * .34 * Math.exp(-u * 32) * (Math.sin(tp * f * u) + .5 * Math.sin(tp * f * 2.76 * u) + n[i] * 1.4); } d[i] = Math.tanh(v * .9) * Math.min(1, (.95 - t) * 12); } });
+  // ---------- ladam: ketukan kuku berongga, tiga ragam
+  for (const [i, f] of [[1, 620], [2, 540], [3, 700]]) bikin('ladam' + i, .11, (d, N) => { const n = desis(N, .6); for (let k = 0; k < N; k++) { const t = k / R; d[k] = Math.min(1, t * 1500) * (Math.sin(tp * f * t) * Math.exp(-t * 75) + .5 * Math.sin(tp * f * 1.83 * t) * Math.exp(-t * 110) + n[k] * 1.1 * Math.exp(-t * 130) + .6 * Math.sin(tp * 95 * t) * Math.exp(-t * 45)); } });
   // ---------- hewan: sumber bergetar lewat rongga mulut (tiga gema), nada naik turun mengikuti jenisnya
   const mulut = (l, nada, kuat, F, des = .1) => (d, N) => { const n = desis(N, .8); let a = 0; const s = new Float32Array(N); for (let i = 0; i < N; i++) { const t = i / R; a += nada(t) / R; a -= Math.floor(a); const g = a < .6 ? a / .6 : (1 - a) / .4; s[i] = ((g * g * 2 - .6) + n[i] * des * 3) * kuat(t); } for (const [f, bw, g] of F) { let y1 = 0, y2 = 0; const r = Math.exp(-Math.PI * bw / R); for (let i = 0; i < N; i++) { const fr = typeof f === 'function' ? f(i / R) : f, y = s[i] * (1 - r) + 2 * r * Math.cos(tp * fr / R) * y1 - r * r * y2; y2 = y1; y1 = y; d[i] += y * g; } } for (let i = 0; i < N; i++) d[i] *= Math.min(1, (l - i / R) * 40); };
   const am = (t, a, b) => t < 0 ? 0 : Math.min(1, t * a) * Math.exp(-t * b);
@@ -15,5 +13,5 @@ export function buatBunyi(bikin, desis) {
   const petok = (l, K) => mulut(l, t => { let f = 620; for (const [a, b, g] of K) if (t >= a) f = g - 900 * (t - a); return Math.max(260, f); }, t => { let v = 0; for (const [a, b] of K) if (t >= a && t < a + b) v = Math.sin(Math.PI * (t - a) / b); return v; }, [[1150, 220, 1], [2300, 320, .7], [3600, 500, .25]], .3); bikin('petok1', .34, petok(.34, [[0, .07, 640], [.18, .08, 600]])); bikin('petok2', .85, petok(.85, [[0, .06, 600], [.16, .06, 610], [.32, .06, 600], [.5, .32, 980]]));
   const kwek = (l, K) => mulut(l, t => 250 - 60 * (t % .2), t => { let v = 0; for (const [a, b] of K) if (t >= a && t < a + b) v = Math.pow(Math.sin(Math.PI * (t - a) / b), .6); return v; }, [[1150, 160, 1], [1900, 200, .9], [3100, 350, .35]], .35); bikin('kwek1', .22, kwek(.22, [[0, .17]])); bikin('kwek2', .78, kwek(.78, [[0, .17], [.25, .15], [.48, .14]]));
 }
-export const KERASBARU = { hantam: [.5, 4, 34], hantamb: [.8, 5, 46], remuk: [.85, 10, 150], guk: [.42, 6, 60], embik: [.3, 7, 60], embek: [.3, 7, 60], lenguh: [.34, 9, 90], dengus: [.2, 5, 35], petok: [.2, 4, 32], kwek: [.24, 4, 38] };
-export const RAGAM = { guk: 2, petok: 2, kwek: 2 };
+export const KERASBARU = { guk: [.42, 6, 60], embik: [.3, 7, 60], embek: [.3, 7, 60], lenguh: [.34, 9, 90], dengus: [.2, 5, 35], petok: [.2, 4, 32], kwek: [.24, 4, 38], ladam: [.3, 4, 45] };
+export const RAGAM = { guk: 2, petok: 2, kwek: 2, ladam: 3 };
