@@ -3690,5 +3690,10 @@ export default {
 "Titik itu tidak bisa dipijak. Kamu turun di jalan terdekat.":"There is nowhere to stand at that point. You arrive on the nearest road.",
 "Pasang tujuan di peta dulu.":"Set a destination on the map first.",
 "MOTOR":"MOTOR",
+"Palem, pohon, semak, bunga, dan rumput dibuat ulang dari foto daun asli dan bergoyang mengikuti angin. Rumput tebal sekarang ada di semua kota.":"Palms, trees, shrubs, flowers, and grass were rebuilt from photos of real leaves and sway with the wind. Thick grass now grows in every city.",
+"Gerak Alex dan warga lebih wajar: kaki menapak dan tidak meluncur, mengikuti lereng dan trotoar, badan condong saat belok, dan mulai serta berhenti berjalan dengan halus.":"Alex and the citizens move more naturally: feet stay planted instead of sliding, follow slopes and curbs, bodies lean into turns, and walking starts and stops smoothly.",
+"Lompat dan mendarat tidak lagi kaku. Alex menoleh ke arah pandanganmu, dan orang yang duduk di bangku berdiri dulu sebelum berjalan.":"Jumping and landing no longer look stiff. Alex turns to look where you look, and people on benches stand up before they walk away.",
+"Foto daun, rumput, dan kulit batang tanaman dari Poly Haven, lisensi CC0. Bentuk pohon dan geraknya dibuat khusus untuk game ini.":"Photos of leaves, grass, and bark are from Poly Haven, CC0 license. The tree shapes and their movement were made for this game.",
+"Tanaman":"Plants",
 "BURONAN":"BURONAN"
 };

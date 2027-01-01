@@ -86,7 +86,7 @@ const orang_ = []; class Tamu {
   main(k, l = .3, v = 1, u = true) { this.o.main(this.kl(k), l, v, u); }
   get pos() { return this.o.pos; }
   ucap(t, l) { return UI.ucap(this, t, l); }
-  jalan(L, sudah, v = 1.35) { this.L = L; this.i = 0; this.sudah = sudah; this.v = v; this.main(v > 3 ? 'lari' : 'jalan', .22, v > 3 ? v / 4.4 : v / 1.35); }
+  jalan(L, sudah, v = 1.35) { this.L = L; this.i = 0; this.sudah = sudah; this.v = v; this.main(v > 3 ? 'lari' : 'jalan', .22, v / (v > 3 ? this.o.wanita ? 3.25 : 3.06 : this.o.wanita ? 1.29 : 1.4) / this.o.skala); }
   gaya(o, dt) { this.ang += ((this.takut ? 1 : 0) - this.ang) * Math.min(1, dt * 6); if (this.pose) this.pose(o, dt); else this.d.pose?.(o, dt, this); if (this.ang > .02 && !this.d.rebah) poseAngkat(o, this.ang); }
   update(dt) {
     if (this.L) { const q = this.L[this.i], dx = q[0] - this.x, dz = q[1] - this.z, l = Math.hypot(dx, dz), s = this.v * dt; if (l <= s + .03) { this.x = q[0]; this.z = q[1]; if (q[2] != null) this.y = q[2]; if (++this.i >= this.L.length) { this.L = null; this.main(this.d.klip === 'jalan' ? 'diam' : this.d.klip); const f = this.sudah; this.sudah = null; f?.(); } } else { const u = Math.atan2(dx, dz); this.h += jepit(sud(u - this.h), -dt * 8, dt * 8); this.x += dx / l * s; this.z += dz / l * s; if (q[2] != null) this.y += (q[2] - this.y) * Math.min(1, s / l); } this.taruh(); }

@@ -7,6 +7,9 @@ export const CATATAN = [
     'Warga yang mengobrol sekarang bergantian bicara. Yang lain menyimak dan menoleh ke yang bicara, dan yang berjalan berdua sesekali saling menoleh.',
     'Pukulan, tendangan, dan tinju di ring terasa lebih berat: kedua orang tertahan sekejap saat kena, kamera berguncang halus, dan suaranya berlapis.',
     'Tabrakan keras memercikkan api dan serpihan. Ledakan punya lidah api, asap tebal, dan pecahan yang terlempar.',
+    'Palem, pohon, semak, bunga, dan rumput dibuat ulang dari foto daun asli dan bergoyang mengikuti angin. Rumput tebal sekarang ada di semua kota.',
+    'Gerak Alex dan warga lebih wajar: kaki menapak dan tidak meluncur, mengikuti lereng dan trotoar, badan condong saat belok, dan mulai serta berhenti berjalan dengan halus.',
+    'Lompat dan mendarat tidak lagi kaku. Alex menoleh ke arah pandanganmu, dan orang yang duduk di bangku berdiri dulu sebelum berjalan.',
     'Warna gambar lebih dalam dan tajam, siang maupun malam. Ransel, koper, dan topi warga dibentuk ulang.',
   ] },
   { versi: '5.6', tanggal: '29 Desember 2026', isi: [

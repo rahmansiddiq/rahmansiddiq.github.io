@@ -2,6 +2,7 @@
 // KUAL.poles: 0 = mati (Hemat, Rendah), 1 = ringan (Sedang), 2 = penuh (Tinggi, Ultra). Tidak menambah tahap gambar maupun panggilan gambar.
 import * as THREE from 'three';
 import { U, KUAL, POLES } from './inti.js';
+import { GL_ANGIN } from './angin.js';
 const uKaus = { value: null };
 // jaring cahaya air: sinar matahari dibelokkan permukaan bergelombang lalu dikumpulkan di dasar (dihitung, bukan pola siap pakai). Kotak 256 yang bisa diulang
 function buatKaus(n = 256) {
@@ -42,6 +43,8 @@ if((md||I==2||I==4)&&vWP.y<.5&&Nw.y>.25){`, 'garisair'); } },
   ubin: { min: 1, f(k, s) { if (TANAH(k)) tukar(s, 'nW2=normalize(Nw+vec3(k.x,0.,-k.y));if(I==0){', `nW2=normalize(Nw+vec3(k.x,0.,-k.y));
 if(I==11||I==1||I==5||I==10){float n6=I==11?6.:I==1?12.:I==5?2.:12.;vec2 sb=floor(uv*n6);float hs=h1(sb+3.7),dkt=1.-smoothstep(30.,110.,jr),bs=vn(xz*.021+5.)*.6+vn(xz*.055+31.)*.4,nd=smoothstep(.60,.80,vn(xz*.42+11.)*.6+vn(xz*1.7)*.4),au=smoothstep(.35,.75,vn(xz*.16+71.));alb*=(1.+(hs-.5)*.20*dkt)*mix(.80,1.14,bs)*(1.-.22*nd);alb=mix(alb,alb*vec3(1.05,.99,.90),bs);kasar=clamp(mix(kasar,kasar*.52,au*.8)+(hs-.5)*.16*dkt+.10*nd,.14,1.);nW2=normalize(mix(nW2,Nw,au*.35)+vec3(hs-.5,0.,fract(hs*7.)-.5)*.022*dkt);}
 if(I==0){`, 'ubin'); } },
+  // angin di rumput yang jauh: hembusan yang sama dengan pohon dan rumput dekat terlihat berjalan di lapangan
+  ombakrumput: { min: 1, f(k, s) { if (k !== 'tn') return; depan(s, 'uniform float uAng;' + GL_ANGIN); tukar(s, 'if(uBasah>.01&&Nw.y>.5){float g=', 'if(I==2&&Nw.y>.5){float ga=gs(xz);alb*=mix(1.,.86+.42*ga,smoothstep(6.,26.,jr)*(1.-smoothstep(160.,420.,jr)));}\nif(uBasah>.01&&Nw.y>.5){float g=', 'ombakrumput'); } },
   // emissive bloom: inti lampu hampir putih, pendarnya hangat
   lampu: { min: 1, f(k, s) { if (k === 'tb' || k === 'tn') { if (s.fragmentShader.includes('emi+=alb*vS*.001*uLampuK*vec3(1.,.90,.76);')) tukar(s, 'emi+=alb*vS*.001*uLampuK*vec3(1.,.90,.76);', 'float tL=vS*.001;emi+=alb*min(tL,1.9)*uLampuK*mix(vec3(1.,.90,.76),vec3(1.,.80,.60),smoothstep(1.5,4.,tL));', 'lampu'); if (s.fragmentShader.includes('emi=vC*uLampuK*5.;')) tukar(s, 'emi=vC*uLampuK*5.;', 'emi=vC*uLampuK*1.9*vec3(1.,.82,.62);', 'lampu14'); } } },
   // air: kilau tidak berbintik, puncak ombak tembus cahaya, buih berenda, malam lebih gelap
@@ -53,7 +56,7 @@ diffuseColor.rgb=mix(cr,vec3(.80,.86,.87)*mix(1.,.40,uMalam),bu);vec2 dv=fwidth(
     tukar(s, 'n*=mix(.9,.34,smoothstep(30.,900.,jr))*(1.+uBasah*.5);', 'n*=mix(.9,.34,smoothstep(30.,900.,jr))*(1.+uBasah*.5)*mix(.40,1.,smoothstep(14.,75.,e));', 'teduh');
     tukar(s, 'mix(.07+.10*smoothstep(80.,900.,jr),.7,bu)', 'sqrt(pow(mix(.07+.10*smoothstep(80.,900.,jr),.7,bu),2.)+rV)', 'airkasar'); } },
   // batang berbuku dan berserat, daun berlilin dengan warna yang tidak seragam
-  pohon: { min: 1, f(k, s) { if (k !== 'dn') return; tukar(s, 'diffuseColor.rgb=c1;', `float hB=0.;if(dn>.5&&c1.g>c1.r){float vr=vn(vWP.xz*.9+vWP.y*.7);c1=mix(c1,vec3(dot(c1,vec3(.35,.5,.15)))*vec3(1.05,1.02,.62),.20+.22*vr);c1*=.72+.40*vr;}else if(dn<.5){float bk=fract(vF.y*7.+vn(vec2(vF.x*6.,vF.y*3.))*.35);hB=smoothstep(.0,.16,bk)*smoothstep(1.,.55,bk)*.030+vn(vec2(vF.x*60.,vF.y*9.))*.008;c1*=mix(.62,1.08,smoothstep(.0,.22,bk));}diffuseColor.rgb=c1;`, 'pohon');
+  pohon: { min: 1, f(k, s) { if (k !== 'dn') return; tukar(s, 'diffuseColor.rgb=c1;', `float hB=0.;if(dn>.5){float vr=vn(vWP.xz*.9+vWP.y*.7);c1=mix(c1,c1*vec3(1.16,1.05,.74),.55*vr)*(.84+.30*vr);}else hB=dot(q.rgb,vec3(.33))*.045;diffuseColor.rgb=c1;`, 'pohon');
     tukar(s, 'vec3 normal=normalize(vNormal);', `vec3 normal=normalize(vNormal);if(dn<.5&&jrK<45.){vec3 px_=dFdx(vWP),py_=dFdy(vWP),r1=cross(py_,normal),r2=cross(normal,px_);float dt=dot(px_,r1);vec3 g=sign(dt)*(dFdx(hB)*r1+dFdy(hB)*r2);normal=normalize(abs(dt)*normal-g*(1.-smoothstep(20.,45.,jrK)));}`, 'batang');
     tukar(s, 'reflectedLight.directSpecular*=.30;reflectedLight.indirectSpecular*=.18;', 'reflectedLight.directSpecular*=.50;reflectedLight.indirectSpecular*=.20;', 'lilin'); } },
   // fasad: noda tetes dan perubahan warna yang tidak ikut pola tekstur, percikan tanah di kaki dinding

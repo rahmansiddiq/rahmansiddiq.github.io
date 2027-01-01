@@ -1,9 +1,11 @@
 // Karakter: pose tulang dihitung di typed array, matriksnya disimpan di satu tekstur, lalu tiap model digambar sekali untuk semua orangnya.
 import * as THREE from 'three';
+import { kaki, JL_ } from './kaki.js';
 const MAX = 190, NF = new Float32Array(4);
 let INFO, KB, NB, IND, texArr, tex, LT; const model = {}, slot = [];
 export const TB = {}; // nama tulang -> indeks
 export const orang = [];
+const LANGKAH = [['jalan', 1.40], ['lari', 3.06], ['kilat', 6.65]], LANGKAH_W = [['wjalan', 1.29], ['lwanita', 3.25], ['kilat', 6.65]];
 const uni = { uTulang: { value: null } };
 const HEAD = `attribute vec4 sI,sW;attribute float aBaris;uniform highp sampler2D uTulang;varying vec3 vBaju;
 mat4 tl(float i){int y=int(aBaris+.5),x=int(i+.5)*3;vec4 a=texelFetch(uTulang,ivec2(x,y),0),b=texelFetch(uTulang,ivec2(x+1,y),0),c=texelFetch(uTulang,ivec2(x+2,y),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
@@ -68,9 +70,25 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
     QA ||= new Float32Array(NB * 4); QB ||= new Float32Array(NB * 4); orang.push(this);
   }
   buang() { const i = orang.indexOf(this); if (i >= 0) orang.splice(i, 1); if (this.baris >= 0) slot.push(this.baris); this.baris = -1; }
-  main(k, lama = .22, laju = 1, ulang = true, mulai = 0) { this.laju = laju; if (this.k === k) return; if (this.k) { this.S.set(this.L); this.TS.set(this.T); this.bl = lama > 0 ? 0 : 1; this.lama = lama || .01; } this.k = k; this.t = mulai * INFO.klip[k].n; this.ulang = ulang; this.selesai = false; this.akar = false; }
+  main(k, lama = .22, laju = 1, ulang = true, mulai = 0) { this.laju = laju; if (this.k === k) { if (this.lk) { this.k2 = null; this.lk = false; } return; } if (JL_.has(k) && !mulai) mulai = this.k ? this.fasaKaki() + this.data(k).ph : this.acak; this.lk = false; if (this.k) { this.simpanS(); this.bl = lama > 0 ? 0 : 1; this.lama = lama || .01; } this.k = k; this.k2 = null; this.t = mulai * INFO.klip[k].n; this.ulang = ulang; this.selesai = false; this.akar = false; }
   // mainkan klip sekali dari awal walaupun klipnya sama (pukulan beruntun, terpukul lagi). akar: langkah maju di dalam klip dipindahkan ke badan lewat ambilAkar()
-  aksi(k, lama = .1, laju = 1, mulai = 0, akar = true) { this.S.set(this.L); this.TS.set(this.T); this.bl = lama > 0 && this.k ? 0 : 1; this.lama = lama || .01; this.k = k; this.k2 = null; this.t = mulai * INFO.klip[k].fps; this.laju = laju; this.ulang = false; this.selesai = false; this.akar = akar; this.ax = null; this.gx = this.gz = 0; }
+  aksi(k, lama = .1, laju = 1, mulai = 0, akar = true) { this.lk = false; this.simpanS(); this.bl = lama > 0 && this.k ? 0 : 1; this.lama = lama || .01; this.k = k; this.k2 = null; this.t = mulai * INFO.klip[k].fps; this.laju = laju; this.ulang = false; this.selesai = false; this.akar = akar; this.ax = null; this.gx = this.gz = 0; }
+  // pose awal leburan: kaki diambil sebelum dikunci ke tanah, supaya geserannya tidak dihitung dua kali
+  simpanS() { this.S.set(this.L); if (this.pk) { const a = TB['L Thigh'] * 4; this.S.set(this.Lk.subarray(a), a); this.S.set(this.Lk.subarray(0, 4), 0); } this.TS.set(this.T); }
+  // ukuran klip untuk badan ini, dihitung sekali: saat kaki kiri paling depan (fasa 0) dan tinggi ujung telapak waktu menapak
+  data(k) {
+    const d = this.d.kd ||= {}; if (d[k]) return d[k]; const c = INFO.klip[k], a = [this.k, this.t, this.ulang, this.selesai], L = this.L, T = this.T, G = this.G, X = this.X; this.L = new Float32Array(NB * 4); this.T = new Float32Array(3); this.G = new Float32Array(NB * 4); this.X = new Float32Array(NB * 3); this.ulang = true; const l = TB['L Foot'] * 3, r = TB['R Foot'] * 3, u = TB['L Toe0'] * 3, v = TB['R Toe0'] * 3; let mx = -9, ph = 0, mt = 9;
+    for (let i = 0; i < c.n; i++) { this.contoh(k, i, this.L, this.T); this.fk(); const z = this.X[l + 2] - this.X[r + 2]; if (z > mx) { mx = z; ph = i / c.n; } mt = Math.min(mt, this.X[u + 1], this.X[v + 1]); }
+    this.L = L; this.T = T; this.G = G; this.X = X; [this.k, this.t, this.ulang, this.selesai] = a; return d[k] = { ph, mt };
+  }
+  telapak() { const a = this.data(this.k).mt; return this.k2 && this.w2 > .001 ? a + (this.data(this.k2).mt - a) * this.w2 : a; }
+  // fasa langkah sekarang; dari berdiri, kaki yang lebih belakang melangkah lebih dulu
+  fasaKaki() { if (JL_.has(this.k)) return this.t / INFO.klip[this.k].n - this.data(this.k).ph; const X = this.X; return X[TB['L Foot'] * 3 + 2] >= X[TB['R Foot'] * 3 + 2] ? .2 : .7; }
+  // jalan sampai lari kencang menurut laju v (m/detik): klip yang bersebelahan dilebur dengan langkah yang sefase, panjang langkah mengikuti laju sehingga telapak tidak meluncur
+  langkah(v, lama = .22) {
+    const A = this.wanita ? LANGKAH_W : LANGKAH; let i = 0; while (i < A.length - 2 && v > A[i + 1][1]) i++; const [k1, v1] = A[i], [k2, v2] = A[i + 1], w = Math.max(0, Math.min(1, (v - v1) / (v2 - v1))), c1 = INFO.klip[k1], c2 = INFO.klip[k2], S = v1 * c1.n / c1.fps * (1 - w) + v2 * c2.n / c2.fps * w;
+    if (this.k !== k1) { if (this.lk) { const f = this.fasaKaki(); this.k = k1; this.t = (f + this.data(k1).ph) * c1.n; } else { this.main(k1, lama); } } this.ulang = true; this.lk = true; this.k2 = k2; this.w2 = w; this.ps = this.data(k2).ph - this.data(k1).ph; this.laju = Math.max(.38, v / S / this.skala) * c1.n / c1.fps;
+  }
   // pergeseran badan (dunia) sejak pengambilan terakhir
   ambilAkar(out) { const c = Math.cos(this.arah), s = Math.sin(this.arah), x = (this.gx || 0) * this.skala, z = (this.gz || 0) * this.skala; this.gx = this.gz = 0; out[0] = x * c + z * s; out[1] = -x * s + z * c; return out; }
   get fase() { const n = INFO.klip[this.k]?.n; return n ? (this.t / n) % 1 : 0; }
@@ -91,7 +109,7 @@ export class Orang { get siap() { return this.M.m.material.userData.siap !== fal
   }
   hitung(dt) {
     const c = INFO.klip[this.k]; this.t += dt * c.fps * this.laju; this.contoh(this.k, this.t, this.L, this.T); if (this.akar) { const T = this.T; if (this.ax === null) { this.ax = T[0]; this.az = T[2]; } this.gx += T[0] - this.ax; this.gz += T[2] - this.az; this.ax = T[0]; this.az = T[2]; T[0] = T[2] = 0; }
-    if (this.k2 && this.w2 > .001) { const c2 = INFO.klip[this.k2]; const y = this.T[1]; this.contoh(this.k2, this.t / c.n * c2.n, QA, pa); for (let x = 0; x < NB * 4; x += 4) nlerp(this.L, x, this.L, x, QA, x, this.w2); for (let x = 0; x < 3; x++) this.T[x] += (pa[x] - this.T[x]) * this.w2; }
+    if (this.k2 && this.w2 > .001) { const c2 = INFO.klip[this.k2]; const y = this.T[1]; this.contoh(this.k2, (this.t / c.n + (this.lk ? this.ps : 0)) * c2.n, QA, pa); for (let x = 0; x < NB * 4; x += 4) nlerp(this.L, x, this.L, x, QA, x, this.w2); for (let x = 0; x < 3; x++) this.T[x] += (pa[x] - this.T[x]) * this.w2; }
     if (this.bl < 1) { this.bl = Math.min(1, this.bl + dt / this.lama); const e = this.bl * this.bl * (3 - 2 * this.bl); for (let x = 0; x < NB * 4; x += 4) nlerp(this.L, x, this.S, x, this.L, x, e); for (let x = 0; x < 3; x++) this.T[x] = this.TS[x] + (this.T[x] - this.TS[x]) * e; }
     if (this.ka) { this.wa = (this.wa || 0) + Math.max(-dt * this.fa, Math.min(dt * this.fa, this.wt - (this.wa || 0))); const c3 = INFO.klip[this.ka]; this.ta += dt * c3.fps * this.la; if (this.wa <= .001 && !this.wt) { this.ka = null; this.wa = 0; } else { const u0 = this.ulang, s0 = this.selesai; this.ulang = this.ua; this.contoh(this.ka, this.ta, QA, pa); if (!this.ua && this.selesai) this.lepasAtas(); this.ulang = u0; this.selesai = s0; const e = this.wa * this.wa * (3 - 2 * this.wa); for (let j = 1; j < 21; j++) nlerp(this.L, j * 4, this.L, j * 4, QA, j * 4, e * (j === 1 ? .55 : j === 2 ? .8 : 1)); } }
   }
@@ -137,7 +155,7 @@ export function updateRig(dt, cam, jauh = 120, jk = 1, fx = 0, fz = 0, zm = 1) {
   for (const o of orang) {
     if (!o.tampil || o.baris < 0) continue; if (o.k_) o.pos.copy(o.k_.pos); const dx = (o.bebas ? o.T[0] * o.skala : o.pos.x) - cam.x, dz = (o.bebas ? o.T[2] * o.skala : o.pos.z) - cam.z, d2 = dx * dx + dz * dz; if (d2 > jauh * jauh) continue;
     o.lewat += dt; const langkah = d2 > 3600 * z2 ? 3 : d2 > 900 * z2 ? 2 : 1; o.fr = (o.fr || 0) + 1;
-    if (o.fr % langkah === 0 || !o.pernah) { if (!o.bebas) { if (o.bidik) o.bidik.muncul = null; o.hitung(o.lewat); o.fk(); o.mod && o.mod(o, o.lewat); if (o.sn) goyah(o, o.lewat); if (o.bc) rahang(o); } o.lewat = 0; o.pernah = true; o.tulis(); }
+    if (o.fr % langkah === 0 || !o.pernah) { if (!o.bebas) { if (o.bidik) o.bidik.muncul = null; o.pk = false; o.hitung(o.lewat); o.fk(); if (d2 < 420 * jk * jk || o.nm === 'raka') kaki(o, o.lewat, TB, d2, o.nm === 'raka'); else o.kk = null; o.mod && o.mod(o, o.lewat); if (o.sn) goyah(o, o.lewat); if (o.bc) rahang(o); } o.lewat = 0; o.pernah = true; o.tulis(); }
     if (d2 > 60 && dx * fx + dz * fz < -3) continue; const M = o.M.T[o.nm === 'raka' || d2 < j1 ? 0 : d2 < j2 ? 1 : 2]; M.b.array[M.g.instanceCount++] = o.baris;
   }
   for (const n in model) for (const M of model[n].T || []) { M.m.visible = M.g.instanceCount > 0 && M.m.material.userData.siap !== false; if (M.m.visible) { M.b.clearUpdateRanges(); M.b.addUpdateRange(0, M.g.instanceCount); M.b.needsUpdate = true; } }
