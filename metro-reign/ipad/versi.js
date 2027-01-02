@@ -1,6 +1,11 @@
 // Versi game untuk iPad dan catatan pembaruan. KODE harus naik setiap kali game diunggah. Aplikasi HP dan komputer berhenti di versi 4.0 (kode 47) di folder induk.
-export const VERSI = '5.10', KODE = 58;
+export const VERSI = '5.11', KODE = 59;
 export const CATATAN = [
+  { versi: '5.11', tanggal: '2 Januari 2027', isi: [
+    'Parasut tidak lagi menempel di badan Alex saat ia berdiri. Dulu ini terjadi kalau Alex terhempas waktu masih bergantung.',
+    'Terhempas di tempat tinggi hanya mendorong Alex. Dulu ia bisa tergeletak di udara.',
+    'Sesudah mendarat, kubah parasut rebah ke tanah di belakang Alex, mengempis, lalu hilang.',
+  ] },
   { versi: '5.10', tanggal: '2 Januari 2027', isi: [
     'Badan Alex tidak lagi hilang atau patah sesudah memakai cheat atau membuka HP, menu, atau toko, termasuk saat turun dari kendaraan.',
     'Layar tidak lagi memutih saat menembak sesudah memakai cheat atau membuka HP. Asap bazoka juga tidak lagi menutupi layar.',

@@ -3719,5 +3719,8 @@ export default {
 "Layar tidak lagi memutih saat menembak sesudah memakai cheat atau membuka HP. Asap bazoka juga tidak lagi menutupi layar.":"The screen no longer turns white when you shoot after using a cheat or opening the phone. Rocket smoke no longer covers the screen either.",
 "Saat melompat dari mobil atau motor yang melaju, badan Alex tidak lagi menghilang sekejap.":"When you jump out of a moving car or motorbike, Alex's body no longer vanishes for a moment.",
 "Warga tidak lagi naik turun mendadak saat melewati bangku dan benda di trotoar.":"Residents no longer pop up and down when they pass benches and objects on the sidewalk.",
-"Lompatan ke bak pohon tidak lagi berakhir di dalam batangnya.":"Jumping onto a tree planter no longer ends inside the trunk."
+"Lompatan ke bak pohon tidak lagi berakhir di dalam batangnya.":"Jumping onto a tree planter no longer ends inside the trunk.",
+"Parasut tidak lagi menempel di badan Alex saat ia berdiri. Dulu ini terjadi kalau Alex terhempas waktu masih bergantung.":"The parachute no longer sticks to Alex while standing. This used to happen when Alex was hit while still hanging from it.",
+"Terhempas di tempat tinggi hanya mendorong Alex. Dulu ia bisa tergeletak di udara.":"Getting hit high in the air now only pushes Alex. Alex used to end up lying in mid-air.",
+"Sesudah mendarat, kubah parasut rebah ke tanah di belakang Alex, mengempis, lalu hilang.":"After landing, the canopy falls to the ground behind Alex, deflates, and disappears."
 };
