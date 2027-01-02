@@ -8,6 +8,7 @@ const sud = x => Math.atan2(Math.sin(x), Math.cos(x)), jepit = (x, l, h) => Math
 const t0 = [new THREE.Vector3(), new THREE.Vector3()], sk = new THREE.Vector3(), q = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), p = new THREE.Vector3(), gk = [new THREE.Quaternion(), new THREE.Quaternion()];
 const kaki1 = () => ({ kn: false, lx: 0, lz: 0, lh: 0, dx: 0, dz: 0, dh: 0, g: 0, gt: 0, st: 0, ax: 0, az: 0, ah: 0, px: NaN, pz: 0, mr: 0, mt: 0 });
 export function kaki(o, dt, TB, d2, pemain) {
+  if (!(dt > 0)) return;
   const boleh = !o.miring && !o.bebas && !o.k_ && !o.tanpaKaki && (JL_.has(o.k) || DIRI.has(o.k) && !o.w_?.tetap && !o.w_?.d?.rebah) && dt > 0; let K = o.kk;
   if (!K) { if (!boleh) return; K = o.kk = { f: [kaki1(), kaki1()], x: NaN, z: 0, h: 0, v: 0, w: 0, dp: 0, rl: 0, pt: 0, n: Math.random() * 3 | 0, om: 0, ak: 0, y: 0, lr: 0, sm: 0, st: 0 }; }
   K.w = jepit(K.w + (boleh ? dt * 7 : -dt * 9), 0, 1); if (!boleh && K.w <= 0) { o.kk = null; return; }

@@ -1,7 +1,8 @@
 // Perkelahian jarak dekat: jurus, tangkisan, elakan, reaksi terpukul, dan otak lawan. Dipakai pemain, warga, geng, dan polisi.
 import * as THREE from 'three';
 import { TB } from './rig.js';
-import { sinar, lantai } from './fisika.js';
+import { sinar, lantai, tinggi } from './fisika.js';
+import { naik } from './kontur.js';
 import { GRUP } from './kendaraan.js';
 import * as E from './efek.js';
 const rnd = Math.random, sud = x => Math.atan2(Math.sin(x), Math.cos(x)), jepit = (x, a, b) => Math.max(a, Math.min(b, x)), V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V();
@@ -64,7 +65,10 @@ export function poseTangkis(o, T) { const w = T.wt; if (w < .03) return; const K
 // ---------- melangkah untuk orang tanpa kendali fisika: menghindari tembok, mengikuti lantai, memilih gerakan kaki
 const P_ = performance, jepit_ = (x, l) => Math.max(-l, Math.min(l, x));
 export function geserN(m, dx, dz) { const L = Math.hypot(dx, dz); if (L < 1e-5) return; a.set(m.x, m.y + .7, m.z); b.set(dx / L, 0, dz / L); const h = sinar(a, b, L + .32, GRUP.statis | GRUP.mobil); if (h && Math.abs(h.normal.y) < .6) { const s = Math.max(0, h.timeOfImpact - .32), n = h.normal, k = dx * n.x + dz * n.z; m.x += b.x * Math.min(L, s) + (dx - n.x * k) * .6; m.z += b.z * Math.min(L, s) + (dz - n.z * k) * .6; m.mentok = .3; } else { m.x += dx; m.z += dz; } }
-export function tapak(m, dt, cepat) { m.yt = (m.yt || 0) - dt; if (m.yt <= 0) { m.yt = cepat ? .08 : .25; const g = lantai(m.x, m.z, m.y + .5); if (g > m.y - 5) m.yg = g; } m.y += ((m.yg ?? m.y) - m.y) * Math.min(1, dt * 13); }
+// tinggi pijakan orang berjalan. Kaki hanya naik setinggi anak tangga: benda yang lebih tinggi (bangku, kotak, pagar) tidak diinjak, jadi badan tidak meloncat naik lalu turun
+export function pijak(x, z, y) { const g = lantai(x, z, y + .5); if (g - y < .36) return g; const b = tinggi(x, z, y + .36, 6); return b > y - .7 ? b : naik(x, z) > y + .2 ? g : y; }
+export const naikHalus = (d, dt) => { const s = d * Math.min(1, dt * 13), m = dt * 3; return Math.abs(d) > .9 ? s : Math.max(-m, Math.min(m, s)); };
+export function tapak(m, dt, cepat) { m.yt = (m.yt || 0) - dt; if (m.yt <= 0) { m.yt = cepat ? .08 : .25; const g = pijak(m.x, m.z, m.y); if (g > m.y - 5) m.yg = g; } m.y += naikHalus((m.yg ?? m.y) - m.y, dt); }
 // berjalan ke arah tuju sambil menghadap hd; siap = kuda-kuda di tubuh atas
 export function melangkah(m, dt, v, tuju, hd, siap, wanita) {
   const o = m.o; if (v > .05) { m.ck = (m.ck || 0) - dt; if (m.ck <= 0) { m.ck = .14; a.set(m.x, m.y + .7, m.z); b.set(Math.sin(tuju), 0, Math.cos(tuju)); const h = sinar(a, b, .85 + v * .22, GRUP.statis | GRUP.mobil); if (h && Math.abs(h.normal.y) < .6) { m.bl = m.bl || (rnd() < .5 ? 1 : -1); m.tb = .55; m.mc = (m.mc || 0) + 1; if (m.mc > 6) { m.bl *= -1; m.mc = 0; } } } if (m.tb > 0) { m.tb -= dt; m.bl ||= rnd() < .5 ? 1 : -1; tuju += m.bl * 1.25; if (v > 2.4) hd = tuju; } else m.bl = 0; }

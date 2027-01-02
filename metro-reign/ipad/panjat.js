@@ -13,9 +13,13 @@ export function lihatTembok(h, L = .85, y0 = 0) {
   const p = P.pos, dx = Math.sin(h), dz = Math.cos(h); let t = null; for (const y of [1.0, .55, 1.5]) { const k = kena(p.x, p.y + y0 + y, p.z, dx, dz, L + .27); if (k && (!t || k.timeOfImpact < t.d)) t = { d: k.timeOfImpact, n: { x: k.normal.x, z: k.normal.z }, y }; } if (!t) return null; const l = Math.hypot(t.n.x, t.n.z) || 1; t.n.x /= l; t.n.z /= l; if (dx * t.n.x + dz * t.n.z > -.55) return null;
   t.x = p.x + dx * t.d; t.z = p.z + dz * t.d; t.puncak = Infinity; // titik kena di permukaan
   for (let y = .5; y < 3.7; y += .45) { const k = kena(p.x, p.y + y0 + y, p.z, dx, dz, t.d + .55); if (k) continue; const q = tepiAtas(t, p.y + y0 + y); if (q != null) { t.puncak = q - p.y; break; } }
-  if (t.puncak < Infinity) { t.tebal = 9; for (const s of [.5, .9]) if (tinggi(t.x - t.n.x * s, t.z - t.n.z * s, p.y + t.puncak + .4, 4) < p.y + t.puncak - .35) { t.tebal = s; break; } const at = p.y + t.puncak; t.muat = !sinar(a.set(t.x - t.n.x * .32, at + .15, t.z - t.n.z * .32), b.set(0, 1, 0), 1.5, GRUP.statis); }
+  if (t.puncak < Infinity) { t.tebal = 9; for (const s of [.5, .9]) if (tinggi(t.x - t.n.x * s, t.z - t.n.z * s, p.y + t.puncak + .4, 4) < p.y + t.puncak - .35) { t.tebal = s; break; } const at = p.y + t.puncak; t.muat = !sinar(a.set(t.x - t.n.x * .32, at + .15, t.z - t.n.z * .32), b.set(0, 1, 0), 1.5, GRUP.statis) && lega(t, at, .55); }
   return t;
 }
+// ruang setebal badan di atas tepi sampai sejauh L ke dalam: tidak ada batang pohon, tiang, atau dinding di tempat badan akan berhenti
+const lega = (t, at, L) => { for (const y of [.55, 1.25]) for (const s of [0, .2, -.2]) if (kena(t.x + t.n.x * .25 + t.n.z * s, at + y, t.z + t.n.z * .25 - t.n.x * s, -t.n.x, -t.n.z, .5 + L)) return false; return true; };
+// dinding yang dipanjat harus lebih lebar dari badan: batang pohon dan tiang lampu bukan dinding
+const lebar = t => [-.38, .38].every(s => kena(P.pos.x + t.n.z * s, P.pos.y + 1.6, P.pos.z - t.n.x * s, -t.n.x, -t.n.z, t.d + .75));
 const tepiAtas = (t, y) => { let m = null; for (const s of [.16, .34]) { const q = tinggi(t.x - t.n.x * s, t.z - t.n.z * s, y, 3.9); if (q > y - .95 && q <= y + .01 && (m == null || q > m)) m = q; } return m; };
 const mulai = (st, o) => { P.mode = 'panjat'; P.pj = Object.assign({ st, t: 0, x0: P.pos.x, y0: P.pos.y, z0: P.pos.z, h0: P.h }, o); P.v.set(0, 0, 0); P.vy = 0; P.tanah = false; P.udara = 0; P.rendah = false; P.o.lepasAtas(.08); P.o.bidik.w = 0; P.tr_?.lepas(); };
 export const selesaiPanjat = (vy = 0) => { P.mode = 'kaki'; P.pj = null; P.vy = vy; P.tanah = vy === 0; P.udara = vy ? .2 : 0; badan.setTranslation(P.pos, true); badan.setNextKinematicTranslation(P.pos); };
@@ -23,10 +27,10 @@ export const selesaiPanjat = (vy = 0) => { P.mode = 'kaki'; P.pj = null; P.vy = 
 export function cobaPanjat(h, o = {}) {
   const t = lihatTembok(h, o.L || .85); if (!t) return false; const H = t.puncak, hw = Math.atan2(-t.n.x, -t.n.z), dy = t.n;
   if (H < .5 && H > 0) return false; if (H <= 1.45 && (t.muat || t.tebal < 1)) { // lompati atau naik ke atasnya
-    if (o.udara && H < .75) return false; const at = P.pos.y + H; let ex = t.x - dy.x * .55, ez = t.z - dy.z * .55, ey = at, lewat = false; if (t.tebal < 1) { const s = t.tebal + .75, g = tinggi(t.x - dy.x * s, t.z - dy.z * s, at + .5, 6), k = sinar(a.set(t.x - dy.x * .2, at + .5, t.z - dy.z * .2), b.set(-dy.x, 0, -dy.z), s + .3, M); if (!k && g > at - 4.5 && g > -.6) { ex = t.x - dy.x * s; ez = t.z - dy.z * s; ey = g; lewat = true; } else if (!t.muat) return false; }
+    if (o.udara && H < .75) return false; const at = P.pos.y + H; let ex = t.x - dy.x * .55, ez = t.z - dy.z * .55, ey = at, lewat = false; if (t.tebal < 1) { const s = t.tebal + .75, g = tinggi(t.x - dy.x * s, t.z - dy.z * s, at + .5, 6), k = sinar(a.set(t.x - dy.x * .2, at + .5, t.z - dy.z * .2), b.set(-dy.x, 0, -dy.z), s + .3, M); if (!k && g > at - 4.5 && g > -.6 && lega(t, at, s)) { ex = t.x - dy.x * s; ez = t.z - dy.z * s; ey = g; lewat = true; } else if (!t.muat) return false; }
     mulai('lompati', { ex, ey, ez, at, lewat, tx: t.x, tz: t.z, n: dy, h: hw, w: lewat ? .62 : .58, jatuh: ey < at - 1.9 }); P.o.aksi('naik1', .1, .667 / (lewat ? .62 : .58)); P.bunyi('lompat', P.pos); return true; }
   if (o.rendah) return false; if (H <= 3.35 && t.muat) { gapai(t, H, hw); return true; }
-  if (H > 3.35 && (P.tenaga ?? 1) > .12 && !o.udara2) { mulai('dinding', { n: t.n, h: hw, px: t.x + dy.x * .36, pz: t.z + dy.z * .36, t: 0 }); if (!o.udara) P.pj.y1 = P.pos.y + .35; P.o.main('panjat', .2, 1); P.bunyi('panjat', P.pos); return true; } return false;
+  if (H > 3.35 && (P.tenaga ?? 1) > .12 && !o.udara2 && lebar(t)) { mulai('dinding', { n: t.n, h: hw, px: t.x + dy.x * .36, pz: t.z + dy.z * .36, t: 0 }); if (!o.udara) P.pj.y1 = P.pos.y + .35; P.o.main('panjat', .2, 1); P.bunyi('panjat', P.pos); return true; } return false;
 }
 // kedua telapak tangan bertumpu di tepi yang dilompati, lalu lepas saat badan sudah lewat
 export function posePanjat(o, dt) { const J = P.pj; if (J?.st !== 'lompati') return; const u = J.t / J.w; tumpu(o, TB, J.tx, J.at, J.tz, J.n, halus(u / .16) * (1 - halus((u - .5) / .25))); }

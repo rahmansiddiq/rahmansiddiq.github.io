@@ -3714,5 +3714,10 @@ export default {
 "Foto daun, rumput, dan kulit batang tanaman dari Poly Haven, lisensi CC0. Bentuk pohon dan geraknya dibuat khusus untuk game ini.":"Photos of leaves, grass, and bark are from Poly Haven, CC0 license. The tree shapes and their movement were made for this game.",
 "Tanaman":"Plants",
 "Pohon di trotoar dan alun-alun sekarang punya wadah sendiri: palem di pot beton, pohon besar di bak bata, dan pinus di tong kayu. Rumput di kota dipangkas rapi dengan tepi yang lurus.":"Trees on sidewalks and plazas now have their own planters: palms in concrete pots, big trees in brick beds, and pines in wooden tubs. City grass is neatly mown with straight edges.",
-"BURONAN":"BURONAN"
+"BURONAN":"BURONAN",
+"Badan Alex tidak lagi hilang atau patah sesudah memakai cheat atau membuka HP, menu, atau toko, termasuk saat turun dari kendaraan.":"Alex's body no longer disappears or breaks after you use a cheat or open the phone, a menu, or a shop, including when getting out of a vehicle.",
+"Layar tidak lagi memutih saat menembak sesudah memakai cheat atau membuka HP. Asap bazoka juga tidak lagi menutupi layar.":"The screen no longer turns white when you shoot after using a cheat or opening the phone. Rocket smoke no longer covers the screen either.",
+"Saat melompat dari mobil atau motor yang melaju, badan Alex tidak lagi menghilang sekejap.":"When you jump out of a moving car or motorbike, Alex's body no longer vanishes for a moment.",
+"Warga tidak lagi naik turun mendadak saat melewati bangku dan benda di trotoar.":"Residents no longer pop up and down when they pass benches and objects on the sidewalk.",
+"Lompatan ke bak pohon tidak lagi berakhir di dalam batangnya.":"Jumping onto a tree planter no longer ends inside the trunk."
 };
